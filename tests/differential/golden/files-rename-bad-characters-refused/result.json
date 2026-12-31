@@ -1,0 +1,39 @@
+{
+  "case": "files-rename-bad-characters-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "invalid_name",
+        "message": "RAH guard: invalid_name",
+        "op": "file_rename",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "f550bde95c8cbcd01d56ab319bade646bd17ff5933417fc54176a306f9120f15"
+}

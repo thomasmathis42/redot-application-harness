@@ -1,0 +1,117 @@
+{
+  "case": "tiles-create-several",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_source_pick",
+        "status": "done"
+      },
+      {
+        "op": "tileset_tiles_create",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create tiles"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create tiles"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create tiles"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create tiles"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create tiles"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "tileset_tiles_create",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "80e682e8220ba9721cd9b1a4cc5f03936a6eaa04633112523f58a55af2dd1cf3"
+}

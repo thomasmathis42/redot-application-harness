@@ -1,0 +1,25 @@
+RAH patch 0038 (RAH-X24) - Export project files in sorted path order
+
+In Redot 26.3, export_project_files collects paths in a HashSet and writes
+payloads in its insertion order, which follows EditorFileSystem traversal.
+A live-edited and a cold-scanned project with identical files can then pack
+the same entries at different offsets. Copy the set into a Vector and sort
+it before the store loop, so payload order depends only on the path set.
+The exported files and their contents are unchanged. Editor-only, no bindings.
+
+diff --git a/editor/export/editor_export_platform.cpp b/editor/export/editor_export_platform.cpp
+--- a/editor/export/editor_export_platform.cpp
++++ b/editor/export/editor_export_platform.cpp
+@@ -1343,4 +1343,11 @@
+-	for (const String &E : paths) {
++	Vector<String> sorted_paths;
++	sorted_paths.resize(paths.size());
++	int sorted_idx = 0;
++	for (const String &E : paths) {
++		sorted_paths.write[sorted_idx++] = E;
++	}
++	sorted_paths.sort();
++	for (const String &E : sorted_paths) {
+ 		idx++;
+ 		String path = E;
+ 		String type = ResourceLoader::get_resource_type(path);

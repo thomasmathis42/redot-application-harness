@@ -1,0 +1,47 @@
+{
+  "case": "keys-move-shadowed-near-key-overwrite-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys_near.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "guard": "inexact_overlap",
+        "message": "RAH guard: a moved key would land near another key but not on it",
+        "op": "animation_key_move",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_move",
+  "problems": [],
+  "scene": "res://keys_near.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "af2213138c9e01a915d271ae8a6d3b7725183fa86ae7c8952f47e9e93ad364de"
+}

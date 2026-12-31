@@ -1,0 +1,32 @@
+{
+ "files": {
+  "res://created.tres": {
+   "ext_resources": [
+    {
+     "id": "1_mqtcr",
+     "path": "res://addons/rah_ct/data.gd",
+     "resource_uid": "uid://byo2ksj2avnq0",
+     "uid": "uid://byo2ksj2avnq0"
+    }
+   ],
+   "properties": {
+    "child": "null",
+    "dynamic_score": "5",
+    "enabled": "true",
+    "hidden_score": "5",
+    "metadata/_custom_type_script": "\"uid://byo2ksj2avnq0\"",
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": {
+     "ext": "res://addons/rah_ct/data.gd"
+    },
+    "title": "\"original\"",
+    "tune_count": "3",
+    "tune_fine_gain": "1.5"
+   },
+   "sub": "Resource",
+   "uid": "uid://d45tuu5ae1ld"
+  }
+ },
+ "schema_version": 1
+}

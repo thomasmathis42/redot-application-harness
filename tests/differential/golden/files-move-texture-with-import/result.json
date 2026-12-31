@@ -1,0 +1,62 @@
+{
+  "case": "files-move-texture-with-import",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://art/hero.png",
+        "res://art/hero.png.import"
+      ],
+      "files": [
+        "res://entities/hero.png",
+        "res://entities/hero.png.import",
+        "res://entities/player.tscn",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "b93aedced1581c6897b2fbd990c8fdb76290d791387efad212dbd0439d57e240"
+}

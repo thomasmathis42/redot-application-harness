@@ -1,0 +1,39 @@
+{
+  "case": "files-delete-escape-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "bad_path",
+        "message": "RAH guard: bad_path",
+        "op": "file_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_path",
+  "labels": {},
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "13957b1982a453915429cb70a21a2ac0fc80358412f5b0e5d1ce3222f0fa8da5"
+}

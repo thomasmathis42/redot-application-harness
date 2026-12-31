@@ -1,0 +1,222 @@
+RAH patch: Move files and folders without the Move dialog or tree items
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X12.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+The Move dialog branch of _move_operation_confirm() moves into _move_items(), and the public move_items() takes explicit paths; _try_move_item() can return its I/O errors instead of showing them; _before_move() takes its items as a parameter. The rename handler keeps its own flow.
+
+diff --git a/editor/docks/filesystem_dock.cpp b/editor/docks/filesystem_dock.cpp
+--- a/editor/docks/filesystem_dock.cpp
++++ b/editor/docks/filesystem_dock.cpp
+@@ -1477,8 +1477,16 @@ void FileSystemDock::_find_file_owners(EditorFileSystemDirectory *p_efsd, const
+ 	}
+ }
+ 
++void FileSystemDock::_report_io_error(const String &p_message, Vector<String> *r_errors) {
++	if (r_errors) {
++		r_errors->push_back(p_message);
++	} else {
++		EditorNode::get_singleton()->add_io_error(p_message);
++	}
++}
++
+ void FileSystemDock::_try_move_item(const FileOrFolder &p_item, const String &p_new_path,
+-		HashMap<String, String> &p_file_renames, HashMap<String, String> &p_folder_renames) {
++		HashMap<String, String> &p_file_renames, HashMap<String, String> &p_folder_renames, Vector<String> *r_errors) {
+ 	// Ensure folder paths end with "/".
+ 	String old_path = (p_item.is_file || p_item.path.ends_with("/")) ? p_item.path : (p_item.path + "/");
+ 	String new_path = (p_item.is_file || p_new_path.ends_with("/")) ? p_new_path : (p_new_path + "/");
+@@ -1486,11 +1494,11 @@ void FileSystemDock::_try_move_item(const FileOrFolder &p_item, const String &p_
+ 	if (new_path == old_path) {
+ 		return;
+ 	} else if (old_path == "res://") {
+-		EditorNode::get_singleton()->add_io_error(TTR("Cannot move/rename resources root."));
++		_report_io_error(TTR("Cannot move/rename resources root."), r_errors);
+ 		return;
+ 	} else if (!p_item.is_file && new_path.begins_with(old_path)) {
+ 		// This check doesn't erroneously catch renaming to a longer name as folder paths always end with "/".
+-		EditorNode::get_singleton()->add_io_error(TTR("Cannot move a folder into itself.") + "\n" + old_path + "\n");
++		_report_io_error(TTR("Cannot move a folder into itself.") + "\n" + old_path + "\n", r_errors);
+ 		return;
+ 	}
+ 
+@@ -1512,14 +1520,14 @@ void FileSystemDock::_try_move_item(const FileOrFolder &p_item, const String &p_
+ 		if (p_item.is_file && FileAccess::exists(old_path + ".import")) {
+ 			err = da->rename(old_path + ".import", new_path + ".import");
+ 			if (err != OK) {
+-				EditorNode::get_singleton()->add_io_error(TTR("Error moving:") + "\n" + old_path + ".import\n");
++				_report_io_error(TTR("Error moving:") + "\n" + old_path + ".import\n", r_errors);
+ 			}
+ 		}
+ 
+ 		if (p_item.is_file && FileAccess::exists(old_path + ".uid")) {
+ 			err = da->rename(old_path + ".uid", new_path + ".uid");
+ 			if (err != OK) {
+-				EditorNode::get_singleton()->add_io_error(TTR("Error moving:") + "\n" + old_path + ".uid\n");
++				_report_io_error(TTR("Error moving:") + "\n" + old_path + ".uid\n", r_errors);
+ 			}
+ 		}
+ 
+@@ -1549,7 +1557,7 @@ void FileSystemDock::_try_move_item(const FileOrFolder &p_item, const String &p_
+ 			emit_signal(SNAME("folder_moved"), folder_changed_paths[i], p_folder_renames[folder_changed_paths[i]].substr(0, p_folder_renames[folder_changed_paths[i]].length() - 1));
+ 		}
+ 	} else {
+-		EditorNode::get_singleton()->add_io_error(TTR("Error moving:") + "\n" + old_path + "\n");
++		_report_io_error(TTR("Error moving:") + "\n" + old_path + "\n", r_errors);
+ 	}
+ }
+ 
+@@ -1867,7 +1875,7 @@ void FileSystemDock::_rename_operation_confirm() {
+ 
+ 	HashMap<String, ResourceUID::ID> uids;
+ 	HashSet<String> file_owners; // The files that use these moved/renamed resource files.
+-	_before_move(uids, file_owners);
++	_before_move(to_move, uids, file_owners);
+ 
+ 	HashMap<String, String> file_renames;
+ 	HashMap<String, String> folder_renames;
+@@ -2008,57 +2016,77 @@ void FileSystemDock::_move_operation_confirm(const String &p_to_path, bool p_cop
+ 			}
+ 		}
+ 	} else {
+-		// Check groups.
+-		for (int i = 0; i < to_move.size(); i++) {
+-			if (to_move[i].is_file && EditorFileSystem::get_singleton()->is_group_file(to_move[i].path)) {
+-				EditorFileSystem::get_singleton()->move_group_file(to_move[i].path, new_paths[i]);
+-			}
++		if (_move_items(to_move, new_paths)) {
++			current_path = p_to_path;
++			current_path_line_edit->set_text(current_path);
+ 		}
++	}
++}
+ 
+-		HashMap<String, ResourceUID::ID> uids;
+-		HashSet<String> file_owners; // The files that use these moved/renamed resource files.
+-		_before_move(uids, file_owners);
++bool FileSystemDock::_move_items(const Vector<FileOrFolder> &p_items, const Vector<String> &p_new_paths, Vector<String> *r_errors, HashMap<String, String> *r_file_renames, HashMap<String, String> *r_folder_renames) {
++	// Check groups.
++	for (int i = 0; i < p_items.size(); i++) {
++		if (p_items[i].is_file && EditorFileSystem::get_singleton()->is_group_file(p_items[i].path)) {
++			EditorFileSystem::get_singleton()->move_group_file(p_items[i].path, p_new_paths[i]);
++		}
++	}
+ 
+-		bool is_moved = false;
+-		HashMap<String, String> file_renames;
+-		HashMap<String, String> folder_renames;
++	HashMap<String, ResourceUID::ID> uids;
++	HashSet<String> file_owners; // The files that use these moved/renamed resource files.
++	_before_move(p_items, uids, file_owners);
+ 
+-		for (int i = 0; i < to_move.size(); i++) {
+-			if (to_move[i].path != new_paths[i]) {
+-				_try_move_item(to_move[i], new_paths[i], file_renames, folder_renames);
+-				is_moved = true;
+-			}
++	bool is_moved = false;
++	HashMap<String, String> file_renames;
++	HashMap<String, String> folder_renames;
++
++	for (int i = 0; i < p_items.size(); i++) {
++		if (p_items[i].path != p_new_paths[i]) {
++			_try_move_item(p_items[i], p_new_paths[i], file_renames, folder_renames, r_errors);
++			is_moved = true;
+ 		}
++	}
+ 
+-		if (is_moved) {
+-			int current_tab = EditorSceneTabs::get_singleton()->get_current_tab();
+-			_update_resource_paths_after_move(file_renames, uids);
+-			_update_dependencies_after_move(file_renames, file_owners);
+-			_update_project_settings_after_move(file_renames, folder_renames);
+-			_update_favorites_after_move(file_renames, folder_renames);
++	if (is_moved) {
++		int current_tab = EditorSceneTabs::get_singleton()->get_current_tab();
++		_update_resource_paths_after_move(file_renames, uids);
++		_update_dependencies_after_move(file_renames, file_owners);
++		_update_project_settings_after_move(file_renames, folder_renames);
++		_update_favorites_after_move(file_renames, folder_renames);
+ 
+-			EditorSceneTabs::get_singleton()->set_current_tab(current_tab);
++		EditorSceneTabs::get_singleton()->set_current_tab(current_tab);
+ 
+-			print_verbose("FileSystem: calling rescan.");
+-			_rescan();
++		print_verbose("FileSystem: calling rescan.");
++		_rescan();
++	}
++	if (r_file_renames) {
++		*r_file_renames = file_renames;
++	}
++	if (r_folder_renames) {
++		*r_folder_renames = folder_renames;
++	}
++	return is_moved;
++}
+ 
+-			current_path = p_to_path;
+-			current_path_line_edit->set_text(current_path);
+-		}
++bool FileSystemDock::move_items(const Vector<String> &p_paths, const Vector<String> &p_new_paths, Vector<String> *r_errors, HashMap<String, String> *r_file_renames, HashMap<String, String> *r_folder_renames) {
++	ERR_FAIL_COND_V(p_paths.size() != p_new_paths.size(), false);
++	Vector<FileOrFolder> items;
++	for (const String &path : p_paths) {
++		items.push_back(FileOrFolder(path, !path.ends_with("/")));
+ 	}
++	return _move_items(items, p_new_paths, r_errors, r_file_renames, r_folder_renames);
+ }
+ 
+-void FileSystemDock::_before_move(HashMap<String, ResourceUID::ID> &r_uids, HashSet<String> &r_file_owners) const {
++void FileSystemDock::_before_move(const Vector<FileOrFolder> &p_items, HashMap<String, ResourceUID::ID> &r_uids, HashSet<String> &r_file_owners) const {
+ 	HashSet<String> renamed_files;
+-	for (int i = 0; i < to_move.size(); i++) {
+-		if (to_move[i].is_file) {
+-			renamed_files.insert(to_move[i].path);
+-			ResourceUID::ID uid = ResourceLoader::get_resource_uid(to_move[i].path);
++	for (int i = 0; i < p_items.size(); i++) {
++		if (p_items[i].is_file) {
++			renamed_files.insert(p_items[i].path);
++			ResourceUID::ID uid = ResourceLoader::get_resource_uid(p_items[i].path);
+ 			if (uid != ResourceUID::INVALID_ID) {
+-				r_uids[to_move[i].path] = uid;
++				r_uids[p_items[i].path] = uid;
+ 			}
+ 		} else {
+-			EditorFileSystemDirectory *current_folder = EditorFileSystem::get_singleton()->get_filesystem_path(to_move[i].path);
++			EditorFileSystemDirectory *current_folder = EditorFileSystem::get_singleton()->get_filesystem_path(p_items[i].path);
+ 			ERR_CONTINUE(current_folder == nullptr);
+ 			List<EditorFileSystemDirectory *> folders;
+ 			folders.push_back(current_folder);
+diff --git a/editor/docks/filesystem_dock.h b/editor/docks/filesystem_dock.h
+--- a/editor/docks/filesystem_dock.h
++++ b/editor/docks/filesystem_dock.h
+@@ -292,9 +292,11 @@ private:
+ 
+ 	void _get_all_items_in_dir(EditorFileSystemDirectory *p_efsd, Vector<String> &r_files, Vector<String> &r_folders) const;
+ 	void _find_file_owners(EditorFileSystemDirectory *p_efsd, const HashSet<String> &p_renames, HashSet<String> &r_file_owners) const;
+-	void _try_move_item(const FileOrFolder &p_item, const String &p_new_path, HashMap<String, String> &p_file_renames, HashMap<String, String> &p_folder_renames);
++	static void _report_io_error(const String &p_message, Vector<String> *r_errors);
++	void _try_move_item(const FileOrFolder &p_item, const String &p_new_path, HashMap<String, String> &p_file_renames, HashMap<String, String> &p_folder_renames, Vector<String> *r_errors = nullptr);
++	bool _move_items(const Vector<FileOrFolder> &p_items, const Vector<String> &p_new_paths, Vector<String> *r_errors = nullptr, HashMap<String, String> *r_file_renames = nullptr, HashMap<String, String> *r_folder_renames = nullptr);
+ 	void _try_duplicate_item(const FileOrFolder &p_item, const String &p_new_path) const;
+-	void _before_move(HashMap<String, ResourceUID::ID> &r_uids, HashSet<String> &r_file_owners) const;
++	void _before_move(const Vector<FileOrFolder> &p_items, HashMap<String, ResourceUID::ID> &r_uids, HashSet<String> &r_file_owners) const;
+ 	void _update_dependencies_after_move(const HashMap<String, String> &p_renames, const HashSet<String> &p_file_owners) const;
+ 	void _update_resource_paths_after_move(const HashMap<String, String> &p_renames, const HashMap<String, ResourceUID::ID> &p_uids) const;
+ 	void _update_favorites_after_move(const HashMap<String, String> &p_files_renames, const HashMap<String, String> &p_folders_renames) const;
+@@ -422,6 +424,13 @@ public:
+ 	void fix_dependencies(const String &p_for_file);
+ 	void update_all();
+ 
++	// Move and rename without dialogs, selection or tree items: what the Move dialog and the rename
++	// field do once confirmed (RAH; editor-only extraction). A folder path ends with "/". Each new path
++	// is the item's complete new path. Returns whether anything was moved. The errors the dock would
++	// show as I/O errors are appended to r_errors when it is given; r_file_renames and r_folder_renames
++	// receive the old and new path of every moved file and folder.
++	bool move_items(const Vector<String> &p_paths, const Vector<String> &p_new_paths, Vector<String> *r_errors = nullptr, HashMap<String, String> *r_file_renames = nullptr, HashMap<String, String> *r_folder_renames = nullptr);
++
+ 	int get_h_split_offset() const { return split_box_offset_h; }
+ 	void set_h_split_offset(int p_offset) { split_box_offset_h = p_offset; }
+ 	int get_v_split_offset() const { return split_box_offset_v; }

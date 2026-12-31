@@ -1,0 +1,39 @@
+{
+  "case": "files-move-missing-target-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "target_folder",
+        "message": "RAH guard: target_folder",
+        "op": "file_move",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "not_found",
+  "labels": {},
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "5439c97e51471e4c0c0364840a11006d657021df2360ce88041f93da53c7bbb9"
+}

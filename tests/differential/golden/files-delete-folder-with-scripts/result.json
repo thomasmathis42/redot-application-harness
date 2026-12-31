@@ -1,0 +1,59 @@
+{
+  "case": "files-delete-folder-with-scripts",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "dependents_listed": 0,
+        "op": "file_delete",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://legacy/entities/readme.txt",
+        "res://legacy/hud.gd",
+        "res://legacy/hud.gd.uid"
+      ],
+      "files": []
+    }
+  },
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "d572c8cd2c54f72dee7a87144e3d39a5bbbe1e0b276ae6bb008f650ee327710d"
+}

@@ -1,0 +1,128 @@
+{
+ "files": {
+  "res://signals.tscn": {
+   "connections": [
+    {
+     "binds": [],
+     "flags": 2,
+     "method": "receive",
+     "signal": "message",
+     "source": "Target",
+     "target": ".",
+     "unbinds": 0
+    }
+   ],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_script",
+     "path": "res://scripts/signals.gd",
+     "resource_uid": "uid://jgoab71r5m4e",
+     "uid": "uid://jgoab71r5m4e"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Signals",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/signals.gd"
+      }
+     },
+     "type": "Node"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Source",
+     "owner_path": ".",
+     "path": "./Source",
+     "properties": {},
+     "type": "Node"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Target",
+     "owner_path": ".",
+     "path": "./Target",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/signals.gd"
+      }
+     },
+     "type": "Node"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Group",
+     "owner_path": ".",
+     "path": "./Group",
+     "properties": {},
+     "type": "Node"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Signals",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Source",
+     "owner_path": ".",
+     "path": "Source",
+     "type": "Node",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Target",
+     "owner_path": ".",
+     "path": "Target",
+     "type": "Node",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Group",
+     "owner_path": ".",
+     "path": "Group",
+     "type": "Node",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://cihvpi37dlkre"
+  }
+ },
+ "schema_version": 1
+}

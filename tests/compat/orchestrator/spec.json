@@ -1,0 +1,458 @@
+{
+  "id": "orchestrator",
+  "addon": "orchestrator",
+  "group": "orchestrator",
+  "inputs": {
+    "addon": {
+      "files": [
+        "orchestrator.gdextension",
+        "orchestrator.windows.64.editor.dll",
+        "rah_tools.cfg"
+      ],
+      "directories": [
+        "editor",
+        "icons",
+        "scenes"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Orchestrator compat editor quit",
+    "game_marker": "Orchestrator compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://data.tres",
+          "class": "Orchestration",
+          "properties": {
+            "description": "compat graph"
+          }
+        },
+        "expect": {
+          "path": "res://data.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://data.tres"
+        },
+        "expect": {
+          "class": "Orchestration",
+          "properties": {
+            "description": "compat graph"
+          }
+        }
+      },
+      {
+        "tool": "resource_set_property",
+        "arguments": {
+          "path": "res://data.tres",
+          "property": "description",
+          "value": "edited compat graph"
+        },
+        "expect": {
+          "value": "edited compat graph"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://data.tres"
+        },
+        "expect": {
+          "class": "Orchestration",
+          "properties": {
+            "description": "edited compat graph"
+          }
+        }
+      }
+    ],
+    "files": [
+      "data.tres"
+    ],
+    "coverage": "Orchestration resource through tier-0 tools. The add-on defines no node types; orchestration scripts (.torch/.os) are covered by the add-on's tools."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "orchestrator_create",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "base_type": "Node"
+        },
+        "expect": {
+          "ok": true,
+          "path": "res://compat_script.torch",
+          "base_type": "Node",
+          "graphs": [
+            "EventGraph"
+          ],
+          "transaction": {
+            "changed": [
+              "res://compat_script.torch"
+            ]
+          }
+        }
+      },
+      {
+        "tool": "orchestrator_create",
+        "arguments": {
+          "path": "res://compat_script.torch"
+        },
+        "error": "exists"
+      },
+      {
+        "tool": "orchestrator_create",
+        "arguments": {
+          "path": "res://../x.torch"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_create",
+        "arguments": {
+          "path": "res://.godot/x.torch"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_describe",
+        "arguments": {
+          "path": "res://../x.torch"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_add_variable",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "name": "counter",
+          "type": "int",
+          "default_value": 3,
+          "exported": true
+        },
+        "expect": {
+          "ok": true,
+          "name": "counter",
+          "type": "int",
+          "default_value": 3,
+          "exported": true
+        }
+      },
+      {
+        "tool": "orchestrator_add_variable",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "name": "counter",
+          "type": "float"
+        },
+        "error": "exists"
+      },
+      {
+        "tool": "orchestrator_add_function",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "name": "compat_function"
+        },
+        "expect": {
+          "ok": true,
+          "name": "compat_function",
+          "graph": "compat_function",
+          "entry": 0,
+          "result": 1
+        }
+      },
+      {
+        "tool": "orchestrator_add_signal",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "name": "compat_done"
+        },
+        "expect": {
+          "ok": true,
+          "name": "compat_done"
+        }
+      },
+      {
+        "tool": "orchestrator_add_node",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "class": "OScriptNodeVariableSet",
+          "variable": "counter",
+          "x": 150,
+          "y": 0
+        },
+        "expect": {
+          "ok": true,
+          "node": {
+            "id": 2,
+            "class": "OScriptNodeVariableSet",
+            "title": "Set counter",
+            "pins": [
+              {
+                "name": "ExecIn",
+                "direction": "input",
+                "type": "exec"
+              },
+              {
+                "name": "counter",
+                "direction": "input",
+                "type": "int",
+                "default": 0
+              },
+              {
+                "name": "ExecOut",
+                "direction": "output",
+                "type": "exec"
+              },
+              {
+                "name": "value",
+                "direction": "output",
+                "type": "int"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "tool": "orchestrator_add_node",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "class": "OScriptNodeComment"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_connect",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "source_node": 0,
+          "source_pin": "ExecOut",
+          "target_node": 2,
+          "target_pin": "ExecIn"
+        },
+        "expect": {
+          "ok": true,
+          "connections": [
+            {
+              "source_node": 0,
+              "source_pin": "ExecOut",
+              "target_node": 2,
+              "target_pin": "ExecIn"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "orchestrator_connect",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "source_node": 2,
+          "source_pin": "ExecOut",
+          "target_node": 1,
+          "target_pin": "ExecIn"
+        },
+        "expect": {
+          "ok": true,
+          "connections": [
+            {
+              "source_node": 2,
+              "source_pin": "ExecOut",
+              "target_node": 1,
+              "target_pin": "ExecIn"
+            },
+            {
+              "source_node": 0,
+              "source_pin": "ExecOut",
+              "target_node": 2,
+              "target_pin": "ExecIn"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "orchestrator_connect",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "source_node": 2,
+          "source_pin": "value",
+          "target_node": 1,
+          "target_pin": "ExecIn"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_set_pin_default",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "node": 2,
+          "pin": "counter",
+          "value": 7
+        },
+        "expect": {
+          "ok": true,
+          "node": 2,
+          "pin": "counter",
+          "value": 7
+        }
+      },
+      {
+        "tool": "orchestrator_set_pin_default",
+        "arguments": {
+          "path": "res://compat_script.torch",
+          "graph": "compat_function",
+          "node": 2,
+          "pin": "counter",
+          "value": "seven"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "orchestrator_describe",
+        "arguments": {
+          "path": "res://compat_script.torch"
+        },
+        "expect": {
+          "ok": true,
+          "path": "res://compat_script.torch",
+          "base_type": "Node",
+          "functions": [
+            "compat_function"
+          ],
+          "variables": [
+            {
+              "name": "counter",
+              "type": "int",
+              "default_value": 3,
+              "exported": true
+            }
+          ],
+          "signals": [
+            "compat_done"
+          ],
+          "graphs": [
+            {
+              "name": "EventGraph",
+              "nodes": [],
+              "connections": []
+            },
+            {
+              "name": "compat_function",
+              "nodes": [
+                {
+                  "id": 0,
+                  "class": "OScriptNodeFunctionEntry"
+                },
+                {
+                  "id": 1,
+                  "class": "OScriptNodeFunctionResult"
+                },
+                {
+                  "id": 2,
+                  "class": "OScriptNodeVariableSet",
+                  "position": {
+                    "x": 150.0,
+                    "y": 0.0
+                  },
+                  "pins": [
+                    {
+                      "name": "ExecIn",
+                      "connected": true
+                    },
+                    {
+                      "name": "counter",
+                      "default": 7,
+                      "connected": false
+                    },
+                    {
+                      "name": "ExecOut",
+                      "connected": true
+                    },
+                    {
+                      "name": "value",
+                      "connected": false
+                    }
+                  ]
+                }
+              ],
+              "connections": [
+                {
+                  "source_node": 2,
+                  "source_pin": "ExecOut",
+                  "target_node": 1,
+                  "target_pin": "ExecIn"
+                },
+                {
+                  "source_node": 0,
+                  "source_pin": "ExecOut",
+                  "target_node": 2,
+                  "target_pin": "ExecIn"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": "Eight registered handlers on the explicit file res://compat_script.torch. Each write is read back through orchestrator_describe. Paths outside the project (res://../x.torch, res://.godot/x.torch) are refused. The Orchestrator editor records no undo for these operations, so the tools record none either; RAH transactions revert the files."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.3,
+      "timeout": 20,
+      "timeline": [
+        {
+          "t": 0.1,
+          "call": "compat_orchestration_status",
+          "args": {}
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "compat_orchestration_status",
+          "result": {
+            "source": "res://compat_script.torch",
+            "before": 3,
+            "after": 7
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/about_dialog.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Orchestration editor Help menu: Online Documentation, Community, Report a Bug, Suggest a Feature, Support Redot Node Scripting (open a browser)",
+        "reason": "person"
+      },
+      {
+        "control": "Orchestration editor buttons: Online Docs, About dialog version and support links (open a browser or the clipboard)",
+        "reason": "person"
+      },
+      {
+        "control": "Orchestration graph canvas (node placement, wiring and context menus)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline. The game attaches the orchestration built by the add-on's tools to a Node and calls its function, which sets the exported variable from 3 to 7 through the Orchestrator VM. The stock editor check saves an orchestration through ResourceSaver (the reload-on-save path). The Orchestrator graph editor UI is not exercised."
+}

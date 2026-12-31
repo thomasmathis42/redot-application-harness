@@ -1,0 +1,46 @@
+{
+  "case": "types-add-abstract-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://types.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "the Create dialog did not create the type: Viewport",
+        "op": "add_node",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "add",
+  "problems": [],
+  "scene": "res://types.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "256e367a48e5a7e6ec1d55d3d004261347310d299a4c6ea0ad2094f5d781d31f"
+}

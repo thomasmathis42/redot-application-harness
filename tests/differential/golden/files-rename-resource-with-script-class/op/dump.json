@@ -1,0 +1,25 @@
+{
+ "files": {
+  "res://data/player_stats.tres": {
+   "ext_resources": [
+    {
+     "id": "1_stats",
+     "path": "res://scripts/stats.gd",
+     "resource_uid": "uid://bny8g0s1sd6cr",
+     "uid": null
+    }
+   ],
+   "properties": {
+    "health": "10",
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": {
+     "ext": "res://scripts/stats.gd"
+    }
+   },
+   "sub": "Resource",
+   "uid": null
+  }
+ },
+ "schema_version": 1
+}

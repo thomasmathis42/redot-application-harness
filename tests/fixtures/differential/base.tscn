@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="Base" type="Node2D"]
+
+[node name="Inherited1" type="Node2D" parent="."]
+position = Vector2(11, 12)
+
+[node name="Inherited2" type="Node2D" parent="."]
+
+[node name="Deep" type="Node2D" parent="Inherited2"]

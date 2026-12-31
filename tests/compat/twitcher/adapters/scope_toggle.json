@@ -1,0 +1,64 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "twitcher",
+  "op": "scope_toggle",
+  "description": "Ticks the analytics:read:extensions scope in the inspector's scope editor of a TwitchOAuthScopes resource. The inspector records the change as one undo action, which undo restores, and does not save the resource. The scope editor is a property editor added from _parse_property, which the draft reports as a container root below the inspector's VBoxContainer.",
+  "mode": "golden",
+  "requires": [],
+  "lazy_roots": [
+    "container:VBoxContainer"
+  ],
+  "editor_state": {
+    "edit": {
+      "resource": "res://adapter_scopes.tres"
+    }
+  },
+  "steps": [
+    {
+      "action": "set",
+      "value": true,
+      "target": {
+        "root": "container:VBoxContainer",
+        "path": "GridContainer#0/CheckBox#0",
+        "class": "CheckBox",
+        "text": "analytics:read:extensions"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "name": "default",
+      "fixtures": [
+        {
+          "path": "res://adapter_scopes.tres",
+          "text": "[gd_resource type=\"Resource\" script_class=\"TwitchOAuthScopes\" load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://addons/twitcher/auth/twitch_oauth_scopes.gd\" id=\"1_scopes\"]\n\n[resource]\nscript = ExtResource(\"1_scopes\")\n"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "files": {
+      "added": [],
+      "changed": [],
+      "deleted": []
+    },
+    "history": {
+      "global": {
+        "added": [
+          "Set used_scopes"
+        ],
+        "count": 1,
+        "unsaved": true
+      }
+    },
+    "settings": [],
+    "log": {
+      "errors": [],
+      "warnings": []
+    },
+    "dialogs_seen": [],
+    "undo_check": "restores",
+    "idempotent": true
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "id": "rumble",
+  "addon": "cuedot-rumble",
+  "group": "rumble",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "rah_queries.gd",
+        "rumble_live_client.gd",
+        "editor/rumble_setup_dialog.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Cuedot Rumble compat editor quit",
+    "game_marker": "Cuedot Rumble compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "RumbleLiveClient",
+          "name": "Client"
+        },
+        "expect": {
+          "type": "Node"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Client"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Client",
+              "type": "Node",
+              "script": "res://addons/cuedot-rumble/rumble_live_client.gd"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "process_mode",
+          "value": 3
+        },
+        "expect": {
+          "value": 3
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "process_mode"
+        },
+        "expect": {
+          "value": 3
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "editor_description",
+          "value": "Offline compat client"
+        },
+        "expect": {
+          "value": "Offline compat client"
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "editor_description"
+        },
+        "expect": {
+          "value": "Offline compat client"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Client"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Client",
+              "type": "Node",
+              "properties": {
+                "process_mode": 3,
+                "editor_description": "Offline compat client"
+              },
+              "script": "res://addons/cuedot-rumble/rumble_live_client.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "RumbleLiveClient custom node type with inherited Node properties. The client deliberately has no exported properties (configuration is runtime-only so the private API URL never enters scenes) and the add-on defines no Resource class or importer."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "rumble_validate_config",
+        "arguments": {
+          "publisher_id": "compat.test",
+          "application_id": "offline.test",
+          "session_slot": "default"
+        },
+        "expect": {
+          "value": {
+            "valid": true,
+            "error": {}
+          }
+        }
+      },
+      {
+        "tool": "rumble_capabilities",
+        "arguments": {},
+        "expect": {
+          "value": {
+            "supported": [
+              "identity.read",
+              "followers.read",
+              "subscriptions.read",
+              "gifted_subscriptions.read",
+              "livestreams.read",
+              "chat.read",
+              "rants.read",
+              "commands.local",
+              "credentials.persist"
+            ],
+            "unavailable": [
+              "chat.write",
+              "moderation",
+              "rewards.manage",
+              "raids",
+              "media.download"
+            ]
+          }
+        }
+      },
+      {
+        "tool": "rumble_parse_payload",
+        "arguments": {
+          "json_text": "{\"now\": 1700000000, \"type\": \"gs\", \"user_id\": \"u1\", \"channel_id\": \"c1\", \"followers\": {\"num_followers\": 3, \"num_followers_total\": 4, \"latest_follower\": {\"username\": \"fan\", \"followed_on\": \"2026-01-01T00:00:00+00:00\"}, \"recent_followers\": [{\"username\": \"fan\", \"followed_on\": \"2026-01-01T00:00:00+00:00\"}]}, \"livestreams\": [{\"id\": \"s1\", \"title\": \"Test stream\", \"created_on\": \"2026-01-01T00:00:00+00:00\", \"is_live\": true, \"stream_key\": \"not-a-real-key\", \"likes\": 2, \"dislikes\": 0, \"watching_now\": 5, \"chat\": {\"recent_messages\": [{\"username\": \"fan\", \"text\": \"!hello\", \"created_on\": \"2026-01-01T00:00:01+00:00\", \"badges\": []}], \"recent_rants\": []}}]}"
+        },
+        "expect": {
+          "value": {
+            "ok": true,
+            "snapshot": {
+              "type": "gs",
+              "followers": {
+                "count": 3,
+                "total_count": 4
+              },
+              "livestreams": [
+                {
+                  "id": "s1",
+                  "title": "Test stream",
+                  "is_live": true,
+                  "watching_now": 5,
+                  "recent_messages": [
+                    {
+                      "username": "fan",
+                      "text": "!hello",
+                      "stream_id": "s1"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "tool": "rumble_open_api_management",
+        "arguments": {},
+        "error": "denied",
+        "requires": [
+          "network",
+          "person",
+          "external_process",
+          "external_side_effects"
+        ]
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {
+          "t": 0,
+          "call": "rumble_status",
+          "args": {}
+        },
+        {
+          "t": 0.05,
+          "call": "rumble_start_polling",
+          "args": {}
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "rumble_status",
+          "result": {
+            "state": "unconfigured",
+            "consecutive_failures": 0,
+            "fingerprint_count": 0,
+            "credential": "not_loaded"
+          }
+        },
+        {
+          "tool": "rumble_start_polling",
+          "error": {
+            "code": "denied"
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/setup_dialog.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Cuedot Rumble Setup dialog button: Open Rumble API management (opens a browser)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline only. The payload is synthetic and holds no real API URL or key; no credential helper, Secret Service, Credential Manager, browser or Rumble request runs. The browser and polling tools are checked for denial."
+}

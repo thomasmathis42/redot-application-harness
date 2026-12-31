@@ -1,0 +1,37 @@
+Subject: Noninteractive error-returning import configuration save
+Origin: M6a Import dock explicit operation; DESIGN section 10 porting rule.
+Defect: none (operation extraction; same close-error capture as patch 0004).
+Expected differences: none for UI calls; explicit calls report close failures without a dialog.
+Editor-only additive unbound helper, used by patch 0016's explicit call path.
+
+--- a/editor/editor_node.cpp
++++ b/editor/editor_node.cpp
+@@ -1577,6 +1577,18 @@
+ 	InspectorDock::get_singleton()->edit_resource(p_resource);
+ }
+ 
++Error EditorNode::save_config_with_error(const Ref<ConfigFile> &p_config, const String &p_path, bool p_full_objects) {
++	String close_error;
++	struct SaveScope {
++		String *&slot;
++		String *previous;
++		SaveScope(String *&p_slot, String *p_error) : slot(p_slot), previous(p_slot) { slot = p_error; }
++		~SaveScope() { slot = previous; }
++	} save_scope(noninteractive_save_close_error, &close_error);
++	const Error err = p_config->save(p_path, p_full_objects);
++	return err == OK && !close_error.is_empty() ? ERR_FILE_CANT_WRITE : err;
++}
++
+ void EditorNode::save_resource_in_path(const Ref<Resource> &p_resource, const String &p_path) {
+ 	save_resource_with_error(p_resource, p_path, true);
+ }
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -830,6 +830,7 @@
+ 	void edit_node(Node *p_node);
+ 	void edit_resource(const Ref<Resource> &p_resource);
+ 
++	Error save_config_with_error(const Ref<ConfigFile> &p_config, const String &p_path, bool p_full_objects = false);
+ 	Error save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors = false);
+ 	void save_resource_in_path(const Ref<Resource> &p_resource, const String &p_path);
+ 	void save_resource(const Ref<Resource> &p_resource);

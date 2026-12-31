@@ -1,0 +1,153 @@
+RAH patch: Extract rename with issue flags and optional tree items
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X3.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+
+diff --git a/editor/scene/scene_tree_editor.cpp b/editor/scene/scene_tree_editor.cpp
+index ead47f8b2d..fe7ac414f8 100644
+--- a/editor/scene/scene_tree_editor.cpp
++++ b/editor/scene/scene_tree_editor.cpp
+@@ -1580,6 +1580,74 @@ void SceneTreeEditor::rename_node(Node *p_node, const String &p_name, TreeItem *
+ 		}
+ 	}
+ 
++	_apply_rename_node(p_node, new_name, check_for_unique_name_token, item);
++}
++
++SceneTreeEditor::RenameValidation SceneTreeEditor::validate_node_rename(Node *p_node, const String &p_name) const {
++	RenameValidation result;
++	bool check_for_unique_name_token = p_name.begins_with("%");
++	const String substr_name = check_for_unique_name_token ? p_name.substr(1) : p_name;
++	if (check_for_unique_name_token) {
++		if (p_node->is_unique_name_in_owner()) {
++			check_for_unique_name_token = false;
++		} else if (get_tree()->get_edited_scene_root() == p_node) {
++			check_for_unique_name_token = false;
++			result.issues |= RENAME_ROOT_CANNOT_BE_UNIQUE;
++		}
++	}
++	String new_name = substr_name.validate_node_name();
++	if (new_name != substr_name) {
++		result.issues |= RENAME_INVALID_CHARACTERS;
++	}
++	// Trim leading/trailing whitespace to prevent node names from containing accidental whitespace,
++	// which would make it more difficult to get the node via `get_node()`.
++	new_name = new_name.strip_edges();
++	if (new_name.is_empty() && p_node->get_owner() != nullptr && !p_node->get_scene_file_path().is_empty()) {
++		// If name is empty and node is root of an instance, revert to the original name.
++		const Ref<PackedScene> node_scene = ResourceLoader::load(p_node->get_scene_file_path());
++		if (node_scene.is_valid()) {
++			const Ref<SceneState> &state = node_scene->get_state();
++			if (state->get_node_count() > 0) {
++				new_name = state->get_node_name(0); // Root's name.
++			}
++		}
++	}
++
++	if (new_name.is_empty()) {
++		// If name is still empty, fallback to class name.
++		if (GLOBAL_GET("editor/naming/node_name_casing").operator int() != NAME_CASING_PASCAL_CASE) {
++			new_name = Node::adjust_name_casing(p_node->get_class());
++		} else {
++			new_name = p_node->get_class();
++		}
++	}
++
++	new_name = p_node->get_parent()->prevalidate_child_name(p_node, new_name);
++	if (!(new_name == p_node->get_name() && !check_for_unique_name_token) && (check_for_unique_name_token || p_node->is_unique_name_in_owner()) && get_tree()->get_edited_scene_root()->get_node_or_null("%" + new_name)) {
++		result.issues |= RENAME_UNIQUE_NAME_TAKEN;
++		check_for_unique_name_token = false;
++	}
++	result.name = new_name;
++	result.make_unique = check_for_unique_name_token;
++	return result;
++}
++
++int SceneTreeEditor::rename_node_checked(Node *p_node, const String &p_name, TreeItem *p_item, String *r_final_name, String *r_conflicting_name) {
++	const RenameValidation validation = validate_node_rename(p_node, p_name);
++	if (r_conflicting_name) {
++		*r_conflicting_name = validation.issues & RENAME_UNIQUE_NAME_TAKEN ? validation.name : String();
++	}
++	if (!validation.issues) {
++		TreeItem *item = p_item ? p_item : _find(tree->get_root(), p_node->get_path());
++		_apply_rename_node(p_node, validation.name, validation.make_unique, item);
++	}
++	if (r_final_name) {
++		*r_final_name = p_node->get_name();
++	}
++	return validation.issues;
++}
++
++void SceneTreeEditor::_apply_rename_node(Node *p_node, const String &new_name, bool check_for_unique_name_token, TreeItem *item) {
+ 	// If same name and check_for_unique_name_token is still true, now set as unique.
+ 	// This is separate from final action so "Rename Node" is not added to undo history.
+ 	if (new_name == p_node->get_name()) {
+@@ -1602,7 +1670,9 @@ void SceneTreeEditor::rename_node(Node *p_node, const String &p_name, TreeItem *
+ 		if (check_for_unique_name_token) {
+ 			p_node->set_unique_name_in_owner(true);
+ 		}
+-		item->set_metadata(0, p_node->get_path());
++		if (item) {
++			item->set_metadata(0, p_node->get_path());
++		}
+ 		emit_signal(SNAME("node_renamed"));
+ 	} else {
+ 		EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+@@ -1615,12 +1685,20 @@ void SceneTreeEditor::rename_node(Node *p_node, const String &p_name, TreeItem *
+ 		emit_signal(SNAME("node_prerename"), p_node, new_name);
+ 
+ 		undo_redo->add_undo_method(p_node, "set_name", p_node->get_name());
+-		undo_redo->add_undo_method(item, "set_metadata", 0, p_node->get_path());
+-		undo_redo->add_undo_method(item, "set_text", 0, p_node->get_name());
++		if (item) {
++			undo_redo->add_undo_method(item, "set_metadata", 0, p_node->get_path());
++		}
++		if (item) {
++			undo_redo->add_undo_method(item, "set_text", 0, p_node->get_name());
++		}
+ 
+ 		undo_redo->add_do_method(p_node, "set_name", new_name);
+-		undo_redo->add_do_method(item, "set_metadata", 0, p_node->get_path());
+-		undo_redo->add_do_method(item, "set_text", 0, new_name);
++		if (item) {
++			undo_redo->add_do_method(item, "set_metadata", 0, p_node->get_path());
++		}
++		if (item) {
++			undo_redo->add_do_method(item, "set_text", 0, new_name);
++		}
+ 
+ 		if (check_for_unique_name_token) {
+ 			undo_redo->add_do_method(p_node, "set_unique_name_in_owner", true);
+diff --git a/editor/scene/scene_tree_editor.h b/editor/scene/scene_tree_editor.h
+index f229d6a11c..2541f7d6a0 100644
+--- a/editor/scene/scene_tree_editor.h
++++ b/editor/scene/scene_tree_editor.h
+@@ -168,6 +168,7 @@ class SceneTreeEditor : public Control {
+ 	void _node_removed(Node *p_node);
+ 	void _node_renamed(Node *p_node);
+ 
++	void _apply_rename_node(Node *p_node, const String &new_name, bool check_for_unique_name_token, TreeItem *item);
+ 	TreeItem *_find(TreeItem *p_node, const NodePath &p_path);
+ 	void _notification(int p_what);
+ 	void _selected_changed();
+@@ -235,6 +236,18 @@ public:
+ 	/// Public for use with callable_mp.
+ 	void _update_tree(bool p_scroll_to_selected = false);
+ 
++	enum RenameIssue {
++		RENAME_ROOT_CANNOT_BE_UNIQUE = 1,
++		RENAME_INVALID_CHARACTERS = 2,
++		RENAME_UNIQUE_NAME_TAKEN = 4,
++	};
++	struct RenameValidation {
++		String name;
++		bool make_unique = false;
++		int issues = 0;
++	};
++	RenameValidation validate_node_rename(Node *p_node, const String &p_name) const;
++	int rename_node_checked(Node *p_node, const String &p_name, TreeItem *p_item, String *r_final_name = nullptr, String *r_conflicting_name = nullptr);
+ 	void rename_node(Node *p_node, const String &p_name, TreeItem *p_item = nullptr);
+ 
+ 	void set_filter(const String &p_filter);

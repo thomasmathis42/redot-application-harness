@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3 uid="uid://ofgd13eko6kv"]
+
+[ext_resource type="PackedScene" path="res://child.tscn" id="1_child"]
+
+[node name="EditableBranch" type="Node2D"]
+
+[node name="Holder" type="Node2D" parent="."]
+position = Vector2(6, 7)
+
+[node name="Inst" parent="Holder" instance=ExtResource("1_child")]
+position = Vector2(10, 11)
+
+[node name="Sprite2D" parent="Holder/Inst" index="0"]
+modulate = Color(1, 0.5, 0.25, 1)
+
+[node name="Own" type="Node2D" parent="Holder/Inst"]
+position = Vector2(2, 3)
+
+[editable path="Holder/Inst"]

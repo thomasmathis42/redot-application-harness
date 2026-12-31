@@ -1,0 +1,47 @@
+{
+  "case": "keys-delete-missing-track-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "guard": "track",
+        "message": "RAH guard: no such track",
+        "op": "animation_key_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_found",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_delete",
+  "problems": [],
+  "scene": "res://keys.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "9397476b777aa6966b71f54c23695166f5596e2bb4d2aaab50fcdf580f37c6e0"
+}

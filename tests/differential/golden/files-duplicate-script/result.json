@@ -1,0 +1,57 @@
+{
+  "case": "files-duplicate-script",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_duplicate",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [],
+      "files": [
+        "res://scripts/hud_copy.gd",
+        "res://scripts/hud_copy.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_duplicate",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "5b97c6f4ebd860ac940dd5a93e1fc80cac0f1829a7d31679db8ca9b722930a9c"
+}

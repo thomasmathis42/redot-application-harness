@@ -1,0 +1,58 @@
+{
+  "case": "tiles-no-tile-set-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "no_tile_set",
+        "message": "RAH guard: the layer has no TileSet",
+        "op": "tilemap_open",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_brush",
+        "status": "skipped"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_stroke",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 7,
+    "steps_total": 7,
+    "stock_exit_bypassed": false
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "8bc94c07893eb94bf25fc8f3e541cf06744b580bf271ded1ce49ff4a209f8dca"
+}

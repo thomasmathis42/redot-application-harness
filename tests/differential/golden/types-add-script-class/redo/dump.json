@@ -1,0 +1,71 @@
+{
+ "files": {
+  "res://types.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_pt60r",
+     "path": "res://custom_types/hero.gd",
+     "resource_uid": "uid://c5ytu6t7111he",
+     "uid": "uid://c5ytu6t7111he"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Types",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Hero",
+     "owner_path": ".",
+     "path": "./Hero",
+     "properties": {
+      "metadata/_custom_type_script": "\"uid://c5ytu6t7111he\"",
+      "script": {
+       "ext": "res://custom_types/hero.gd"
+      }
+     },
+     "type": "CharacterBody2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Types",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Hero",
+     "owner_path": ".",
+     "path": "Hero",
+     "type": "CharacterBody2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://cjw35end17s8g"
+  }
+ },
+ "schema_version": 1
+}

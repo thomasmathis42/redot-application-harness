@@ -1,0 +1,38 @@
+{
+  "case": "files-rename-root-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "the dock offers no such command for the project root",
+        "op": "file_rename",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "ebf7ed1f290d4d4e87d23da067d244f0fc3795b825c425bcdaf1bb413e3e6f13"
+}

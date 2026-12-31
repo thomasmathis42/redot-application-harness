@@ -1,0 +1,57 @@
+{
+  "case": "tiles-half-offset-rotate-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "tilemap_open",
+        "status": "done"
+      },
+      {
+        "guard": "transform_unavailable",
+        "message": "the editor disables the transform button",
+        "op": "tilemap_brush",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_stroke",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 7,
+    "steps_total": 7,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "419bcb1e825f429194f009528726a2637a9096c2d4e23f8971d9fef34bcbaccb"
+}

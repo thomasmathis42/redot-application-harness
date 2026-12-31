@@ -1,0 +1,38 @@
+{
+  "case": "files-duplicate-invalid-name-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "File name contains invalid characters.",
+        "op": "file_duplicate",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "file_duplicate",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "a7bfba3c75c52424cc1483d4d1448d221a8acb74f5043559092ac088e54e1fd1"
+}

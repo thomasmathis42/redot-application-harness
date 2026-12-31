@@ -1,0 +1,52 @@
+{
+  "case": "art-frames-duplicate-cell-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "duplicate_cell",
+        "message": "RAH guard: the sheet, grid or cells are not usable (duplicate_cell)",
+        "op": "sprite_frames_pick",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "sprite_frames_add",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_frames_add_from_sheet",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "2ed9884a15f99e7ddb1b439fc6b19df7250186552bc185c458b538431011e0cc"
+}

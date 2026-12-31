@@ -1,0 +1,52 @@
+{
+  "case": "art-sibling-simplification-step-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "step",
+        "message": "RAH guard: a setting is outside the dialog's range or step",
+        "op": "sprite_art_open",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "sprite_art_confirm",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_art_create_sibling",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "75eaf5f8eb6f9bf0be58e4b8dc402efdbd4c3cf1cbe69958639bd73c59776164"
+}

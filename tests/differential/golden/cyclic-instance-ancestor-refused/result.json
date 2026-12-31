@@ -1,0 +1,50 @@
+{
+  "case": "cyclic-instance-ancestor-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://cyclic/b.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Cannot instantiate the scene 'res://cyclic/a.tscn' because the current scene exists within one of its nodes.",
+        "op": "instance",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [
+    "WARNING: 2 RIDs of type \"CanvasItem\" were leaked.",
+    "WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
+    "ERROR: 1 resources still in use at exit (run with --verbose for details)."
+  ],
+  "operation": "instance",
+  "problems": [],
+  "scene": "res://cyclic/b.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "43b7fc2a5c5bb7bddcbf66b974d379edc5e26cb32739a7fca65f3575862337de"
+}

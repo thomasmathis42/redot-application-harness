@@ -1,0 +1,109 @@
+Subject: Defer read-only scene container writes during RAH replacement
+Origin: M10.71 open scene resource replacement regression on 26.3
+Defect: RAH-X33. Array::set logs an error and dictionary writes target a
+temporary value. Both paths call the property setter with stale contents.
+Expected differences: Let the caller defer in-place writes to read-only
+containers when it supplies repaired copies after the save. Keep visiting
+nested resources. Other callers, including the Import dock, retain their
+existing behavior.
+
+--- a/editor/editor_node.cpp
++++ b/editor/editor_node.cpp
+@@ -1594,5 +1594,5 @@
+ }
+ 
+-Error EditorNode::save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors) {
++Error EditorNode::save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors, bool p_defer_read_only_containers) {
+ 	String close_error;
+ 	struct SaveScope {
+@@ -1636,5 +1636,5 @@
+ 	}
+ 	if (prev_resource.is_valid() && prev_resource != p_resource) {
+-		replace_resources_in_scenes({ prev_resource }, { p_resource });
++		replace_resources_in_scenes({ prev_resource }, { p_resource }, p_defer_read_only_containers);
+ 	}
+ 	saving_resources_in_path.erase(p_resource);
+@@ -3953,5 +3953,5 @@
+ }
+ 
+-void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<Resource>> &p_source_resources, const Vector<Ref<Resource>> &p_target_resource) {
++void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<Resource>> &p_source_resources, const Vector<Ref<Resource>> &p_target_resource, bool p_defer_read_only_containers) {
+ 	List<PropertyInfo> pi;
+ 	p_object->get_property_list(&pi);
+@@ -3973,5 +3973,5 @@
+ 							p_object->set(E.name, p_target_resource.get(res_idx));
+ 						} else {
+-							replace_resources_in_object(v, p_source_resources, p_target_resource);
++							replace_resources_in_object(v, p_source_resources, p_target_resource, p_defer_read_only_containers);
+ 						}
+ 					}
+@@ -3989,8 +3989,11 @@
+ 						int res_idx = p_source_resources.find(res);
+ 						if (res_idx != -1) {
++							if (p_defer_read_only_containers && varray.is_read_only()) {
++								continue;
++							}
+ 							varray.set(i, p_target_resource.get(res_idx));
+ 							array_requires_updating = true;
+ 						} else {
+-							replace_resources_in_object(v, p_source_resources, p_target_resource);
++							replace_resources_in_object(v, p_source_resources, p_target_resource, p_defer_read_only_containers);
+ 						}
+ 					}
+@@ -4010,8 +4013,11 @@
+ 						int res_idx = p_source_resources.find(res);
+ 						if (res_idx != -1) {
++							if (p_defer_read_only_containers && d.is_read_only()) {
++								continue;
++							}
+ 							d[F] = p_target_resource.get(res_idx);
+ 							dictionary_requires_updating = true;
+ 						} else {
+-							replace_resources_in_object(v, p_source_resources, p_target_resource);
++							replace_resources_in_object(v, p_source_resources, p_target_resource, p_defer_read_only_containers);
+ 						}
+ 					}
+@@ -4029,14 +4035,14 @@
+ 	if (n) {
+ 		for (int i = 0; i < n->get_child_count(); i++) {
+-			replace_resources_in_object(n->get_child(i), p_source_resources, p_target_resource);
+-		}
+-	}
+-}
+-
+-void EditorNode::replace_resources_in_scenes(const Vector<Ref<Resource>> &p_source_resources, const Vector<Ref<Resource>> &p_target_resource) {
++			replace_resources_in_object(n->get_child(i), p_source_resources, p_target_resource, p_defer_read_only_containers);
++		}
++	}
++}
++
++void EditorNode::replace_resources_in_scenes(const Vector<Ref<Resource>> &p_source_resources, const Vector<Ref<Resource>> &p_target_resource, bool p_defer_read_only_containers) {
+ 	for (int i = 0; i < editor_data.get_edited_scene_count(); i++) {
+ 		Node *edited_scene_root = editor_data.get_edited_scene_root(i);
+ 		if (edited_scene_root) {
+-			replace_resources_in_object(edited_scene_root, p_source_resources, p_target_resource);
++			replace_resources_in_object(edited_scene_root, p_source_resources, p_target_resource, p_defer_read_only_containers);
+ 		}
+ 	}
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -834,5 +834,5 @@
+ 
+ 	Error save_config_with_error(const Ref<ConfigFile> &p_config, const String &p_path, bool p_full_objects = false);
+-	Error save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors = false);
++	Error save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors = false, bool p_defer_read_only_containers = false);
+ 	void save_resource_in_path(const Ref<Resource> &p_resource, const String &p_path);
+ 	void save_resource(const Ref<Resource> &p_resource);
+@@ -851,8 +851,10 @@
+ 			Object *p_object,
+ 			const Vector<Ref<Resource>> &p_source_resources,
+-			const Vector<Ref<Resource>> &p_target_resource);
++			const Vector<Ref<Resource>> &p_target_resource,
++			bool p_defer_read_only_containers = false);
+ 	void replace_resources_in_scenes(
+ 			const Vector<Ref<Resource>> &p_source_resources,
+-			const Vector<Ref<Resource>> &p_target_resource);
++			const Vector<Ref<Resource>> &p_target_resource,
++			bool p_defer_read_only_containers = false);
+ 	void edit_foreign_resource(Ref<Resource> p_resource);
+ 

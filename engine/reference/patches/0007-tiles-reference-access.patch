@@ -1,0 +1,81 @@
+Subject: Reference-only access to the TileSet and TileMapLayer editors for the tile operations, and a count of the pattern previews the editor asks for
+Defect: none (test-only friend lines, and one counter the reference driver reads to know whether the stock editor's exit is safe: E42). Expected differences: none.
+
+--- a/editor/scene/2d/tiles/tile_map_layer_editor.h
++++ b/editor/scene/2d/tiles/tile_map_layer_editor.h
+@@ -80,6 +80,7 @@ public:
+ 
+ class TileMapLayerEditorTilesPlugin : public TileMapLayerSubEditorPlugin {
+ 	GDCLASS(TileMapLayerEditorTilesPlugin, TileMapLayerSubEditorPlugin);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	enum TileTransformType {
+@@ -265,6 +266,7 @@ public:
+ 
+ class TileMapLayerEditorTerrainsPlugin : public TileMapLayerSubEditorPlugin {
+ 	GDCLASS(TileMapLayerEditorTerrainsPlugin, TileMapLayerSubEditorPlugin);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ private:
+ 	/// @name Toolbar
+@@ -364,6 +366,7 @@ public:
+ 
+ class TileMapLayerEditor : public VBoxContainer {
+ 	GDCLASS(TileMapLayerEditor, VBoxContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ private:
+ 	bool tile_map_layer_changed_needs_update = false;
+--- a/editor/scene/2d/tiles/tile_set_atlas_source_editor.h
++++ b/editor/scene/2d/tiles/tile_set_atlas_source_editor.h
+@@ -51,6 +51,7 @@ class VSeparator;
+ 
+ class TileSetAtlasSourceEditor : public HSplitContainer {
+ 	GDCLASS(TileSetAtlasSourceEditor, HSplitContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	/// A struct to store which tiles are selected.
+--- a/editor/scene/2d/tiles/tile_set_editor.h
++++ b/editor/scene/2d/tiles/tile_set_editor.h
+@@ -54,6 +54,7 @@ class EditorInspectorPlugin;
+ 
+ class TileSetEditor : public MarginContainer {
+ 	GDCLASS(TileSetEditor, MarginContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	static TileSetEditor *singleton;
+ 
+--- a/editor/scene/2d/tiles/tiles_editor_plugin.cpp
++++ b/editor/scene/2d/tiles/tiles_editor_plugin.cpp
+@@ -179,6 +179,7 @@ void TilesEditorUtils::_thread() {
+ void TilesEditorUtils::queue_pattern_preview(Ref<TileSet> p_tile_set, Ref<TileMapPattern> p_pattern, Callable p_callback) {
+ 	ERR_FAIL_COND(p_tile_set.is_null());
+ 	ERR_FAIL_COND(p_pattern.is_null());
++	rah_reference_pattern_previews_queued++; // Reference build only.
+ 	{
+ 		MutexLock lock(pattern_preview_mutex);
+ 		pattern_preview_queue.push_back({ p_tile_set, p_pattern, p_callback });
+--- a/editor/scene/2d/tiles/tiles_editor_plugin.h
++++ b/editor/scene/2d/tiles/tiles_editor_plugin.h
+@@ -45,8 +45,11 @@
+ 
+ class TilesEditorUtils : public Object {
+ 	GDCLASS(TilesEditorUtils, Object);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	static TilesEditorUtils *singleton;
++	// Reference build only: how many pattern previews the editor has asked for (the stock editor's exit crashes after one).
++	static inline uint32_t rah_reference_pattern_previews_queued = 0;
+ 
+ public:
+ 	enum SourceSortOption {
+@@ -126,6 +129,7 @@ public:
+ 
+ class TileMapEditorPlugin : public EditorPlugin {
+ 	GDCLASS(TileMapEditorPlugin, EditorPlugin);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	TileMapLayerEditor *editor = nullptr;
+ 	Button *button = nullptr;

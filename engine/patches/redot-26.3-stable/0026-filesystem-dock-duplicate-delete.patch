@@ -1,0 +1,108 @@
+RAH patch: Duplicate and delete files and folders without dialogs
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X13.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+FileSystemDock gets duplicate_item() (the Duplicate command after its dialog), get_removal_dependents() and delete_items() (the Remove command through DependencyRemoveDialog); _try_duplicate_item() returns an Error and can return its I/O errors instead of showing them.
+
+diff --git a/editor/docks/filesystem_dock.cpp b/editor/docks/filesystem_dock.cpp
+--- a/editor/docks/filesystem_dock.cpp
++++ b/editor/docks/filesystem_dock.cpp
+@@ -1561,20 +1561,20 @@ void FileSystemDock::_try_move_item(const FileOrFolder &p_item, const String &p_
+ 	}
+ }
+ 
+-void FileSystemDock::_try_duplicate_item(const FileOrFolder &p_item, const String &p_new_path) const {
++Error FileSystemDock::_try_duplicate_item(const FileOrFolder &p_item, const String &p_new_path, Vector<String> *r_errors) const {
+ 	// Ensure folder paths end with "/".
+ 	String old_path = (p_item.is_file || p_item.path.ends_with("/")) ? p_item.path : (p_item.path + "/");
+ 	String new_path = (p_item.is_file || p_new_path.ends_with("/")) ? p_new_path : (p_new_path + "/");
+ 
+ 	if (new_path == old_path) {
+-		return;
++		return ERR_INVALID_PARAMETER;
+ 	} else if (old_path == "res://") {
+-		EditorNode::get_singleton()->add_io_error(TTR("Cannot move/rename resources root."));
+-		return;
++		_report_io_error(TTR("Cannot move/rename resources root."), r_errors);
++		return ERR_INVALID_PARAMETER;
+ 	} else if (!p_item.is_file && new_path.begins_with(old_path)) {
+ 		// This check doesn't erroneously catch renaming to a longer name as folder paths always end with "/".
+-		EditorNode::get_singleton()->add_io_error(TTR("Cannot move a folder into itself.") + "\n" + old_path + "\n");
+-		return;
++		_report_io_error(TTR("Cannot move a folder into itself.") + "\n" + old_path + "\n", r_errors);
++		return ERR_INVALID_PARAMETER;
+ 	}
+ 
+ 	if (p_item.is_file) {
+@@ -1585,14 +1585,37 @@ void FileSystemDock::_try_duplicate_item(const FileOrFolder &p_item, const Strin
+ 
+ 		Error err = EditorFileSystem::get_singleton()->copy_file(old_path, new_path);
+ 		if (err != OK) {
+-			EditorNode::get_singleton()->add_io_error(TTR("Error duplicating:") + "\n" + old_path + ": " + error_names[err] + "\n");
++			_report_io_error(TTR("Error duplicating:") + "\n" + old_path + ": " + error_names[err] + "\n", r_errors);
+ 		}
++		return err;
+ 	} else {
+ 		Error err = EditorFileSystem::get_singleton()->copy_directory(old_path, new_path);
+ 		if (err != OK) {
+-			EditorNode::get_singleton()->add_io_error(TTR("Error duplicating directory:") + "\n" + old_path + "\n");
++			_report_io_error(TTR("Error duplicating directory:") + "\n" + old_path + "\n", r_errors);
++		}
++		return err;
++	}
++}
++
++Error FileSystemDock::duplicate_item(const String &p_path, const String &p_new_path, Vector<String> *r_errors) {
++	const String base_dir = p_new_path.trim_suffix("/").get_base_dir();
++	if (!DirAccess::dir_exists_absolute(base_dir)) {
++		Error err = EditorFileSystem::get_singleton()->make_dir_recursive(base_dir);
++		if (err != OK) {
++			_report_io_error(vformat(TTR("Could not create base directory: %s"), error_names[err]), r_errors);
++			return err;
+ 		}
+ 	}
++	return _try_duplicate_item(FileOrFolder(p_path, !p_path.ends_with("/")), p_new_path, r_errors);
++}
++
++Array FileSystemDock::get_removal_dependents(const Vector<String> &p_folders, const Vector<String> &p_files) {
++	return remove_dialog->collect_removal(p_folders, p_files);
++}
++
++Error FileSystemDock::delete_items(const Vector<String> &p_folders, const Vector<String> &p_files, bool p_use_trash, Vector<String> *r_errors) {
++	remove_dialog->collect_removal(p_folders, p_files);
++	return remove_dialog->remove_collected(p_use_trash, r_errors);
+ }
+ 
+ void FileSystemDock::_update_resource_paths_after_move(const HashMap<String, String> &p_renames, const HashMap<String, ResourceUID::ID> &p_uids) const {
+diff --git a/editor/docks/filesystem_dock.h b/editor/docks/filesystem_dock.h
+--- a/editor/docks/filesystem_dock.h
++++ b/editor/docks/filesystem_dock.h
+@@ -295,7 +295,7 @@ private:
+ 	static void _report_io_error(const String &p_message, Vector<String> *r_errors);
+ 	void _try_move_item(const FileOrFolder &p_item, const String &p_new_path, HashMap<String, String> &p_file_renames, HashMap<String, String> &p_folder_renames, Vector<String> *r_errors = nullptr);
+ 	bool _move_items(const Vector<FileOrFolder> &p_items, const Vector<String> &p_new_paths, Vector<String> *r_errors = nullptr, HashMap<String, String> *r_file_renames = nullptr, HashMap<String, String> *r_folder_renames = nullptr);
+-	void _try_duplicate_item(const FileOrFolder &p_item, const String &p_new_path) const;
++	Error _try_duplicate_item(const FileOrFolder &p_item, const String &p_new_path, Vector<String> *r_errors = nullptr) const;
+ 	void _before_move(const Vector<FileOrFolder> &p_items, HashMap<String, ResourceUID::ID> &r_uids, HashSet<String> &r_file_owners) const;
+ 	void _update_dependencies_after_move(const HashMap<String, String> &p_renames, const HashSet<String> &p_file_owners) const;
+ 	void _update_resource_paths_after_move(const HashMap<String, String> &p_renames, const HashMap<String, ResourceUID::ID> &p_uids) const;
+@@ -431,6 +431,17 @@ public:
+ 	// receive the old and new path of every moved file and folder.
+ 	bool move_items(const Vector<String> &p_paths, const Vector<String> &p_new_paths, Vector<String> *r_errors = nullptr, HashMap<String, String> *r_file_renames = nullptr, HashMap<String, String> *r_folder_renames = nullptr);
+ 
++	// Duplicate without dialogs: what the Duplicate command does once its dialog is confirmed. The new
++	// path is the complete path of the copy; missing folders are created. Copies get new UIDs.
++	Error duplicate_item(const String &p_path, const String &p_new_path, Vector<String> *r_errors = nullptr);
++
++	// Delete without dialogs. get_removal_dependents() lists the files that depend on the removed ones
++	// (dictionaries with file, file_type, dependency and dependency_folder), the warning the Remove
++	// dialog shows. delete_items() is the dialog's Remove button; without p_use_trash the items are
++	// deleted permanently instead of sent to the system trash.
++	Array get_removal_dependents(const Vector<String> &p_folders, const Vector<String> &p_files);
++	Error delete_items(const Vector<String> &p_folders, const Vector<String> &p_files, bool p_use_trash, Vector<String> *r_errors = nullptr);
++
+ 	int get_h_split_offset() const { return split_box_offset_h; }
+ 	void set_h_split_offset(int p_offset) { split_box_offset_h = p_offset; }
+ 	int get_v_split_offset() const { return split_box_offset_v; }

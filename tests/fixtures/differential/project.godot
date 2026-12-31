@@ -1,0 +1,21 @@
+; Stock Redot 26.3 differential editor-operation fixture.
+config_version=5
+
+[application]
+config/name="RAH node ops"
+run/main_scene="res://plain.tscn"
+config/features=PackedStringArray("4.4")
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+
+[editor]
+naming/node_name_casing=0
+naming/node_name_num_separator=0
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/rah_ct/plugin.cfg")
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

@@ -1,0 +1,51 @@
+{
+  "case": "keys-insert-near-key-overwrite-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys_near.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 5,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "inexact_overlap",
+        "message": "RAH guard: a key lies near this time but not at it",
+        "op": "animation_key_insert",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_insert",
+  "problems": [],
+  "scene": "res://keys_near.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "6d455cf605194fb5300a15dcd51c159cc63c7c08bcb987eb135e755572069681"
+}

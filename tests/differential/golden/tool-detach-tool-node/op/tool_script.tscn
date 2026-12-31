@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cncfbrmowkl0r"]
+
+[node name="ToolScript" type="Node2D"]
+
+[node name="ToolNode" type="Node2D" parent="."]
+position = Vector2(12, 34)
+
+[node name="Neighbor" type="Node2D" parent="."]

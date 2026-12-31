@@ -1,0 +1,49 @@
+{
+ "files": {
+  "res://ui/variants/hud_wide.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_hud",
+     "path": "res://scripts/hud.gd",
+     "resource_uid": "uid://blfbgrdx0b27m",
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Hud",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/hud.gd"
+      },
+      "text": "\"HUD\""
+     },
+     "type": "Label"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Hud",
+     "owner_path": "",
+     "path": ".",
+     "type": "Label",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": null
+  }
+ },
+ "schema_version": 1
+}

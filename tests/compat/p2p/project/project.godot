@@ -1,0 +1,11 @@
+config_version=5
+[application]
+config/name="P2P compat"
+run/main_scene="res://main.tscn"
+[autoload]
+P2PNetwork="*res://addons/redot_p2p_network/compat/p2p_network.gd"
+P2PLobby="*res://addons/redot_p2p_network/compat/p2p_lobby.gd"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+[editor_plugins]
+enabled=PackedStringArray("res://addons/redot_p2p_network/plugin.cfg", "res://addons/compat_driver/plugin.cfg")

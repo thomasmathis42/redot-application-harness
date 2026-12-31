@@ -1,0 +1,23 @@
+RAH patch: Ignore queued selection signals in a detached scene tree
+
+Source: crash fix for official redot-26.3-stable.
+Scope: editor-only (boundary checker).
+Expected differences: none; saved files are unchanged.
+
+diff --git a/editor/scene/scene_tree_editor.cpp b/editor/scene/scene_tree_editor.cpp
+index 25fab09d5c..d25f305fc9 100644
+--- a/editor/scene/scene_tree_editor.cpp
++++ b/editor/scene/scene_tree_editor.cpp
+@@ -1781,6 +1781,12 @@ void SceneTreeEditor::_selection_changed() {
+ 		return;
+ 	}
+ 
++	// While closing, a queued signal can arrive once this control is detached. There is nothing to
++	// refresh then: _update_tree() marks the selected rows the next time it enters the tree.
++	if (!is_inside_tree()) {
++		return;
++	}
++
+ 	TreeItem *root = tree->get_root();
+ 
+ 	if (!root) {

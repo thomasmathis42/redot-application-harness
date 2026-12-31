@@ -1,0 +1,47 @@
+{
+  "case": "branches-save-bad-extension-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://branches.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "bad_argument",
+        "message": "RAH guard: the path is not a scene file",
+        "op": "save_branch",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "save_branch",
+  "problems": [],
+  "scene": "res://branches.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "90f56726963ccb401b1497646c94d04d33b92c6c33a20a506bc89fd397b04a21"
+}

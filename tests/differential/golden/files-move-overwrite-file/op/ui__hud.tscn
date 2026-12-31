@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://bdqhuc0leel02" path="res://legacy/hud.gd" id="1_hud"]
+
+[node name="Hud" type="Label"]
+text = "HUD"
+script = ExtResource("1_hud")

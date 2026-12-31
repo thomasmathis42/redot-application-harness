@@ -1,0 +1,73 @@
+Subject: Hide GPU sandbox windows without focus
+Origin: M6c presentation exception; DESIGN sections 10 and 11.
+Defect: none (opt-in presentation only).
+Expected differences: none without --rah-background; no exported runtime changes.
+
+--- a/main/main.cpp
++++ b/main/main.cpp
+@@ -216,6 +216,9 @@
+ static DisplayServer::AccessibilityMode accessibility_mode = DisplayServer::AccessibilityMode::ACCESSIBILITY_AUTO;
+ static bool accessibility_mode_set = false;
+ static bool single_window = false;
++#ifdef TOOLS_ENABLED
++static bool rah_background = false;
++#endif
+ static bool editor = false;
+ static bool project_manager = false;
+ static bool cmdline_tool = false;
+@@ -1374,6 +1377,10 @@
+ 				goto error;
+ 			}
+ 
++#ifdef TOOLS_ENABLED
++		} else if (arg == "--rah-background") {
++			rah_background = true;
++#endif
+ 		} else if (arg == "--headless") { // enable headless mode (no audio, no rendering).
+ 
+ 			audio_driver = NULL_AUDIO_DRIVER;
+@@ -2785,6 +2792,11 @@
+ 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.visionos", PROPERTY_HINT_ENUM_SUGGESTION, "default,visionOS,headless"), "default");
+ 	GLOBAL_DEF_NOVAL(PropertyInfo(Variant::STRING, "display/display_server/driver.macos", PROPERTY_HINT_ENUM_SUGGESTION, "default,macos,headless"), "default");
+ 
++#ifdef TOOLS_ENABLED
++	if (rah_background) {
++		audio_driver = NULL_AUDIO_DRIVER;
++	}
++#endif
+ 	GLOBAL_DEF_RST_NOVAL("audio/driver/driver", AudioDriverManager::get_driver(0)->get_name());
+ 	if (audio_driver.is_empty()) { // Specified in project.godot.
+ 		if (project_manager) {
+@@ -3279,6 +3291,16 @@
+ 		}
+ 		DisplayServer::accessibility_set_mode(accessibility_mode);
+ 
++#ifdef TOOLS_ENABLED
++		if (rah_background) {
++			window_mode = DisplayServer::WINDOW_MODE_WINDOWED;
++			window_flags |= DisplayServer::WINDOW_FLAG_NO_FOCUS_BIT;
++			init_windowed = false;
++			init_fullscreen = false;
++			init_maximized = false;
++			init_always_on_top = false;
++		}
++#endif
+ 		// rendering_driver now held in static global String in main and initialized in setup()
+ 		Error err;
+ 		display_server = DisplayServer::create(display_driver_idx, rendering_driver, window_mode, window_vsync_mode, window_flags, window_position, window_size, init_screen, context, init_embed_parent_window_id, err);
+@@ -3371,6 +3393,15 @@
+ 			}
+ 		}
+ #endif
++#ifdef TOOLS_ENABLED
++		if (rah_background) {
++			int right = 0;
++			for (int screen = 0; screen < display_server->get_screen_count(); screen++) {
++				right = MAX(right, display_server->screen_get_position(screen).x + display_server->screen_get_size(screen).x);
++			}
++			display_server->window_set_position(Point2i(right + 256, 0), DisplayServer::MAIN_WINDOW_ID);
++		}
++#endif // rah_background
+ 		if (display_server->has_feature(DisplayServer::FEATURE_SUBWINDOWS)) {
+ 			display_server->show_window(DisplayServer::MAIN_WINDOW_ID);
+ 		}

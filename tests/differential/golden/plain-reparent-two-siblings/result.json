@@ -1,0 +1,161 @@
+{
+  "case": "plain-reparent-two-siblings",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "reparent",
+        "path": "tree_drop",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Reparent Node"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Area2D/Label",
+          "Area2D/Sprite2D"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Reparent Node"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Reparent Node"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Label",
+          "Sprite2D"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Reparent Node"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Reparent Node"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Area2D/Label",
+          "Area2D/Sprite2D"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 9,
+    "steps_total": 9
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "reparent",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "a84ccfa9d4781debdcb7a939578fe38a31fc347f24bbcc145534ba9dc2fcd990"
+}

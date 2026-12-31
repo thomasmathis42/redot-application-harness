@@ -1,0 +1,302 @@
+{
+ "files": {
+  "res://art3d.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_sheet",
+     "path": "res://sheet.png",
+     "resource_uid": "uid://bk2h40f3r5bcm",
+     "uid": "uid://bk2h40f3r5bcm"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Art3D",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node3D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Walker3D",
+     "owner_path": ".",
+     "path": "./Walker3D",
+     "properties": {
+      "animation": "&\"walk\"",
+      "sprite_frames": {
+       "properties": {
+        "animations": {
+         "array": [
+          {
+           "dictionary": [
+            [
+             "\"frames\"",
+             {
+              "array": [
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(0, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               }
+              ],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             }
+            ],
+            [
+             "\"loop\"",
+             "true"
+            ],
+            [
+             "\"name\"",
+             "&\"idle\""
+            ],
+            [
+             "\"speed\"",
+             "5.0"
+            ]
+           ],
+           "key_class": "",
+           "key_script": "null",
+           "key_type": 0,
+           "value_class": "",
+           "value_script": "null",
+           "value_type": 0
+          },
+          {
+           "dictionary": [
+            [
+             "\"frames\"",
+             {
+              "array": [
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(0, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(16, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(16, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(0, 16, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               }
+              ],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             }
+            ],
+            [
+             "\"loop\"",
+             "true"
+            ],
+            [
+             "\"name\"",
+             "&\"walk\""
+            ],
+            [
+             "\"speed\"",
+             "5.0"
+            ]
+           ],
+           "key_class": "",
+           "key_script": "null",
+           "key_type": 0,
+           "value_class": "",
+           "value_script": "null",
+           "value_type": 0
+          }
+         ],
+         "element_class": "",
+         "element_script": "null",
+         "element_type": 0
+        },
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null"
+       },
+       "sub": "SpriteFrames"
+      }
+     },
+     "type": "AnimatedSprite3D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Art3D",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node3D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Walker3D",
+     "owner_path": ".",
+     "path": "Walker3D",
+     "type": "AnimatedSprite3D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://bdc28fnnrbdoo"
+  }
+ },
+ "schema_version": 1
+}

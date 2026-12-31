@@ -1,0 +1,20 @@
+RAH patch: Stop inherited-scene tracking after a failed base instance
+
+Source: official redot-26.3-stable editor handler; fix.
+Defect log: E7.
+Scope: editor-only; no bound API or virtual changes.
+Expected differences: a failed inherited base ends tracking without dereferencing null.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+index e2b4643969..44b455006b 100644
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -572,7 +572,7 @@ bool SceneTreeDock::_track_inherit(const String &p_target_scene_path, Node *p_de
+ 			if (pack_data.is_valid()) {
+ 				p = pack_data->instantiate(PackedScene::GEN_EDIT_STATE_INSTANCE);
+ 				if (!p) {
+-					continue;
++					break;
+ 				}
+ 				instances.push_back(p);
+ 			} else {

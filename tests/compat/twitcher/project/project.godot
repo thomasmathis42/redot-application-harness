@@ -1,0 +1,10 @@
+config_version=5
+[application]
+config/name="Twitcher compat"
+run/main_scene="res://main.tscn"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+[twitcher]
+editor/show_setup_on_startup=false
+[editor_plugins]
+enabled=PackedStringArray("res://addons/twitcher/plugin.cfg", "res://addons/compat_driver/plugin.cfg")

@@ -1,0 +1,51 @@
+{
+  "case": "keys-insert-negative-time-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "time_out_of_range",
+        "message": "RAH guard: the time lies outside the animation",
+        "op": "animation_key_insert",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_insert",
+  "problems": [],
+  "scene": "res://keys.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "496b0bc5b7a3af90e967b3e637aae3c1352e1f5dff4aa0d352d24e96ecb82020"
+}

@@ -1,0 +1,191 @@
+{
+  "id": "spout",
+  "addon": "spout-gd",
+  "group": "spout",
+  "inputs": {
+    "addon": {
+      "files": [
+        "rah_tools.cfg",
+        "spout_gd.gdextension",
+        "spout_gd.windows.template_debug.dll",
+        "SpoutLibrary.dll"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Spout compat editor quit",
+    "game_marker": "Spout compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "SpoutViewport",
+          "name": "Sender"
+        },
+        "expect": {
+          "type": "SpoutViewport"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Sender"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Sender",
+              "type": "SpoutViewport"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Sender",
+          "property": "sender_name",
+          "value": "rah-compat-source"
+        },
+        "expect": {
+          "value": "rah-compat-source"
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Sender",
+          "property": "sender_name"
+        },
+        "expect": {
+          "value": "rah-compat-source"
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Sender",
+          "property": "prefer_direct_texture",
+          "value": true
+        },
+        "expect": {
+          "value": true
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Sender",
+          "property": "prefer_direct_texture"
+        },
+        "expect": {
+          "value": true
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Sender"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Sender",
+              "type": "SpoutViewport",
+              "properties": {
+                "sender_name": "rah-compat-source",
+                "prefer_direct_texture": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://spout_texture.tres",
+          "class": "SpoutTexture"
+        },
+        "expect": {
+          "path": "res://spout_texture.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://spout_texture.tres"
+        },
+        "expect": {
+          "class": "SpoutTexture"
+        }
+      },
+      {
+        "tool": "resource_set_property",
+        "arguments": {
+          "path": "res://spout_texture.tres",
+          "property": "sender_name",
+          "value": "rah-compat-receiver"
+        },
+        "expect": {
+          "value": "rah-compat-receiver"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://spout_texture.tres"
+        },
+        "expect": {
+          "class": "SpoutTexture",
+          "properties": {
+            "sender_name": "rah-compat-receiver"
+          }
+        }
+      }
+    ],
+    "files": [
+      "data.tscn",
+      "spout_texture.tres"
+    ],
+    "coverage": "Exercises SpoutViewport node creation and its sender/direct-texture properties, plus SpoutTexture resource creation and sender_name in editor data mode. No texture is transmitted."
+  },
+  "tools": {
+    "calls": [],
+    "no_operations_reason": "Spout has no editor authoring operation beyond its node and resource properties, which tier-0 tools cover; class registration is visible through core class_docs and addons_list. RAH discovers the extension from its add-on folder through rah_tools.cfg; the add-on has no editor plugin."
+  },
+  "game": {
+    "mode": "gpu",
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 8.0,
+      "timeout": 25
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": []
+    },
+    "prints": [
+      "Spout compat game quit"
+    ]
+  },
+  "adapters": {
+    "no_recordings_reason": "The add-on is a native extension with node and resource classes only; it has no editor plugin and adds no editor control.",
+    "not_recordable": [
+      {
+        "control": "Add-on editor controls (none; runtime classes only)",
+        "reason": "no_editor_ui"
+      }
+    ]
+  },
+  "coverage": "The offline game fixture runs a SpoutViewport in GPU mode. Texture reception and external sharing are not exercised."
+}

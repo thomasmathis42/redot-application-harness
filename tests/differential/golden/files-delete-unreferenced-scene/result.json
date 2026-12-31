@@ -1,0 +1,57 @@
+{
+  "case": "files-delete-unreferenced-scene",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "dependents_listed": 0,
+        "op": "file_delete",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://lonely.tscn"
+      ],
+      "files": []
+    }
+  },
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "65717d984e34d0564cbe1ccac1603893d6a2782a8c60509ae2daf7cc1042cea9"
+}

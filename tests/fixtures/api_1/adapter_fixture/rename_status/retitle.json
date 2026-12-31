@@ -1,0 +1,271 @@
+{
+	"addon": "adapter_fixture",
+	"args": {
+		"title": "recorded"
+	},
+	"dialogs": [
+		{
+			"button": "ok",
+			"class": "ConfirmationDialog",
+			"owner": "addon",
+			"title": "Confirm Rename"
+		}
+	],
+	"editor_state": {
+		"current": "res://main.tscn",
+		"scenes": [
+			"res://main.tscn"
+		]
+	},
+	"fixtures": [],
+	"format": "rah.adapter.recording",
+	"method": {
+		"arguments": {
+			"title": "recorded"
+		},
+		"binding": "adapter_fixture_rename_status",
+		"outcome": {
+			"call": {
+				"ok": true
+			},
+			"dialogs_seen": [],
+			"files": {
+				"added": [],
+				"changed": [
+					{
+						"normalized": "8126666c5447e21b9a671dc240cdccdb801082be8c652f8559e50284d718e661",
+						"path": "res://main.tscn",
+						"raw": "7b14951cb6cbd4092996fef0eab2d745b0c76956acd0fee4514f7db92d7652ea"
+					}
+				],
+				"deleted": []
+			},
+			"history": {
+				"res://main.tscn": {
+					"added": [],
+					"count": 0,
+					"unsaved": true
+				}
+			},
+			"log": {
+				"errors": [],
+				"warnings": []
+			},
+			"settings": [],
+			"undo_check": "n/a"
+		},
+		"side_effects": {
+			"appdata": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"cache": {
+				"added": 0,
+				"changed": 0,
+				"deleted": 0
+			},
+			"limited": false,
+			"process": {
+				"active_delta": 0,
+				"images": [],
+				"observed": true,
+				"started": 0
+			},
+			"temp": {
+				"persistent": {
+					"added": [],
+					"changed": [],
+					"deleted": []
+				},
+				"transient": 6,
+				"transient_observed": true
+			},
+			"user": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"workspace": {
+				"added": [],
+				"changed": [
+					{
+						"after": "7b14951cb6cbd4092996fef0eab2d745b0c76956acd0fee4514f7db92d7652ea",
+						"before": "4a992e3dc42ab8e7bfd03477a828c1e647a83cf3025319825642a9b431a31e5d",
+						"path": "res://main.tscn"
+					}
+				],
+				"deleted": []
+			}
+		}
+	},
+	"noise": {
+		"appdata": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"cache": {
+			"added": 0,
+			"changed": 0,
+			"deleted": 0
+		},
+		"limited": false,
+		"process": {
+			"active_delta": 0,
+			"images": [],
+			"observed": true,
+			"started": 0
+		},
+		"temp": {
+			"persistent": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"transient": 0,
+			"transient_observed": true
+		},
+		"user": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"workspace": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		}
+	},
+	"op": "rename_status",
+	"outcome": {
+		"dialogs_seen": [
+			{
+				"buttons": [
+					"Cancel",
+					"OK"
+				],
+				"class": "ConfirmationDialog",
+				"fields": [],
+				"handler": 0,
+				"text": "Apply status title?",
+				"title": "Confirm Rename"
+			}
+		],
+		"files": {
+			"added": [],
+			"changed": [
+				{
+					"normalized": "8126666c5447e21b9a671dc240cdccdb801082be8c652f8559e50284d718e661",
+					"path": "res://main.tscn",
+					"raw": "7b14951cb6cbd4092996fef0eab2d745b0c76956acd0fee4514f7db92d7652ea"
+				}
+			],
+			"deleted": []
+		},
+		"history": {
+			"res://main.tscn": {
+				"added": [
+					"Adapter Fixture Rename"
+				],
+				"count": 1,
+				"unsaved": true
+			}
+		},
+		"idempotent": false,
+		"log": {
+			"errors": [],
+			"warnings": []
+		},
+		"settings": [],
+		"undo_check": "restores"
+	},
+	"rah_api": 1,
+	"sample": "retitle",
+	"side_effects": {
+		"appdata": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"cache": {
+			"added": 4,
+			"changed": 0,
+			"deleted": 0
+		},
+		"limited": false,
+		"process": {
+			"active_delta": 0,
+			"images": [],
+			"observed": true,
+			"started": 0
+		},
+		"temp": {
+			"persistent": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"transient": 0,
+			"transient_observed": true
+		},
+		"user": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"workspace": {
+			"added": [],
+			"changed": [
+				{
+					"after": "7b14951cb6cbd4092996fef0eab2d745b0c76956acd0fee4514f7db92d7652ea",
+					"before": "4a992e3dc42ab8e7bfd03477a828c1e647a83cf3025319825642a9b431a31e5d",
+					"path": "res://main.tscn"
+				}
+			],
+			"deleted": []
+		}
+	},
+	"steps": [
+		{
+			"action": "set",
+			"target": {
+				"class": "LineEdit",
+				"path": "NoteInput",
+				"root": "dock:Adapter Fixture"
+			},
+			"value": "@arg:title"
+		},
+		{
+			"action": "press",
+			"target": {
+				"class": "Button",
+				"path": "RenameButton",
+				"root": "dock:Adapter Fixture"
+			}
+		}
+	],
+	"ui": {
+		"controls": [
+			{
+				"fingerprint": "237a9c18d5211499789921ac9fae02a91317a117b6abb1691e46ca86fb78a133",
+				"locator": {
+					"class": "LineEdit",
+					"path": "NoteInput",
+					"root": "dock:Adapter Fixture"
+				}
+			},
+			{
+				"fingerprint": "1c5244f29b840de2eb71bd5fc0f145b8fe83acbf113d4c046ad9dd6410654427",
+				"locator": {
+					"class": "Button",
+					"path": "RenameButton",
+					"root": "dock:Adapter Fixture"
+				}
+			}
+		],
+		"roots": {
+			"dock:Adapter Fixture": "36acabe055af9f0e0ecf6ba49cb710ba3b30f45e58838b35fd25856b074f4b27"
+		}
+	}
+}

@@ -1,0 +1,47 @@
+{
+  "case": "plain-attach-missing-script-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "not_found",
+        "message": "RAH guard: the script file does not exist",
+        "op": "attach_script",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_found",
+  "labels": {},
+  "log": [],
+  "operation": "attach_script",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "00296dd5a4de89840cf7d19be9d603fe2dffe828cbcd2b0dff83d75d26821825"
+}

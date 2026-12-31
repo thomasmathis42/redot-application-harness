@@ -1,0 +1,52 @@
+{
+  "case": "art-frames-no-cells-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "no_cells",
+        "message": "RAH guard: the sheet, grid or cells are not usable (no_cells)",
+        "op": "sprite_frames_pick",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "sprite_frames_add",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_frames_add_from_sheet",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "294229483a05d2eb6ad4d64e29e4469abce6ae9e35a3b7216201375986028cc1"
+}

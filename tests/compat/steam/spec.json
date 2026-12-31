@@ -1,0 +1,194 @@
+{
+  "id": "steam",
+  "addon": "godotsteam",
+  "group": "godotsteam",
+  "inputs": {
+    "addon": {
+      "files": [
+        "godotsteam.gdextension",
+        "plugin.cfg",
+        "godotsteam_plugin.gd",
+        "rah_tools.cfg",
+        "rah_game_tools.gd",
+        "win64/libgodotsteam.windows.template_debug.x86_64.dll",
+        "win64/steam_api64.dll"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Steam compat editor quit",
+    "game_marker": "Steam compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "Node2D",
+          "name": "Edited"
+        },
+        "expect": {
+          "type": "Node2D"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Edited"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Edited",
+              "type": "Node2D"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Edited",
+          "property": "visible",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Edited",
+          "property": "visible"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Edited"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Edited",
+              "type": "Node2D",
+              "properties": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "The Steam API has no scene or Resource data types. Project configuration is supplied through project settings; this tier-0 scene edit verifies coexistence with the editor plugin enabled."
+  },
+  "tools": {
+    "calls": [],
+    "no_operations_reason": "Steam client operations are game-context only. The shipped helper exposes game tools and the editor plugin adds no agent operation."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.25,
+      "timeout": 10,
+      "timeline": [
+        {
+          "t": 0,
+          "call": "godotsteam_get_version",
+          "args": {}
+        },
+        {
+          "t": 0.05,
+          "call": "godotsteam_get_id32",
+          "args": {
+            "steam_id": "42"
+          }
+        },
+        {
+          "t": 0.05,
+          "call": "godotsteam_get_id32",
+          "args": {
+            "steam_id": "76561198000000042"
+          }
+        },
+        {
+          "t": 0.05,
+          "call": "godotsteam_get_id32",
+          "args": {
+            "steam_id": "-1"
+          }
+        },
+        {
+          "t": 0.1,
+          "call": "godotsteam_initialize",
+          "args": {
+            "app_id": 480
+          }
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "godotsteam_get_version",
+          "result": {
+            "version": "4.21"
+          }
+        },
+        {
+          "tool": "godotsteam_get_id32",
+          "result": {
+            "steam_id32": 42
+          }
+        },
+        {
+          "tool": "godotsteam_get_id32",
+          "result": {
+            "steam_id32": 39734314
+          }
+        },
+        {
+          "tool": "godotsteam_get_id32",
+          "error": {
+            "steam_id": "-1"
+          }
+        },
+        {
+          "tool": "godotsteam_initialize",
+          "error": {
+            "code": "denied"
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "no_recordings_reason": "The add-on's only editor controls are in the Steamworks bottom panel's Updates tab, and none of them can run offline: the update check is settings-driven and needs the network, Releases opens a browser, and Install and Cancel stay hidden without download callbacks.",
+    "not_recordable": [
+      {
+        "control": "Steamworks bottom panel: Releases button (opens the release page in a browser)",
+        "reason": "person"
+      },
+      {
+        "control": "Steamworks Updates tab: settings-driven update check (network); Install and Cancel stay hidden without download callbacks",
+        "reason": "network"
+      }
+    ]
+  },
+  "coverage": "Offline only: version and ID conversion call local GodotSteam code (a real-size SteamID64 is passed as a decimal string; a negative steam_id is refused); initialization is denied before Steam is contacted. The fixture does not sign in or restore credentials."
+}

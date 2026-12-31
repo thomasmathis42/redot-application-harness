@@ -1,0 +1,119 @@
+{
+ "files": {
+  "res://unique_names.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_script",
+     "path": "res://scripts/unique_target.gd",
+     "resource_uid": "uid://bktxqxx8mocvr",
+     "uid": "uid://bktxqxx8mocvr"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "UniqueNames",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/unique_target.gd"
+      },
+      "target": "NodePath(\"Hero\")"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Hero",
+     "owner_path": ".",
+     "path": "./Hero",
+     "properties": {
+      "unique_name_in_owner": "true"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Other",
+     "owner_path": ".",
+     "path": "./Other",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Remote",
+     "owner_path": ".",
+     "path": "./Remote",
+     "properties": {
+      "remote_path": "NodePath(\"../Hero\")"
+     },
+     "type": "RemoteTransform2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "UniqueNames",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Hero",
+     "owner_path": ".",
+     "path": "Hero",
+     "type": "Node2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Other",
+     "owner_path": ".",
+     "path": "Other",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Remote",
+     "owner_path": ".",
+     "path": "Remote",
+     "type": "RemoteTransform2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://bjqqbdo3t6sy8"
+  }
+ },
+ "schema_version": 1
+}

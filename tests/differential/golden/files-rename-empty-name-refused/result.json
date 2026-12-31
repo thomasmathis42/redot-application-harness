@@ -1,0 +1,40 @@
+{
+  "case": "files-rename-empty-name-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "No name provided.",
+        "messages": "No name provided.",
+        "op": "file_rename",
+        "side_effects": false,
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "df63fa2eae83bb8b2b5a08f3d70cc2f75612dfaa57e7e1cd20693ffd66af78da"
+}

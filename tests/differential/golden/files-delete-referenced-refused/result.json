@@ -1,0 +1,39 @@
+{
+  "case": "files-delete-referenced-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "dependents",
+        "message": "RAH guard: dependents",
+        "op": "file_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "8eeba51c6f8ff8d6464c0805e6714c2fd1fc2170015c7881f75aab6285598c0d"
+}

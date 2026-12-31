@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://ofgd13eko6kv"]
+
+[ext_resource type="PackedScene" uid="uid://dm0lasttpkbwd" path="res://editable_holder.tscn" id="1_x3kuv"]
+
+[node name="EditableBranch" type="Node2D"]
+
+[node name="Holder" parent="." instance=ExtResource("1_x3kuv")]
+position = Vector2(6, 7)

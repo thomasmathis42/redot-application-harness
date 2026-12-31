@@ -1,0 +1,277 @@
+{
+  "id": "youtube",
+  "addon": "cuedot-youtube",
+  "group": "youtube",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "rah_queries.gd",
+        "runtime/youtube_live_client.gd",
+        "editor/youtube_setup_dialog.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Cuedot YouTube compat editor quit",
+    "game_marker": "Cuedot YouTube compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "YouTubeLiveClient",
+          "name": "Live"
+        },
+        "expect": {
+          "type": "Node"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Live"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Live",
+              "type": "Node",
+              "script": "res://addons/cuedot-youtube/runtime/youtube_live_client.gd"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "session_slot",
+          "value": "compat"
+        },
+        "expect": {
+          "value": "compat"
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "session_slot"
+        },
+        "expect": {
+          "value": "compat"
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "prefer_streaming",
+          "value": true
+        },
+        "expect": {
+          "value": true
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "prefer_streaming"
+        },
+        "expect": {
+          "value": true
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "fallback_to_polling",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Live",
+          "property": "fallback_to_polling"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Live"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Live",
+              "type": "Node",
+              "properties": {
+                "session_slot": "compat",
+                "prefer_streaming": true,
+                "fallback_to_polling": false
+              },
+              "script": "res://addons/cuedot-youtube/runtime/youtube_live_client.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "YouTubeLiveClient script class and its exported session and event-source properties. The add-on defines no Resource class or importer."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "youtube_method_info",
+        "arguments": {
+          "method_id": "liveChatMessages.insert"
+        },
+        "expect": {
+          "value": {
+            "found": true,
+            "capability": "chat.write",
+            "required_scope": "https://www.googleapis.com/auth/youtube.force-ssl",
+            "quota_units": 50,
+            "requires_oauth": true,
+            "is_write": true,
+            "requires_confirmation": false
+          }
+        }
+      },
+      {
+        "tool": "youtube_scopes_for",
+        "arguments": {
+          "capabilities": [
+            "chat.read",
+            "chat.write"
+          ]
+        },
+        "expect": {
+          "value": {
+            "valid": true,
+            "error": {},
+            "scopes": [
+              "https://www.googleapis.com/auth/youtube.force-ssl"
+            ]
+          }
+        }
+      },
+      {
+        "tool": "youtube_normalize_message",
+        "arguments": {
+          "json_text": "{\"id\": \"evt-super-chat\", \"snippet\": {\"type\": \"superChatEvent\", \"liveChatId\": \"chat-fixture\", \"publishedAt\": \"2026-08-10T12:00:10Z\", \"hasDisplayContent\": true, \"displayMessage\": \"$5.00 from Supporter: Great stream\", \"superChatDetails\": {\"amountMicros\": \"5000000\", \"currency\": \"USD\", \"amountDisplayString\": \"$5.00\", \"userComment\": \"Great stream\", \"tier\": 2}}, \"authorDetails\": {\"channelId\": \"channel-supporter\", \"displayName\": \"Supporter\"}}"
+        },
+        "expect": {
+          "value": {
+            "normalized": true,
+            "id": "evt-super-chat",
+            "kind": "super_chat",
+            "live_chat_id": "chat-fixture",
+            "author": {
+              "channel_id": "channel-supporter",
+              "display_name": "Supporter"
+            },
+            "details": {
+              "currency": "USD",
+              "amountDisplayString": "$5.00"
+            },
+            "is_unknown": false,
+            "is_terminal": false
+          }
+        }
+      },
+      {
+        "tool": "youtube_open_setup_guide",
+        "arguments": {
+          "guide": "api"
+        },
+        "error": "denied",
+        "requires": [
+          "network",
+          "person",
+          "external_process",
+          "external_side_effects"
+        ]
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {
+          "t": 0,
+          "call": "youtube_status",
+          "args": {}
+        },
+        {
+          "t": 0.05,
+          "call": "youtube_stop_chat",
+          "args": {}
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "youtube_status",
+          "result": {
+            "connection_state": "unconfigured",
+            "event_source_mode": "stopped",
+            "active_video_id": "",
+            "granted_capabilities": [],
+            "quota": {}
+          }
+        },
+        {
+          "tool": "youtube_stop_chat",
+          "result": {
+            "connection_state": "unconfigured",
+            "event_source_mode": "stopped"
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/setup_dialog.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Cuedot YouTube Setup dialog links: OAuth installed-app guide, YouTube Live API guide (open a browser)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline only. The chat message is synthetic; no API key, OAuth flow, credential or stream helper, browser or Google request runs. The guide tool is checked for denial."
+}

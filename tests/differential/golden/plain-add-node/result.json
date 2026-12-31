@@ -1,0 +1,157 @@
+{
+  "case": "plain-add-node",
+  "driver": {
+    "created": "Node",
+    "ok": true,
+    "refused": false,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "created": "Node",
+        "op": "add_node",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create Node"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Node"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create Node"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create Node"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create Node"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create Node"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Node"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 9,
+    "steps_total": 9
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "add",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "0c5da371b3fa07dba064bd0e461a40e00fd9e2eaeb73c8d10b69695b974328ff"
+}

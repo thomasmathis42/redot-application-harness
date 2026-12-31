@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3 uid="uid://bdc28fnnrbdoo"]
+
+[ext_resource type="Texture2D" uid="uid://bk2h40f3r5bcm" path="res://sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8cv8l"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1fc27"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_walker3d"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8cv8l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1fc27")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[node name="Art3D" type="Node3D"]
+
+[node name="Walker3D" type="AnimatedSprite3D" parent="."]
+sprite_frames = SubResource("SpriteFrames_walker3d")
+animation = &"walk"

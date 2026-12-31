@@ -1,0 +1,201 @@
+Subject: Extract explicit Import dock reimport and resource cleanup
+Origin: M6a tier-0 operations; DESIGN section 10 porting rule.
+Defect: none (operation extraction).
+Expected differences: none for successful imports. Explicit calls return metadata write errors.
+Editor-only, additive unbound C++ methods. Existing handlers pass their current parameters;
+callers can provide validated options without selecting files or opening confirmation dialogs.
+
+--- a/editor/docks/import_dock.cpp
++++ b/editor/docks/import_dock.cpp
+@@ -585,20 +585,48 @@
+ }
+ 
+ void ImportDock::_reimport_and_cleanup() {
++	reimport_with_cleanup(params->paths, params->importer, params->properties, params->values, need_cleanup, params->checking, params->checked, params->skip, false);
++	need_cleanup.clear();
++}
++
++Error ImportDock::reimport_with_cleanup(const Vector<String> &p_paths, const Ref<ResourceImporter> &p_importer, const List<PropertyInfo> &p_properties, const HashMap<StringName, Variant> &p_values, const List<String> &p_cleanup, bool p_checking, const HashSet<StringName> &p_checked, bool p_skip, bool p_fail_on_error) {
+ 	HashMap<String, Ref<Resource>> old_resources;
+-
+-	for (const String &path : need_cleanup) {
++	HashMap<String, Variant> skip_values;
++	HashSet<String> had_skip;
++
++	for (const String &path : p_cleanup) {
+ 		Ref<Resource> res = ResourceLoader::load(path);
++		if (p_fail_on_error && res.is_null()) {
++			return ERR_CANT_OPEN;
++		}
++		if (res->has_meta(SNAME("_skip_save_"))) {
++			had_skip.insert(path);
++			skip_values[path] = res->get_meta(SNAME("_skip_save_"));
++		}
+ 		res->set_path("");
+ 		res->set_meta(SNAME("_skip_save_"), true);
+ 		old_resources[path] = res;
+ 	}
+ 
+ 	EditorResourcePreview::get_singleton()->stop(); // Don't try to re-create previews after import.
+-	_reimport();
+-
+-	if (need_cleanup.is_empty()) {
+-		return;
++	Error err = reimport_with_parameters(p_paths, p_importer, p_properties, p_values, p_checking, p_checked, p_skip, p_fail_on_error);
++	if (err != OK) {
++		for (const KeyValue<String, Ref<Resource>> &entry : old_resources) {
++			entry.value->set_path(entry.key);
++			if (had_skip.has(entry.key)) {
++				entry.value->set_meta(SNAME("_skip_save_"), skip_values[entry.key]);
++			} else {
++				entry.value->remove_meta(SNAME("_skip_save_"));
++			}
++		}
++		return err;
++	}
++
++	if (!p_fail_on_error) {
++		_set_dirty(false);
++	}
++	if (p_cleanup.is_empty()) {
++		return OK;
+ 	}
+ 
+ 	// After changing resource type we need to make sure that all old instances are unloaded or replaced.
+@@ -610,9 +638,9 @@
+ 
+ 	Vector<Ref<Resource>> old_resources_to_replace;
+ 	Vector<Ref<Resource>> new_resources_to_replace;
+-	for (const String &path : need_cleanup) {
++	for (const String &path : p_cleanup) {
+ 		Ref<Resource> old_res = old_resources[path];
+-		if (params->importer.is_valid()) {
++		if (p_importer.is_valid()) {
+ 			Ref<Resource> new_res = ResourceLoader::load(path);
+ 			if (new_res.is_valid()) {
+ 				old_resources_to_replace.append(old_res);
+@@ -627,7 +655,7 @@
+ 		EditorNode::get_singleton()->replace_resources_in_object(res.ptr(), old_resources_to_replace, new_resources_to_replace);
+ 	}
+ 
+-	need_cleanup.clear();
++	return OK;
+ }
+ 
+ void ImportDock::_advanced_options() {
+@@ -637,20 +665,28 @@
+ }
+ 
+ void ImportDock::_reimport() {
+-	for (int i = 0; i < params->paths.size(); i++) {
++	reimport_with_parameters(params->paths, params->importer, params->properties, params->values, params->checking, params->checked, params->skip, false);
++	_set_dirty(false);
++}
++
++Error ImportDock::reimport_with_parameters(const Vector<String> &p_paths, const Ref<ResourceImporter> &p_importer, const List<PropertyInfo> &p_properties, const HashMap<StringName, Variant> &p_values, bool p_checking, const HashSet<StringName> &p_checked, bool p_skip, bool p_fail_on_error) {
++	for (int i = 0; i < p_paths.size(); i++) {
+ 		Ref<ConfigFile> config;
+ 		config.instantiate();
+-		Error err = config->load(params->paths[i] + ".import", true);
++		Error err = config->load(p_paths[i] + ".import", true);
++		if (p_fail_on_error && err != OK) {
++			return err;
++		}
+ 		ERR_CONTINUE(err != OK);
+ 
+-		if (params->importer.is_valid()) {
+-			String importer_name = params->importer->get_importer_name();
+-
+-			if (params->checking && config->get_value("remap", "importer") == params->importer->get_importer_name()) {
++		if (p_importer.is_valid()) {
++			String importer_name = p_importer->get_importer_name();
++
++			if (p_checking && config->get_value("remap", "importer") == p_importer->get_importer_name()) {
+ 				//update only what is edited (checkboxes) if the importer is the same
+-				for (const PropertyInfo &E : params->properties) {
+-					if (params->checked.has(E.name)) {
+-						config->set_value("params", E.name, params->values[E.name]);
++				for (const PropertyInfo &E : p_properties) {
++					if (p_checked.has(E.name)) {
++						config->set_value("params", E.name, p_values[E.name]);
+ 					}
+ 				}
+ 			} else {
+@@ -660,19 +696,25 @@
+ 					config->erase_section("params");
+ 				}
+ 
+-				for (const PropertyInfo &E : params->properties) {
+-					config->set_value("params", E.name, params->values[E.name]);
++				for (const PropertyInfo &E : p_properties) {
++					config->set_value("params", E.name, p_values[E.name]);
+ 				}
+ 			}
+ 
+ 			//handle group file
+ 			Ref<ResourceImporter> importer = ResourceFormatImporter::get_singleton()->get_importer_by_name(importer_name);
++			if (p_fail_on_error && importer.is_null()) {
++				return ERR_INVALID_PARAMETER;
++			}
+ 			ERR_CONTINUE(importer.is_null());
+ 			String group_file_property = importer->get_option_group_file();
+ 			if (!group_file_property.is_empty()) {
+ 				//can import from a group (as in, atlas)
+-				ERR_CONTINUE(!params->values.has(group_file_property));
+-				String group_file = params->values[group_file_property];
++				if (p_fail_on_error && !p_values.has(group_file_property)) {
++					return ERR_INVALID_PARAMETER;
++				}
++				ERR_CONTINUE(!p_values.has(group_file_property));
++				String group_file = p_values[group_file_property];
+ 				config->set_value("remap", "group_file", group_file);
+ 			} else {
+ 				config->set_value("remap", "group_file", Variant()); //clear group file if unused
+@@ -681,20 +723,30 @@
+ 		} else {
+ 			//set to no import
+ 			config->clear();
+-			if (params->skip) {
++			if (p_skip) {
+ 				config->set_value("remap", "importer", "skip");
+ 			} else {
+ 				config->set_value("remap", "importer", "keep");
+ 			}
+ 		}
+ 
+-		config->save(params->paths[i] + ".import", true);
+-	}
+-
+-	EditorFileSystem::get_singleton()->reimport_files(params->paths);
++		err = p_fail_on_error ? EditorNode::get_singleton()->save_config_with_error(config, p_paths[i] + ".import", true) : config->save(p_paths[i] + ".import", true);
++		if (p_fail_on_error && err != OK) {
++			return err;
++		}
++	}
++
++	EditorFileSystem::get_singleton()->reimport_files(p_paths);
++	if (p_fail_on_error && p_importer.is_valid()) {
++		for (const String &path : p_paths) {
++			if (!ResourceLoader::is_import_valid(path)) {
++				return ERR_CANT_CREATE;
++			}
++		}
++	}
+ 	EditorFileSystem::get_singleton()->emit_signal(SNAME("filesystem_changed")); //it changed, so force emitting the signal
+ 
+-	_set_dirty(false);
++	return OK;
+ }
+ 
+ void ImportDock::_notification(int p_what) {
+--- a/editor/docks/import_dock.h
++++ b/editor/docks/import_dock.h
+@@ -108,6 +108,8 @@
+ public:
+ 	void set_edit_path(const String &p_path);
+ 	void set_edit_multiple_paths(const Vector<String> &p_paths);
++	Error reimport_with_parameters(const Vector<String> &p_paths, const Ref<ResourceImporter> &p_importer, const List<PropertyInfo> &p_properties, const HashMap<StringName, Variant> &p_values, bool p_checking = false, const HashSet<StringName> &p_checked = HashSet<StringName>(), bool p_skip = false, bool p_fail_on_error = true);
++	Error reimport_with_cleanup(const Vector<String> &p_paths, const Ref<ResourceImporter> &p_importer, const List<PropertyInfo> &p_properties, const HashMap<StringName, Variant> &p_values, const List<String> &p_cleanup, bool p_checking = false, const HashSet<StringName> &p_checked = HashSet<StringName>(), bool p_skip = false, bool p_fail_on_error = true);
+ 	void reimport_resources(const Vector<String> &p_paths);
+ 	void initialize_import_options() const;
+ 	void clear();

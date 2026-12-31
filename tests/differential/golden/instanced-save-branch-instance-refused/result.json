@@ -1,0 +1,46 @@
+{
+  "case": "instanced-save-branch-instance-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://instanced.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Can't save the branch of an already instantiated scene.\nTo create a variation of a scene, you can make an inherited scene based on the instantiated scene using Scene > New Inherited Scene... instead.",
+        "op": "save_branch",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "save_branch",
+  "problems": [],
+  "scene": "res://instanced.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "0cc679ba712f931ecf68b04286d626ecf04c7011f220971042e81dfecc54d58f"
+}

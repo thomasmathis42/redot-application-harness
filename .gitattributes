@@ -1,0 +1,7 @@
+# Keep LF everywhere, as Redot does, so patches apply and generated files match.
+* text=auto eol=lf
+# Patch context uses a leading space even on blank or tab-indented lines.
+*.patch -text -whitespace
+*.png binary
+*.exe binary
+tests/differential/golden/** linguist-generated

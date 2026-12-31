@@ -1,0 +1,58 @@
+{
+  "case": "tiles-disabled-layer-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "layer_disabled",
+        "message": "RAH guard: the layer is disabled",
+        "op": "tilemap_open",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_brush",
+        "status": "skipped"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_stroke",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 7,
+    "steps_total": 7,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "5aa0c142a2a7586e91b2f56985d50bcf9dd2cff15a604945c11ef2fc68d3f1de"
+}

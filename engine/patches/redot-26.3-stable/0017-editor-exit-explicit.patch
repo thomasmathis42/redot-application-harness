@@ -1,0 +1,17 @@
+Subject: Expose the stock editor exit path with an explicit code
+Origin: M6a importer fixture shutdown reproduction; DESIGN section 10.
+Defect: RAH-M6a-1 (local defect log; harness/reference shutdown ordering).
+Expected differences: none from the stock editor exit action. No UI behavior changes.
+Editor-only additive unbound wrapper. Sets exiting before unloading import plugins,
+so their removal does not schedule a new filesystem scan during shutdown.
+
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -1002,6 +1002,7 @@
+ 	void reload_instances_with_path_in_edited_scenes();
+ 
+ 	bool is_exiting() const { return exiting; }
++	void exit_editor_with_code(int p_exit_code) { _exit_editor(p_exit_code); }
+ 
+ 	Dictionary drag_resource(const Ref<Resource> &p_res, Control *p_from);
+ 	Dictionary drag_files_and_dirs(const Vector<String> &p_paths, Control *p_from);

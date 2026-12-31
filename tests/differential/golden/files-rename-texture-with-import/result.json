@@ -1,0 +1,62 @@
+{
+  "case": "files-rename-texture-with-import",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_rename",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://art/hero.png",
+        "res://art/hero.png.import"
+      ],
+      "files": [
+        "res://art/knight.png",
+        "res://art/knight.png.import",
+        "res://entities/player.tscn",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "d642451ee88fb05411fae7b536cee1c0fcbe3a8834784fa6b6e48fa45613b4d9"
+}

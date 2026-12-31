@@ -1,0 +1,147 @@
+{
+  "case": "resource-scene-sub-edit",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://resources.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "resource_set_property",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Set title"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Set title"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Set title"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Set title"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Set title"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      }
+    ],
+    "steps_run": 8,
+    "steps_total": 8
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://resources.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://resources.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://resources.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "resource_set_property",
+  "problems": [],
+  "scene": "res://resources.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "7a2c2ad83c5e64558a2e07fed521be30f3bcee6ddc4d64873f0ffbc24d320a0b"
+}

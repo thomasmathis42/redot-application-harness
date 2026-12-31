@@ -1,0 +1,158 @@
+{
+  "case": "instanced-duplicate-instance-root",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://instanced.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "duplicate",
+        "selected_after": [
+          "Child3"
+        ],
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Duplicate Node(s)"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Child3"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Duplicate Node(s)"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Duplicate Node(s)"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Duplicate Node(s)"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Duplicate Node(s)"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Child3"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 9,
+    "steps_total": 9
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://instanced.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://instanced.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://instanced.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "duplicate",
+  "problems": [],
+  "scene": "res://instanced.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "c5dc18eb8b7b420923d9cf9dd387dd521c0f9be84a9d062d3d4cae62f9d29db7"
+}

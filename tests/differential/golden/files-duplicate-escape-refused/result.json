@@ -1,0 +1,39 @@
+{
+  "case": "files-duplicate-escape-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "bad_path",
+        "message": "RAH guard: bad_path",
+        "op": "file_duplicate",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "bad_path",
+  "labels": {},
+  "log": [],
+  "operation": "file_duplicate",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "194655b8def6902d32cf01a731c3508e0165c40643798c1aa5fd79c2b334619c"
+}

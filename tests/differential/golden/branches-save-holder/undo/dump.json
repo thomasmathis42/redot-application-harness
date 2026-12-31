@@ -1,0 +1,386 @@
+{
+ "files": {
+  "res://branches.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_child",
+     "path": "res://child.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Branches",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [
+      "holders"
+     ],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "./Holder",
+     "properties": {
+      "position": "Vector2(30, 40)",
+      "rotation": "0.5",
+      "scale": "Vector2(2, 2)"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "./Holder/Marker",
+     "properties": {
+      "position": "Vector2(5, 6)",
+      "unique_name_in_owner": "true"
+     },
+     "type": "Marker2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Deep",
+     "owner_path": ".",
+     "path": "./Holder/Marker/Deep",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://child.tscn",
+     "instance_placeholder": "",
+     "name": "Nested",
+     "owner_path": ".",
+     "path": "./Holder/Nested",
+     "properties": {
+      "position": "Vector2(7, 8)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Panel",
+     "owner_path": ".",
+     "path": "./Panel",
+     "properties": {
+      "anchors_preset": "0",
+      "layout_mode": "3",
+      "offset_bottom": "50.0",
+      "offset_left": "20.0",
+      "offset_right": "100.0",
+      "offset_top": "10.0"
+     },
+     "type": "Control"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Label",
+     "owner_path": ".",
+     "path": "./Panel/Label",
+     "properties": {
+      "layout_mode": "0",
+      "offset_bottom": "23.0",
+      "offset_right": "40.0",
+      "text": "\"Branch\""
+     },
+     "type": "Label"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sibling",
+     "owner_path": ".",
+     "path": "./Sibling",
+     "properties": {
+      "position": "Vector2(3, 4)"
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Branches",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "holders"
+     ],
+     "index": 0,
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "Holder",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "Holder/Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Deep",
+     "owner_path": ".",
+     "path": "Holder/Marker/Deep",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Nested",
+     "owner_path": ".",
+     "path": "Holder/Nested",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": "Holder/Nested",
+     "path": "Holder/Nested/Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "markers"
+     ],
+     "index": 1,
+     "name": "Marker",
+     "owner_path": "Holder/Nested",
+     "path": "Holder/Nested/Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Panel",
+     "owner_path": ".",
+     "path": "Panel",
+     "type": "Control",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Label",
+     "owner_path": ".",
+     "path": "Panel/Label",
+     "type": "Label",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Sibling",
+     "owner_path": ".",
+     "path": "Sibling",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://hcbvibkvppue"
+  },
+  "res://holder_branch.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_vklex",
+     "path": "res://child.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [
+      "holders"
+     ],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "rotation": "0.5",
+      "scale": "Vector2(2, 2)"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "./Marker",
+     "properties": {
+      "position": "Vector2(5, 6)",
+      "unique_name_in_owner": "true"
+     },
+     "type": "Marker2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Deep",
+     "owner_path": ".",
+     "path": "./Marker/Deep",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://child.tscn",
+     "instance_placeholder": "",
+     "name": "Nested",
+     "owner_path": ".",
+     "path": "./Nested",
+     "properties": {
+      "position": "Vector2(7, 8)"
+     },
+     "type": ""
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [
+      "holders"
+     ],
+     "index": -1,
+     "name": "Holder",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Deep",
+     "owner_path": ".",
+     "path": "Marker/Deep",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Nested",
+     "owner_path": ".",
+     "path": "Nested",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": "Nested",
+     "path": "Nested/Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "markers"
+     ],
+     "index": 1,
+     "name": "Marker",
+     "owner_path": "Nested",
+     "path": "Nested/Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    }
+   ],
+   "uid": "uid://dexp5nkmoy3su"
+  }
+ },
+ "schema_version": 1
+}

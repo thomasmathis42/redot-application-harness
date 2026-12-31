@@ -1,0 +1,62 @@
+{
+  "case": "files-move-overwrite-file",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://scripts/hud.gd",
+        "res://scripts/hud.gd.uid"
+      ],
+      "files": [
+        "res://legacy/hud.gd",
+        "res://legacy/hud.gd.uid",
+        "res://project.godot",
+        "res://ui/hud.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "d6c348b8f01a7afeccb021c7de0fa3576e5354fdc73d7e7707392c8c53f23a91"
+}

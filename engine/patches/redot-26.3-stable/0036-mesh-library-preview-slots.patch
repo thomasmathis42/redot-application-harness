@@ -1,0 +1,53 @@
+RAH patch 0036 (RAH-X22) - Keep MeshLibrary preview slots aligned
+
+The dummy renderer has no preview texture. Keep one slot per mesh even
+on a failed readback and free each temporary instance. When merging,
+keep the previous thumbnail if no replacement could be rendered.
+
+diff --git a/editor/editor_interface.cpp b/editor/editor_interface.cpp
+--- a/editor/editor_interface.cpp
++++ b/editor/editor_interface.cpp
+@@ -175,9 +175,9 @@
+
+ 	Vector<Ref<Texture2D>> textures;
++	textures.resize(p_meshes.size()); // Keep one slot per mesh, even without a preview.
+
+ 	for (int i = 0; i < p_meshes.size(); i++) {
+ 		const Ref<Mesh> &mesh = p_meshes[i];
+-		if (mesh.is_null()) {
+-			textures.push_back(Ref<Texture2D>());
++		if (mesh.is_null() || viewport_texture.is_null()) {
+ 			continue;
+ 		}
+@@ -200,5 +200,5 @@
+ 		float m = MAX(rot_aabb.size.x, rot_aabb.size.y) * 0.5;
+ 		if (m == 0) {
+-			textures.push_back(Ref<Texture2D>());
++			RS::get_singleton()->free(inst);
+ 			continue;
+ 		}
+@@ -219,10 +219,7 @@
+ 		Main::iteration();
+ 		Ref<Image> img = RS::get_singleton()->texture_2d_get(viewport_texture);
++		RS::get_singleton()->free(inst);
+ 		ERR_CONTINUE(img.is_null() || img->is_empty());
+-		Ref<ImageTexture> it = ImageTexture::create_from_image(img);
+-
+-		RS::get_singleton()->free(inst);
+-
+-		textures.push_back(it);
++		textures.write[i] = ImageTexture::create_from_image(img);
+ 	}
+
+diff --git a/editor/scene/3d/mesh_library_editor_plugin.cpp b/editor/scene/3d/mesh_library_editor_plugin.cpp
+--- a/editor/scene/3d/mesh_library_editor_plugin.cpp
++++ b/editor/scene/3d/mesh_library_editor_plugin.cpp
+@@ -106,5 +106,7 @@
+ 		for (int i = 0; i < ids.size(); i++) {
+ 			if (mesh_instances.find(ids[i])) {
+-				p_library->set_item_preview(ids[i], textures[j]);
++				if (textures[j].is_valid()) {
++					p_library->set_item_preview(ids[i], textures[j]);
++				}
+ 				j++;
+ 			}

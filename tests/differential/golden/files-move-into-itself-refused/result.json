@@ -1,0 +1,40 @@
+{
+  "case": "files-move-into-itself-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "Cannot move a folder into itself.\nres://entities/",
+        "messages": "Cannot move a folder into itself.\nres://entities/",
+        "op": "file_move",
+        "side_effects": true,
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "45731698c7263e5f19494a6d9f14818e7b2ab31f06ae0d000614ec8907c10feb"
+}

@@ -1,0 +1,39 @@
+{
+  "case": "files-rename-sidecar-exists-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "sidecar_exists",
+        "message": "RAH guard: sidecar_exists",
+        "op": "file_rename",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "d978ee84a988ede9c93b2c5770dba58d927e6d3a6dfa45ca4c53869f8ac27627"
+}

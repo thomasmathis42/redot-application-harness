@@ -1,0 +1,39 @@
+Subject: Reference-only access to the Sprite2D and SpriteFrames editors for the art operations
+Defect: none (test-only friend lines). Expected differences: none.
+
+--- a/editor/scene/2d/sprite_2d_editor_plugin.h
++++ b/editor/scene/2d/sprite_2d_editor_plugin.h
+@@ -53,6 +53,7 @@
+ 
+ class Sprite2DEditor : public Control {
+ 	GDCLASS(Sprite2DEditor, Control);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	enum Menu {
+ 		MENU_OPTION_CONVERT_TO_MESH_2D,
+@@ -132,6 +133,7 @@
+ 
+ class Sprite2DEditorPlugin : public EditorPlugin {
+ 	GDCLASS(Sprite2DEditorPlugin, EditorPlugin);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	Sprite2DEditor *sprite_editor = nullptr;
+ 
+--- a/editor/scene/sprite_frames_editor_plugin.h
++++ b/editor/scene/sprite_frames_editor_plugin.h
+@@ -67,6 +67,7 @@
+ 
+ class SpriteFramesEditor : public HSplitContainer {
+ 	GDCLASS(SpriteFramesEditor, HSplitContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	Ref<SpriteFrames> frames;
+ 	Node *animated_sprite = nullptr;
+@@ -297,6 +298,7 @@
+ 
+ class SpriteFramesEditorPlugin : public EditorPlugin {
+ 	GDCLASS(SpriteFramesEditorPlugin, EditorPlugin);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	SpriteFramesEditor *frames_editor = nullptr;
+ 	Button *button = nullptr;

@@ -1,0 +1,527 @@
+{
+  "id": "limbo",
+  "addon": "limboai",
+  "group": "limbo",
+  "inputs": {
+    "addon": {
+      "files": [
+        "bin/limboai.gdextension",
+        "bin/liblimboai.windows.editor.x86_64.dll",
+        "rah_tools.cfg"
+      ],
+      "directories": [
+        "icons"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Limbo compat editor quit",
+    "game_marker": "Limbo compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "parent": ".",
+          "type": "BTPlayer",
+          "name": "Player"
+        },
+        "expect": {
+          "type": "BTPlayer"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Player"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Player",
+              "type": "BTPlayer"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Player",
+          "property": "active",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Player",
+          "property": "active"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Player",
+          "property": "update_mode",
+          "value": 0
+        },
+        "expect": {
+          "value": 0
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Player"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Player",
+              "type": "BTPlayer",
+              "properties": {
+                "active": false,
+                "update_mode": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://data.tres",
+          "class": "BehaviorTree",
+          "properties": {
+            "description": "compat tree"
+          }
+        },
+        "expect": {
+          "path": "res://data.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://data.tres"
+        },
+        "expect": {
+          "class": "BehaviorTree",
+          "properties": {
+            "description": "compat tree"
+          }
+        }
+      },
+      {
+        "tool": "resource_set_property",
+        "arguments": {
+          "path": "res://data.tres",
+          "property": "description",
+          "value": "edited compat tree"
+        },
+        "expect": {
+          "value": "edited compat tree"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://data.tres"
+        },
+        "expect": {
+          "class": "BehaviorTree",
+          "properties": {
+            "description": "edited compat tree"
+          }
+        }
+      }
+    ],
+    "files": [
+      "data.tscn",
+      "data.tres"
+    ],
+    "coverage": "BTPlayer node and BehaviorTree resource through tier-0 tools; tasks are sub-resources and are covered by the add-on's tools."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "limbo_create_tree",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "root_class": "BTSequence"
+        },
+        "expect": {
+          "ok": true,
+          "path": "res://compat_tree.tres",
+          "root": "BTSequence",
+          "transaction": {
+            "changed": [
+              "res://compat_tree.tres"
+            ]
+          }
+        }
+      },
+      {
+        "tool": "limbo_create_tree",
+        "arguments": {
+          "path": "res://compat_tree.tres"
+        },
+        "error": "exists"
+      },
+      {
+        "tool": "limbo_create_tree",
+        "arguments": {
+          "path": "res://../x.tres"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_create_tree",
+        "arguments": {
+          "path": "res://.godot/x.tres"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_create_tree",
+        "arguments": {
+          "path": "res://compat_escape.tres",
+          "root_class": "res://../task.gd"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_describe_tree",
+        "arguments": {
+          "path": "res://../x.tres"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_add_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "class": "res://../task.gd"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_describe_tree",
+        "arguments": {
+          "path": "res://compat_tree.tres"
+        },
+        "expect": {
+          "ok": true,
+          "tasks": [
+            {
+              "path": "",
+              "class": "BTSequence",
+              "child_count": 0
+            }
+          ],
+          "blackboard": []
+        }
+      },
+      {
+        "tool": "limbo_add_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "class": "BTWait",
+          "custom_name": "Pause"
+        },
+        "expect": {
+          "ok": true,
+          "path": "0",
+          "task": "BTWait"
+        }
+      },
+      {
+        "tool": "limbo_add_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "parent": "",
+          "class": "BTConsolePrint"
+        },
+        "expect": {
+          "ok": true,
+          "path": "1",
+          "task": "BTConsolePrint"
+        }
+      },
+      {
+        "tool": "limbo_add_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "class": "BTFail",
+          "index": 2
+        },
+        "expect": {
+          "ok": true,
+          "path": "2",
+          "task": "BTFail"
+        }
+      },
+      {
+        "tool": "limbo_add_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "class": "BTTask"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_describe_tree",
+        "arguments": {
+          "path": "res://compat_tree.tres"
+        },
+        "expect": {
+          "tasks": [
+            {
+              "path": "",
+              "class": "BTSequence",
+              "child_count": 3
+            },
+            {
+              "path": "0",
+              "class": "BTWait",
+              "custom_name": "Pause"
+            },
+            {
+              "path": "1",
+              "class": "BTConsolePrint"
+            },
+            {
+              "path": "2",
+              "class": "BTFail"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "limbo_set_task_property",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "0",
+          "property": "duration",
+          "value": 0.05
+        },
+        "expect": {
+          "ok": true,
+          "path": "0",
+          "property": "duration",
+          "value": 0.05
+        }
+      },
+      {
+        "tool": "limbo_set_task_property",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "1",
+          "property": "text",
+          "value": "Limbo compat tree ran"
+        },
+        "expect": {
+          "ok": true,
+          "value": "Limbo compat tree ran"
+        }
+      },
+      {
+        "tool": "limbo_set_task_property",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "0",
+          "property": "duration",
+          "value": "long"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_move_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "1",
+          "parent": "",
+          "index": 0
+        },
+        "expect": {
+          "ok": true,
+          "path": "0"
+        }
+      },
+      {
+        "tool": "limbo_move_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "",
+          "parent": "0"
+        },
+        "error": "bad_argument"
+      },
+      {
+        "tool": "limbo_remove_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "2"
+        },
+        "expect": {
+          "ok": true,
+          "removed": "BTFail"
+        }
+      },
+      {
+        "tool": "limbo_remove_task",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "task": "5"
+        },
+        "error": "not_found"
+      },
+      {
+        "tool": "limbo_add_blackboard_var",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "name": "speed",
+          "type": "float",
+          "value": 2.5
+        },
+        "expect": {
+          "ok": true,
+          "name": "speed",
+          "type": "float",
+          "value": 2.5
+        }
+      },
+      {
+        "tool": "limbo_add_blackboard_var",
+        "arguments": {
+          "path": "res://compat_tree.tres",
+          "name": "speed",
+          "type": "Vector2"
+        },
+        "expect": {
+          "ok": true,
+          "name": "speed2",
+          "type": "Vector2",
+          "value": {
+            "type": "Vector2",
+            "text": "Vector2(0, 0)"
+          }
+        }
+      },
+      {
+        "tool": "limbo_describe_tree",
+        "arguments": {
+          "path": "res://compat_tree.tres"
+        },
+        "expect": {
+          "ok": true,
+          "path": "res://compat_tree.tres",
+          "tasks": [
+            {
+              "path": "",
+              "class": "BTSequence",
+              "name": "Sequence",
+              "custom_name": "",
+              "script": "",
+              "enabled": true,
+              "child_count": 2
+            },
+            {
+              "path": "0",
+              "class": "BTConsolePrint",
+              "custom_name": "",
+              "enabled": true,
+              "child_count": 0
+            },
+            {
+              "path": "1",
+              "class": "BTWait",
+              "name": "Pause",
+              "custom_name": "Pause",
+              "enabled": true,
+              "child_count": 0
+            }
+          ],
+          "blackboard": [
+            {
+              "name": "speed",
+              "type": "float",
+              "value": 2.5
+            },
+            {
+              "name": "speed2",
+              "type": "Vector2",
+              "value": {
+                "type": "Vector2",
+                "text": "Vector2(0, 0)"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "coverage": "Seven registered handlers on the explicit tree res://compat_tree.tres. Each write is read back through limbo_describe_tree. Paths outside the project (res://../x.tres, res://.godot/x.tres, an escaping task script) are refused. Add, move, remove and set-property record editor undo (verified by a local probe, not by this gate); create and blackboard variables record none, as in the editor."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.5,
+      "timeout": 20,
+      "timeline": [
+        {
+          "t": 0.3,
+          "call": "compat_tree_status",
+          "args": {}
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "compat_tree_status",
+          "result": {
+            "status": "success",
+            "source": "res://compat_tree.tres"
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/new_save_tree.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "LimboAI editor Misc menu: Online Documentation, Introduction, Creating custom tasks in GDScript (open a browser when online documentation is preferred)",
+        "reason": "person"
+      },
+      {
+        "control": "LimboAI editor version link (copies to the system clipboard)",
+        "reason": "person"
+      },
+      {
+        "control": "LimboAI task tree and task palette (drag and drop and context menus)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline. A BTPlayer runs the tree built by the add-on's tools (print, then a 0.05 s wait) to success. The LimboAI editor UI and debugger are not exercised; tools act on files, not on the editor's open tabs."
+}

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://bjpf85ivr4m0q"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixture"]
+size = Vector3(1, 2, 3)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_fixture")

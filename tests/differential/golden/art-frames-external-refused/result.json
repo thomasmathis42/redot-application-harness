@@ -1,0 +1,52 @@
+{
+  "case": "art-frames-external-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "external_resource",
+        "message": "RAH guard: the SpriteFrames cannot be edited here (external_resource)",
+        "op": "sprite_frames_pick",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "sprite_frames_add",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_frames_add_from_sheet",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "d451b0d209d608ea3ba64f861beecf4554f7c080a461efd6018691a243b203ee"
+}

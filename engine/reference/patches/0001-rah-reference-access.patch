@@ -1,0 +1,45 @@
+RAH reference patch: friend declarations for the reference driver
+
+Source: notes on the differential harness (design, section 14; M2 ops design, section 8.1)
+Defect log: none (test-only)
+Scope: reference build only. Applied by the `reference` stage of tools/rah_build.py, never by
+the `rah` stage; the boundary checker rejects these lines in the RAH build.
+Expected differences: none. A friend declaration of a struct that only the rah_reference
+module defines changes no code generation; the reference editor behaves as stock.
+
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+index 78d604abeb..14e434960c 100644
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -54,6 +54,7 @@ class TextureRect;
+ 
+ class SceneTreeDock : public VBoxContainer {
+ 	GDCLASS(SceneTreeDock, VBoxContainer);
++	friend struct RAHReferenceAccess; // RAH reference build only (engine/reference).
+ 
+ 	enum Tool {
+ 		TOOL_NEW,
+diff --git a/editor/gui/create_dialog.h b/editor/gui/create_dialog.h
+index 820a1c50da..74c86bac56 100644
+--- a/editor/gui/create_dialog.h
++++ b/editor/gui/create_dialog.h
+@@ -47,6 +47,7 @@
+ 
+ class CreateDialog : public ConfirmationDialog {
+ 	GDCLASS(CreateDialog, ConfirmationDialog);
++	friend struct RAHReferenceAccess; // RAH reference build only (engine/reference).
+ 
+ 	enum TypeCategory {
+ 		CPP_TYPE,
+diff --git a/editor/scene/scene_tree_editor.h b/editor/scene/scene_tree_editor.h
+index f229d6a11c..095765f683 100644
+--- a/editor/scene/scene_tree_editor.h
++++ b/editor/scene/scene_tree_editor.h
+@@ -49,6 +49,7 @@ class Timer;
+ 
+ class SceneTreeEditor : public Control {
+ 	GDCLASS(SceneTreeEditor, Control);
++	friend struct RAHReferenceAccess; // RAH reference build only (engine/reference).
+ 
+ 	EditorSelection *editor_selection = nullptr;
+ 

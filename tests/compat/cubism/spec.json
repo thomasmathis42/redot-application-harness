@@ -1,0 +1,249 @@
+{
+  "id": "cubism",
+  "addon": "gd_cubism",
+  "group": "cubism",
+  "inputs": {
+    "addon": {
+      "files": [
+        "bin/libgd_cubism.windows.debug.x86_64.dll",
+        "gd_cubism.gdextension",
+        "plugin.cfg",
+        "rah_plugin.gd",
+        "rah_tools.cfg"
+      ],
+      "directories": [
+        "res",
+        "editor"
+      ]
+    },
+    "model": {
+      "files": [
+        "*.model3.json"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Cubism gate editor quit",
+    "game_marker": "Cubism gate game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "parent": ".",
+          "type": "CubismModel2D",
+          "name": "Model"
+        },
+        "expect": {
+          "type": "CubismModel2D"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Model"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Model",
+              "type": "CubismModel2D"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Model",
+          "property": "visible",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Model",
+          "property": "visible"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Model",
+          "property": "visible"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://compat-model.tres",
+          "class": "CubismModelResource",
+          "properties": {
+            "metadata": {
+              "compat": "initial"
+            }
+          }
+        },
+        "expect": {
+          "path": "res://compat-model.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://compat-model.tres"
+        },
+        "expect": {
+          "class": "CubismModelResource",
+          "properties": {
+            "metadata": {
+              "compat": "initial"
+            }
+          }
+        }
+      },
+      {
+        "tool": "resource_set_property",
+        "arguments": {
+          "path": "res://compat-model.tres",
+          "property": "metadata",
+          "value": {
+            "compat": "edited"
+          }
+        },
+        "expect": {
+          "value": {
+            "compat": "edited"
+          }
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://compat-model.tres"
+        },
+        "expect": {
+          "class": "CubismModelResource",
+          "properties": {
+            "metadata": {
+              "compat": "edited"
+            }
+          }
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Model"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Model",
+              "type": "CubismModel2D",
+              "properties": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn",
+      "compat-model.tres"
+    ]
+  },
+  "tools": {
+    "supplemental": "cubism",
+    "calls": [
+      {
+        "tool": "cubism_inspect_source",
+        "arguments": {
+          "path": "$model"
+        },
+        "expect": {
+          "ok": true,
+          "path": "$model"
+        }
+      },
+      {
+        "tool": "cubism_inspect_resource",
+        "arguments": {
+          "path": "res://baseline.res"
+        },
+        "expect": {
+          "ok": true,
+          "source": "$model"
+        }
+      },
+      {
+        "tool": "cubism_validate_export",
+        "arguments": {
+          "path": "res://baseline.res"
+        },
+        "expect": {
+          "ok": true,
+          "diagnostics": []
+        }
+      },
+      {
+        "tool": "cubism_import_model",
+        "arguments": {
+          "path": "$model",
+          "destination": "res://spec-model.res"
+        },
+        "expect": {
+          "ok": true
+        }
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/import_model.json",
+      "adapters/prepare_legacy_cancel.json",
+      "adapters/validate_models.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Project > Tools > Validate and Export Cubism (confirmation and output-folder dialog triggers Python export check)",
+        "reason": "external_process"
+      },
+      {
+        "control": "2D editor menu: Grid Snap toggle and snap size (only steer a person's viewport drag)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Data-mode resource and node coverage; original Cubism lifecycle, refusal, containment and exact-revert checks remain supplemental. Rendering needs GPU mode in M6c."
+}

@@ -1,0 +1,173 @@
+Subject: Extract inspector property undo with an explicit object
+Origin: M6a tier-0 operations; DESIGN section 10 porting rule.
+Defect: none (operation extraction).
+Expected differences: none. The UI retains MERGE_ENDS; individual tool calls disable merging.
+Editor-only, unbound additive C++ method; includes linked properties and inspector hooks.
+
+--- a/editor/inspector/editor_inspector.cpp
++++ b/editor/inspector/editor_inspector.cpp
+@@ -4974,7 +4974,12 @@
+ }
+ 
+ void EditorInspector::_edit_set(const String &p_name, const Variant &p_value, bool p_refresh_all, const String &p_changed_field) {
+-	if (autoclear && editor_property_map.has(p_name)) {
++	set_property_with_undo(object, p_name, p_value, p_refresh_all, p_changed_field, UndoRedo::MERGE_ENDS, mark_unsaved);
++}
++
++Error EditorInspector::set_property_with_undo(Object *p_object, const String &p_name, const Variant &p_value, bool p_refresh_all, const String &p_changed_field, UndoRedo::MergeMode p_merge_mode, bool p_mark_unsaved) {
++	ERR_FAIL_NULL_V(p_object, ERR_INVALID_PARAMETER);
++	if (p_object == object && autoclear && editor_property_map.has(p_name)) {
+ 		for (EditorProperty *E : editor_property_map[p_name]) {
+ 			if (E->is_checkable()) {
+ 				E->set_checked(true);
+@@ -4983,64 +4988,64 @@
+ 	}
+ 
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-	if (bool(object->call("_dont_undo_redo"))) {
+-		object->set(p_name, p_value);
++	if (bool(p_object->call("_dont_undo_redo"))) {
++		p_object->set(p_name, p_value);
+ 		if (p_refresh_all) {
+-			_edit_request_change(object, "");
++			_edit_request_change(p_object, "");
+ 		} else {
+-			_edit_request_change(object, p_name);
++			_edit_request_change(p_object, p_name);
+ 		}
+ 
+ 		emit_signal(_prop_edited, p_name);
+-	} else if (Object::cast_to<MultiNodeEdit>(object)) {
+-		Object::cast_to<MultiNodeEdit>(object)->set_property_field(p_name, p_value, p_changed_field);
+-		_edit_request_change(object, p_name);
++	} else if (Object::cast_to<MultiNodeEdit>(p_object)) {
++		Object::cast_to<MultiNodeEdit>(p_object)->set_property_field(p_name, p_value, p_changed_field);
++		_edit_request_change(p_object, p_name);
+ 		emit_signal(_prop_edited, p_name);
+-	} else if (Object::cast_to<EditorDebuggerRemoteObjects>(object)) {
+-		Object::cast_to<EditorDebuggerRemoteObjects>(object)->set_property_field(p_name, p_value, p_changed_field);
+-		_edit_request_change(object, p_name);
++	} else if (Object::cast_to<EditorDebuggerRemoteObjects>(p_object)) {
++		Object::cast_to<EditorDebuggerRemoteObjects>(p_object)->set_property_field(p_name, p_value, p_changed_field);
++		_edit_request_change(p_object, p_name);
+ 		emit_signal(_prop_edited, p_name);
+ 	} else {
+-		undo_redo->create_action(vformat(TTR("Set %s"), p_name), UndoRedo::MERGE_ENDS, nullptr, false, mark_unsaved);
+-		undo_redo->add_do_property(object, p_name, p_value);
++		undo_redo->create_action(vformat(TTR("Set %s"), p_name), p_merge_mode, nullptr, false, p_mark_unsaved);
++		undo_redo->add_do_property(p_object, p_name, p_value);
+ 		bool valid = false;
+-		Variant value = object->get(p_name, &valid);
++		Variant value = p_object->get(p_name, &valid);
+ 		if (valid) {
+-			if (Object::cast_to<Control>(object) && (p_name == "anchors_preset" || p_name == "layout_mode")) {
+-				undo_redo->add_undo_method(object, "_edit_set_state", Object::cast_to<Control>(object)->_edit_get_state());
++			if (Object::cast_to<Control>(p_object) && (p_name == "anchors_preset" || p_name == "layout_mode")) {
++				undo_redo->add_undo_method(p_object, "_edit_set_state", Object::cast_to<Control>(p_object)->_edit_get_state());
+ 			} else {
+-				undo_redo->add_undo_property(object, p_name, value);
++				undo_redo->add_undo_property(p_object, p_name, value);
+ 			}
+ 		}
+ 
+ 		List<StringName> linked_properties;
+-		ClassDB::get_linked_properties_info(object->get_class_name(), p_name, &linked_properties);
++		ClassDB::get_linked_properties_info(p_object->get_class_name(), p_name, &linked_properties);
+ 
+ 		for (const StringName &linked_prop : linked_properties) {
+ 			valid = false;
+-			Variant undo_value = object->get(linked_prop, &valid);
++			Variant undo_value = p_object->get(linked_prop, &valid);
+ 			if (valid) {
+-				undo_redo->add_undo_property(object, linked_prop, undo_value);
+-			}
+-		}
+-
+-		PackedStringArray linked_properties_dynamic = object->call("_get_linked_undo_properties", p_name, p_value);
++				undo_redo->add_undo_property(p_object, linked_prop, undo_value);
++			}
++		}
++
++		PackedStringArray linked_properties_dynamic = p_object->call("_get_linked_undo_properties", p_name, p_value);
+ 		for (int i = 0; i < linked_properties_dynamic.size(); i++) {
+ 			valid = false;
+-			Variant undo_value = object->get(linked_properties_dynamic[i], &valid);
++			Variant undo_value = p_object->get(linked_properties_dynamic[i], &valid);
+ 			if (valid) {
+-				undo_redo->add_undo_property(object, linked_properties_dynamic[i], undo_value);
++				undo_redo->add_undo_property(p_object, linked_properties_dynamic[i], undo_value);
+ 			}
+ 		}
+ 
+ 		Variant v_undo_redo = undo_redo;
+-		Variant v_object = object;
++		Variant v_p_object = p_object;
+ 		Variant v_name = p_name;
+ 		const Vector<Callable> &callbacks = EditorNode::get_editor_data().get_undo_redo_inspector_hook_callback();
+ 		for (int i = 0; i < callbacks.size(); i++) {
+ 			const Callable &callback = callbacks[i];
+ 
+-			const Variant *p_arguments[] = { &v_undo_redo, &v_object, &v_name, &p_value };
++			const Variant *p_arguments[] = { &v_undo_redo, &v_p_object, &v_name, &p_value };
+ 			Variant return_value;
+ 			Callable::CallError call_error;
+ 
+@@ -5051,17 +5056,17 @@
+ 		}
+ 
+ 		if (p_refresh_all) {
+-			undo_redo->add_do_method(this, "_edit_request_change", object, "");
+-			undo_redo->add_undo_method(this, "_edit_request_change", object, "");
++			undo_redo->add_do_method(this, "_edit_request_change", p_object, "");
++			undo_redo->add_undo_method(this, "_edit_request_change", p_object, "");
+ 		} else {
+-			undo_redo->add_do_method(this, "_edit_request_change", object, p_name);
+-			undo_redo->add_undo_method(this, "_edit_request_change", object, p_name);
+-		}
+-
+-		Resource *r = Object::cast_to<Resource>(object);
++			undo_redo->add_do_method(this, "_edit_request_change", p_object, p_name);
++			undo_redo->add_undo_method(this, "_edit_request_change", p_object, p_name);
++		}
++
++		Resource *r = Object::cast_to<Resource>(p_object);
+ 		if (r) {
+ 			if (String(p_name) == "resource_local_to_scene") {
+-				bool prev = object->get(p_name);
++				bool prev = p_object->get(p_name);
+ 				bool next = p_value;
+ 				if (next) {
+ 					undo_redo->add_do_method(r, "setup_local_to_scene");
+@@ -5076,11 +5081,12 @@
+ 		undo_redo->commit_action();
+ 	}
+ 
+-	if (editor_property_map.has(p_name)) {
++	if (p_object == object && editor_property_map.has(p_name)) {
+ 		for (EditorProperty *E : editor_property_map[p_name]) {
+ 			E->update_editor_property_status();
+ 		}
+ 	}
++	return OK;
+ }
+ 
+ void EditorInspector::_property_changed(const String &p_path, const Variant &p_value, const String &p_name, bool p_changing, bool p_update_all) {
+--- a/editor/inspector/editor_inspector.h
++++ b/editor/inspector/editor_inspector.h
+@@ -38,6 +38,7 @@
+  * [Add any documentation that applies to the entire file here!]
+  */
+ 
++#include "core/object/undo_redo.h"
+ #include "editor/inspector/editor_property_name_processor.h"
+ #include "scene/gui/box_container.h"
+ #include "scene/gui/button.h"
+@@ -801,6 +802,8 @@
+ 	bool is_main_editor_inspector() const;
+ 	String get_selected_path() const;
+ 
++	Error set_property_with_undo(Object *p_object, const String &p_name, const Variant &p_value, bool p_refresh_all = false, const String &p_changed_field = "", UndoRedo::MergeMode p_merge_mode = UndoRedo::MERGE_DISABLE, bool p_mark_unsaved = true);
++
+ 	void update_tree();
+ 	void update_property(const String &p_prop);
+ 	void edit(Object *p_object);

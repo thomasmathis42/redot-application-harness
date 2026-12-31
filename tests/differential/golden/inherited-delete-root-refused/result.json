@@ -1,0 +1,47 @@
+{
+  "case": "inherited-delete-root-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://inherited.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "stock root deletion observed and undone; no save (decision 4)",
+        "op": "delete",
+        "root_delete": "stock_permits",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "delete",
+  "problems": [],
+  "scene": "res://inherited.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "573c50eba0d5327766ec128f2daa5b002a703c4e50e13e5f85abaddf7406c9c2"
+}

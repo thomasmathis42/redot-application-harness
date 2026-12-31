@@ -1,0 +1,47 @@
+{
+  "case": "thingy-other-script-change-type-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://thingy_other.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "script_incompatible",
+        "message": "RAH guard: the node's script does not extend the new type",
+        "op": "change_type",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "change_type",
+  "problems": [],
+  "scene": "res://thingy_other.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "ea29a8738e4558a0359f8fae098de686b69ceb850e029b085ea27011d5a1c170"
+}

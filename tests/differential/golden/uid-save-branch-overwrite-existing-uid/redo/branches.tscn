@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3 uid="uid://hcbvibkvppue"]
+
+[ext_resource type="PackedScene" path="res://child.tscn" id="1_child"]
+[ext_resource type="PackedScene" uid="uid://c3k8hq5v2xw7n" path="res://overwrite_uid.tscn" id="2_hmtpm"]
+
+[node name="Branches" type="Node2D"]
+
+[node name="Holder" type="Node2D" parent="." groups=["holders"]]
+position = Vector2(30, 40)
+rotation = 0.5
+scale = Vector2(2, 2)
+
+[node name="Marker" type="Marker2D" parent="Holder"]
+unique_name_in_owner = true
+position = Vector2(5, 6)
+
+[node name="Deep" type="Node2D" parent="Holder/Marker"]
+
+[node name="Nested" parent="Holder" instance=ExtResource("1_child")]
+position = Vector2(7, 8)
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 100.0
+offset_bottom = 50.0
+
+[node name="Label" type="Label" parent="Panel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Branch"
+
+[node name="Sibling" parent="." instance=ExtResource("2_hmtpm")]
+position = Vector2(3, 4)

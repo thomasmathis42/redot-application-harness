@@ -1,0 +1,383 @@
+{
+ "files": {
+  "res://keys.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Keys",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite",
+     "owner_path": ".",
+     "path": "./Sprite",
+     "properties": {},
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Label",
+     "owner_path": ".",
+     "path": "./Label",
+     "properties": {
+      "offset_bottom": "23.0",
+      "offset_right": "40.0",
+      "text": "\"hello\""
+     },
+     "type": "Label"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Group",
+     "owner_path": ".",
+     "path": "./Group",
+     "properties": {
+      "position": "Vector2(30, 40)"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sub",
+     "owner_path": ".",
+     "path": "./Group/Sub",
+     "properties": {
+      "position": "Vector2(1, 2)"
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Player",
+     "owner_path": ".",
+     "path": "./Player",
+     "properties": {
+      "libraries/": {
+       "properties": {
+        "_data": {
+         "dictionary": [
+          [
+           "&\"idle\"",
+           {
+            "animation_tracks": [],
+            "properties": {
+             "capture_included": "false",
+             "length": "2.0",
+             "loop_mode": "0",
+             "markers": {
+              "array": [],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             },
+             "resource_local_to_scene": "false",
+             "resource_name": "\"idle\"",
+             "script": "null",
+             "step": "0.033333335"
+            },
+            "sub": "Animation"
+           }
+          ],
+          [
+           "&\"walk\"",
+           {
+            "animation_tracks": [
+             {
+              "path": "Sprite:position",
+              "type": 0
+             },
+             {
+              "path": "Sprite:modulate",
+              "type": 0
+             },
+             {
+              "path": "Sprite:rotation",
+              "type": 6
+             },
+             {
+              "path": "Label:text",
+              "type": 0
+             }
+            ],
+            "properties": {
+             "capture_included": "false",
+             "length": "1.0",
+             "loop_mode": "0",
+             "markers": {
+              "array": [],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             },
+             "resource_local_to_scene": "false",
+             "resource_name": "\"walk\"",
+             "script": "null",
+             "step": "0.033333335",
+             "tracks/0/enabled": "true",
+             "tracks/0/imported": "false",
+             "tracks/0/interp": "1",
+             "tracks/0/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0, 0.5, 1)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1, 1, 1)"
+               ],
+               [
+                "\"update\"",
+                "0"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  "Vector2(0, 0)",
+                  "Vector2(10, 10)",
+                  "Vector2(20, 0)"
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/0/loop_wrap": "true",
+             "tracks/0/path": "NodePath(\"Sprite:position\")",
+             "tracks/0/type": "\"value\"",
+             "tracks/1/enabled": "true",
+             "tracks/1/imported": "false",
+             "tracks/1/interp": "1",
+             "tracks/1/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0, 1)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1, 2)"
+               ],
+               [
+                "\"update\"",
+                "0"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  "Color(1, 1, 1, 1)",
+                  "Color(1, 0, 0, 1)"
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/1/loop_wrap": "true",
+             "tracks/1/path": "NodePath(\"Sprite:modulate\")",
+             "tracks/1/type": "\"value\"",
+             "tracks/2/enabled": "true",
+             "tracks/2/imported": "false",
+             "tracks/2/interp": "1",
+             "tracks/2/keys": {
+              "dictionary": [
+               [
+                "\"handle_modes\"",
+                "PackedInt32Array(0, 0)"
+               ],
+               [
+                "\"points\"",
+                "PackedFloat32Array(0, -0.25, 0, 0.25, 0, 1, -0.25, 0, 0.25, 0)"
+               ],
+               [
+                "\"times\"",
+                "PackedFloat32Array(0, 1)"
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/2/loop_wrap": "true",
+             "tracks/2/path": "NodePath(\"Sprite:rotation\")",
+             "tracks/2/type": "\"bezier\"",
+             "tracks/3/enabled": "true",
+             "tracks/3/imported": "false",
+             "tracks/3/interp": "1",
+             "tracks/3/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0.5)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1)"
+               ],
+               [
+                "\"update\"",
+                "1"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  "\"hello\""
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/3/loop_wrap": "true",
+             "tracks/3/path": "NodePath(\"Label:text\")",
+             "tracks/3/type": "\"value\""
+            },
+            "sub": "Animation"
+           }
+          ]
+         ],
+         "key_class": "",
+         "key_script": "null",
+         "key_type": 0,
+         "value_class": "",
+         "value_script": "null",
+         "value_type": 0
+        },
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null"
+       },
+       "sub": "AnimationLibrary"
+      }
+     },
+     "type": "AnimationPlayer"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Keys",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite",
+     "owner_path": ".",
+     "path": "Sprite",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Label",
+     "owner_path": ".",
+     "path": "Label",
+     "type": "Label",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Group",
+     "owner_path": ".",
+     "path": "Group",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sub",
+     "owner_path": ".",
+     "path": "Group/Sub",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 3,
+     "name": "Player",
+     "owner_path": ".",
+     "path": "Player",
+     "type": "AnimationPlayer",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://detiecb2ak36"
+  }
+ },
+ "schema_version": 1
+}

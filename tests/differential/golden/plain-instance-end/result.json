@@ -1,0 +1,157 @@
+{
+  "case": "plain-instance-end",
+  "driver": {
+    "created": "Child",
+    "ok": true,
+    "refused": false,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "created": "Child",
+        "op": "instance",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Instantiate Scene"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Child"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Instantiate Scene"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Instantiate Scene"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Instantiate Scene"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Instantiate Scene"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Child"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 9,
+    "steps_total": 9
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://plain.tscn",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "instance",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "09e1eec63ce18b37a3ea0809d6b061e3d1a65f782c1ef98b7a5d2b28845f0f42"
+}

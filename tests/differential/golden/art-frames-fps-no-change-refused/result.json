@@ -1,0 +1,52 @@
+{
+  "case": "art-frames-fps-no-change-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "no_change",
+        "message": "RAH guard: the animation setting is not usable (no_change)",
+        "op": "sprite_frames_pick",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "sprite_frames_animation_set",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_frames_animation_set",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "57fc3fbbb76ac3317e5088d879b6d81cb15045af8059bd2a5b7194c2227bb0a8"
+}

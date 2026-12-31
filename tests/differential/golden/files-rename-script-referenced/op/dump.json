@@ -1,0 +1,120 @@
+{
+ "files": {
+  "res://entities/player.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_player",
+     "path": "res://scripts/hero.gd",
+     "resource_uid": "uid://dsj34xg7cok5q",
+     "uid": "uid://dsj34xg7cok5q"
+    },
+    {
+     "id": "2_hero",
+     "path": "res://art/hero.png",
+     "resource_uid": "uid://ckok34vs73ukn",
+     "uid": "uid://ckok34vs73ukn"
+    },
+    {
+     "id": "3_weapon",
+     "path": "res://entities/weapon.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Player",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/hero.gd"
+      }
+     },
+     "type": "CharacterBody2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite2D",
+     "owner_path": ".",
+     "path": "./Sprite2D",
+     "properties": {
+      "texture": {
+       "ext": "res://art/hero.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://entities/weapon.tscn",
+     "instance_placeholder": "",
+     "name": "Weapon",
+     "owner_path": ".",
+     "path": "./Weapon",
+     "properties": {
+      "position": "Vector2(12, 0)"
+     },
+     "type": ""
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Player",
+     "owner_path": "",
+     "path": ".",
+     "type": "CharacterBody2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": ".",
+     "path": "Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Weapon",
+     "owner_path": ".",
+     "path": "Weapon",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": "Weapon",
+     "path": "Weapon/Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": null
+  }
+ },
+ "schema_version": 1
+}

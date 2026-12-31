@@ -1,0 +1,46 @@
+{
+  "case": "plain-save-branch-root-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Can't save the root node branch as an instantiated scene.\nTo create an editable copy of the current scene, duplicate it using the FileSystem dock context menu\nor create an inherited scene using Scene > New Inherited Scene... instead.",
+        "op": "save_branch",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "save_branch",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "b87c02164629eba49c45d4dc9b7821c35c19d8b0e1c3f69ee006f916ac373de4"
+}

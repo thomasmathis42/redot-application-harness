@@ -1,0 +1,21 @@
+; Stock Redot 26.3 file-operation differential fixture.
+config_version=5
+
+[application]
+config/name="RAH file ops"
+run/main_scene="res://main.tscn"
+config/icon="res://art/icon.png"
+config/features=PackedStringArray("4.4")
+
+[autoload]
+Globals="*res://scripts/globals.gd"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/rah_ct/plugin.cfg")
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

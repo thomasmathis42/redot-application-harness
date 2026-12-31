@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="RAH Add-on API Fixture"
+run/main_scene="res://main.tscn"
+
+[autoload]
+DemoGame="*res://demo_game.gd"
+OverlayAutoload="*res://addons/rah_plain/autoload.gd"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/rah_demo/plugin.cfg", "res://addons/rah_plain/plugin.cfg")

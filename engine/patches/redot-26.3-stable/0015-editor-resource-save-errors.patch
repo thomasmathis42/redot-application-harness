@@ -1,0 +1,72 @@
+Subject: Extract error-returning resource save without dialogs
+Origin: M6a tier-0 operations; DESIGN section 10 porting rule.
+Defect: none (operation extraction).
+Expected differences: none. The existing UI method retains its error dialogs.
+Editor-only, additive unbound C++ method; keeps saver flags, cache replacement and notifications.
+
+--- a/editor/editor_node.cpp
++++ b/editor/editor_node.cpp
+@@ -1578,10 +1578,21 @@
+ }
+ 
+ void EditorNode::save_resource_in_path(const Ref<Resource> &p_resource, const String &p_path) {
++	save_resource_with_error(p_resource, p_path, true);
++}
++
++Error EditorNode::save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors) {
++	String close_error;
++	struct SaveScope {
++		String *&slot;
++		String *previous;
++		SaveScope(String *&p_slot, String *p_error) : slot(p_slot), previous(p_slot) { slot = p_error; }
++		~SaveScope() { slot = previous; }
++	} save_scope(noninteractive_save_close_error, p_show_errors ? noninteractive_save_close_error : &close_error);
+ 	editor_data.apply_changes_in_editors();
+ 
+ 	if (saving_resources_in_path.has(p_resource)) {
+-		return;
++		return ERR_BUSY;
+ 	}
+ 	saving_resources_in_path.insert(p_resource);
+ 
+@@ -1592,16 +1603,19 @@
+ 
+ 	String path = ProjectSettings::get_singleton()->localize_path(p_path);
+ 	Error err = ResourceSaver::save(p_resource, path, flg | ResourceSaver::FLAG_REPLACE_SUBRESOURCE_PATHS);
++	if (err == OK && !close_error.is_empty()) {
++		err = ERR_FILE_CANT_WRITE;
++	}
+ 
+ 	if (err != OK) {
+-		if (ResourceLoader::is_imported(p_resource->get_path())) {
++		if (p_show_errors && ResourceLoader::is_imported(p_resource->get_path())) {
+ 			show_accept(TTR("Imported resources can't be saved."), TTR("OK"));
+-		} else {
++		} else if (p_show_errors) {
+ 			show_accept(TTR("Error saving resource!"), TTR("OK"));
+ 		}
+ 
+ 		saving_resources_in_path.erase(p_resource);
+-		return;
++		return err;
+ 	}
+ 
+ 	Ref<Resource> prev_resource = ResourceCache::get_ref(p_path);
+@@ -1617,6 +1631,7 @@
+ 
+ 	emit_signal(SNAME("resource_saved"), p_resource);
+ 	editor_data.notify_resource_saved(p_resource);
++	return OK;
+ }
+ 
+ void EditorNode::save_resource(const Ref<Resource> &p_resource) {
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -830,6 +830,7 @@
+ 	void edit_node(Node *p_node);
+ 	void edit_resource(const Ref<Resource> &p_resource);
+ 
++	Error save_resource_with_error(const Ref<Resource> &p_resource, const String &p_path, bool p_show_errors = false);
+ 	void save_resource_in_path(const Ref<Resource> &p_resource, const String &p_path);
+ 	void save_resource(const Ref<Resource> &p_resource);
+ 	void save_resource_as(const Ref<Resource> &p_resource, const String &p_at_path = String());

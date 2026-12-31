@@ -1,0 +1,845 @@
+{
+ "files": {
+  "res://art.tscn": {
+   "connections": [],
+   "editable_instances": [
+    "HolderEditable"
+   ],
+   "ext_resources": [
+    {
+     "id": "1_blob",
+     "path": "res://blob.png",
+     "resource_uid": "uid://dlpguoitugkoy",
+     "uid": "uid://dlpguoitugkoy"
+    },
+    {
+     "id": "2_sheet",
+     "path": "res://sheet.png",
+     "resource_uid": "uid://bk2h40f3r5bcm",
+     "uid": "uid://bk2h40f3r5bcm"
+    },
+    {
+     "id": "3_islands",
+     "path": "res://islands.png",
+     "resource_uid": "uid://cg61j6et25i4t",
+     "uid": "uid://cg61j6et25i4t"
+    },
+    {
+     "id": "4_clear",
+     "path": "res://clear.png",
+     "resource_uid": "uid://bdtwlg83mvwre",
+     "uid": "uid://bdtwlg83mvwre"
+    },
+    {
+     "id": "5_soft",
+     "path": "res://soft.png",
+     "resource_uid": "uid://2e74utcj1jwa",
+     "uid": "uid://2e74utcj1jwa"
+    },
+    {
+     "id": "6_holder",
+     "path": "res://holder.tscn",
+     "resource_uid": null,
+     "uid": null
+    },
+    {
+     "id": "7_unit",
+     "path": "res://sprite_unit.tscn",
+     "resource_uid": null,
+     "uid": null
+    },
+    {
+     "id": "8_animated",
+     "path": "res://animated_unit.tscn",
+     "resource_uid": null,
+     "uid": null
+    },
+    {
+     "id": "9_frames",
+     "path": "res://frames.tres",
+     "resource_uid": "uid://br6nmm7ba54p8",
+     "uid": "uid://br6nmm7ba54p8"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Art",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Centered",
+     "owner_path": ".",
+     "path": "./Centered",
+     "properties": {
+      "position": "Vector2(10, 20)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Offset",
+     "owner_path": ".",
+     "path": "./Offset",
+     "properties": {
+      "offset": "Vector2(6, -4)",
+      "position": "Vector2(40, 10)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Flipped",
+     "owner_path": ".",
+     "path": "./Flipped",
+     "properties": {
+      "flip_h": "true",
+      "position": "Vector2(70, 10)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Frames",
+     "owner_path": ".",
+     "path": "./Frames",
+     "properties": {
+      "frame": "5",
+      "hframes": "4",
+      "position": "Vector2(100, 10)",
+      "texture": {
+       "ext": "res://sheet.png"
+      },
+      "vframes": "2"
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Region",
+     "owner_path": ".",
+     "path": "./Region",
+     "properties": {
+      "position": "Vector2(130, 10)",
+      "region_enabled": "true",
+      "region_rect": "Rect2(4, 4, 24, 24)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Atlas",
+     "owner_path": ".",
+     "path": "./Atlas",
+     "properties": {
+      "position": "Vector2(160, 10)",
+      "texture": {
+       "properties": {
+        "atlas": {
+         "ext": "res://sheet.png"
+        },
+        "filter_clip": "false",
+        "margin": "Rect2(0, 0, 0, 0)",
+        "region": "Rect2(16, 0, 16, 16)",
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null"
+       },
+       "sub": "AtlasTexture"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Placeholder",
+     "owner_path": ".",
+     "path": "./Placeholder",
+     "properties": {
+      "texture": {
+       "properties": {
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null",
+        "size": "Vector2(32, 32)"
+       },
+       "sub": "PlaceholderTexture2D"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Empty",
+     "owner_path": ".",
+     "path": "./Empty",
+     "properties": {},
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Islands",
+     "owner_path": ".",
+     "path": "./Islands",
+     "properties": {
+      "texture": {
+       "ext": "res://islands.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "ClearArt",
+     "owner_path": ".",
+     "path": "./ClearArt",
+     "properties": {
+      "texture": {
+       "ext": "res://clear.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Soft",
+     "owner_path": ".",
+     "path": "./Soft",
+     "properties": {
+      "texture": {
+       "ext": "res://soft.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "./Marker",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://holder.tscn",
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "./Holder",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://holder.tscn",
+     "instance_placeholder": "",
+     "name": "HolderEditable",
+     "owner_path": ".",
+     "path": "./HolderEditable",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://sprite_unit.tscn",
+     "instance_placeholder": "",
+     "name": "Unit",
+     "owner_path": ".",
+     "path": "./Unit",
+     "properties": {
+      "position": "Vector2(5, 6)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Walker",
+     "owner_path": ".",
+     "path": "./Walker",
+     "properties": {
+      "animation": "&\"idle\"",
+      "sprite_frames": {
+       "properties": {
+        "animations": {
+         "array": [
+          {
+           "dictionary": [
+            [
+             "\"frames\"",
+             {
+              "array": [
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(0, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(32, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(48, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               }
+              ],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             }
+            ],
+            [
+             "\"loop\"",
+             "true"
+            ],
+            [
+             "\"name\"",
+             "&\"idle\""
+            ],
+            [
+             "\"speed\"",
+             "5.0"
+            ]
+           ],
+           "key_class": "",
+           "key_script": "null",
+           "key_type": 0,
+           "value_class": "",
+           "value_script": "null",
+           "value_type": 0
+          },
+          {
+           "dictionary": [
+            [
+             "\"frames\"",
+             {
+              "array": [
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(0, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               },
+               {
+                "dictionary": [
+                 [
+                  "\"duration\"",
+                  "1.0"
+                 ],
+                 [
+                  "\"texture\"",
+                  {
+                   "properties": {
+                    "atlas": {
+                     "ext": "res://sheet.png"
+                    },
+                    "filter_clip": "false",
+                    "margin": "Rect2(0, 0, 0, 0)",
+                    "region": "Rect2(16, 0, 16, 16)",
+                    "resource_local_to_scene": "false",
+                    "resource_name": "\"\"",
+                    "script": "null"
+                   },
+                   "sub": "AtlasTexture"
+                  }
+                 ]
+                ],
+                "key_class": "",
+                "key_script": "null",
+                "key_type": 0,
+                "value_class": "",
+                "value_script": "null",
+                "value_type": 0
+               }
+              ],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             }
+            ],
+            [
+             "\"loop\"",
+             "true"
+            ],
+            [
+             "\"name\"",
+             "&\"walk\""
+            ],
+            [
+             "\"speed\"",
+             "5.0"
+            ]
+           ],
+           "key_class": "",
+           "key_script": "null",
+           "key_type": 0,
+           "value_class": "",
+           "value_script": "null",
+           "value_type": 0
+          }
+         ],
+         "element_class": "",
+         "element_script": "null",
+         "element_type": 0
+        },
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null"
+       },
+       "sub": "SpriteFrames"
+      }
+     },
+     "type": "AnimatedSprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "External",
+     "owner_path": ".",
+     "path": "./External",
+     "properties": {
+      "animation": "&\"walk\"",
+      "sprite_frames": {
+       "ext": "res://frames.tres"
+      }
+     },
+     "type": "AnimatedSprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Bare",
+     "owner_path": ".",
+     "path": "./Bare",
+     "properties": {},
+     "type": "AnimatedSprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://animated_unit.tscn",
+     "instance_placeholder": "",
+     "name": "InstancedFrames",
+     "owner_path": ".",
+     "path": "./InstancedFrames",
+     "properties": {},
+     "type": ""
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Art",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Centered",
+     "owner_path": ".",
+     "path": "Centered",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Offset",
+     "owner_path": ".",
+     "path": "Offset",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Flipped",
+     "owner_path": ".",
+     "path": "Flipped",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 3,
+     "name": "Frames",
+     "owner_path": ".",
+     "path": "Frames",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 4,
+     "name": "Region",
+     "owner_path": ".",
+     "path": "Region",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 5,
+     "name": "Atlas",
+     "owner_path": ".",
+     "path": "Atlas",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 6,
+     "name": "Placeholder",
+     "owner_path": ".",
+     "path": "Placeholder",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 7,
+     "name": "Empty",
+     "owner_path": ".",
+     "path": "Empty",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 8,
+     "name": "Islands",
+     "owner_path": ".",
+     "path": "Islands",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 9,
+     "name": "ClearArt",
+     "owner_path": ".",
+     "path": "ClearArt",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 10,
+     "name": "Soft",
+     "owner_path": ".",
+     "path": "Soft",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 11,
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "Marker",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 12,
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "Holder",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Inner",
+     "owner_path": "Holder",
+     "path": "Holder/Inner",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": true,
+     "groups": [],
+     "index": 13,
+     "name": "HolderEditable",
+     "owner_path": ".",
+     "path": "HolderEditable",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Inner",
+     "owner_path": "HolderEditable",
+     "path": "HolderEditable/Inner",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 14,
+     "name": "Unit",
+     "owner_path": ".",
+     "path": "Unit",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 15,
+     "name": "Walker",
+     "owner_path": ".",
+     "path": "Walker",
+     "type": "AnimatedSprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 16,
+     "name": "External",
+     "owner_path": ".",
+     "path": "External",
+     "type": "AnimatedSprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 17,
+     "name": "Bare",
+     "owner_path": ".",
+     "path": "Bare",
+     "type": "AnimatedSprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 18,
+     "name": "InstancedFrames",
+     "owner_path": ".",
+     "path": "InstancedFrames",
+     "type": "AnimatedSprite2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://k0f5nsajb44m"
+  }
+ },
+ "schema_version": 1
+}

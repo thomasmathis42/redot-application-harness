@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/zone.gd" id="2_zone"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
+size = Vector2(32, 64)
+
+[node name="Main" type="Node2D"]
+
+[node name="CaptureMarker" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(64, 64, 224, 64, 224, 160, 64, 160)
+color = Color(0.2, 0.7, 0.9, 1)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_player")
+
+[node name="Goal" type="Area2D" parent="."]
+position = Vector2(300, 0)
+script = ExtResource("2_zone")
+outcome = "win"
+
+[node name="Shape" type="CollisionShape2D" parent="Goal"]
+shape = SubResource("RectangleShape2D_zone")
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(-300, 0)
+script = ExtResource("2_zone")
+outcome = "loss"
+
+[node name="Shape" type="CollisionShape2D" parent="Pit"]
+shape = SubResource("RectangleShape2D_zone")

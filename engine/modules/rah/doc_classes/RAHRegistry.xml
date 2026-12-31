@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RAHRegistry" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<brief_description>
+		The Redot Application Harness tool registry.
+	</brief_description>
+	<description>
+		Engine code, editor code and add-ons register agent tools here. The registry exists only in the RAH editor build, as the engine singleton [code]RAHRegistry[/code], and cannot be instantiated by scripts. Add-ons look it up at runtime so they still load in stock Redot:
+		[codeblock]
+		if Engine.has_singleton("RAHRegistry"):
+		    var rah = Engine.get_singleton("RAHRegistry")
+		    rah.register_tool({"name": "my_addon_tool", "addon_id": "my_addon", "description": "..."}, _my_tool)
+		[/codeblock]
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_resource_unsaved" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<description>Returns whether the cached resource is marked edited and the editor's global undo history is unsaved. This conservative check is available in every RAH editor and has no effect until called. Uncached resources return false.</description>
+		</method>
+		<method name="is_scene_unsaved" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="path" type="String" />
+			<description>Returns whether the open scene has unsaved editor history. Available in every RAH editor; closed scenes return false.</description>
+		</method>
+		<method name="call_tool">
+			<return type="Dictionary" />
+			<param index="0" name="name" type="String" />
+			<param index="1" name="arguments" type="Variant" />
+			<description>
+				Validates [param arguments] against the tool's input schema and calls it. Returns a dictionary with [code]ok[/code], and [code]result[/code] or [code]error[/code], plus the log lines captured during the call under [code]log[/code].
+				Long-running tools acknowledge with a job id before handler dispatch. Use the core job tools to read progress, request cancellation and retrieve the completed result. Job ids are session-local and return [code]not_found[/code] after a sandbox restart.
+				Arguments must be a dictionary; null is refused. A declared output schema is enforced on successful dictionary results, and violations are reported as tool errors.
+			</description>
+		</method>
+		<method name="get_tool_descriptor" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Returns a copy of the descriptor the tool was registered with.
+			</description>
+		</method>
+		<method name="get_tool_names" qualifiers="const">
+			<return type="PackedStringArray" />
+			<description>
+				Returns the names of all registered tools, in registration order.
+			</description>
+		</method>
+		<method name="has_tool" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="name" type="String" />
+			<description>
+				Returns [code]true[/code] if a tool with this name is registered.
+			</description>
+		</method>
+		<method name="make_error" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="message" type="String" />
+			<param index="1" name="details" type="Dictionary" default="{}" />
+			<description>
+				Returns a value that a tool handler returns to report a tool error. The message reaches the agent as the error text.
+			</description>
+		</method>
+		<method name="register_tool">
+			<return type="int" enum="Error" />
+			<param index="0" name="descriptor" type="Dictionary" />
+			<param index="1" name="handler" type="Callable" />
+			<description>
+				Registers a tool. [param descriptor] keys: [code]name[/code] (1-64 characters of [code][a-z0-9_][/code]), [code]description[/code], and optionally [code]addon_id[/code], [code]title[/code], [code]input_schema[/code], [code]output_schema[/code], [code]annotations[/code] (MCP hints such as [code]destructiveHint[/code]), [code]contexts[/code], [code]requires[/code] and [code]long_running[/code]. The handler receives the validated arguments as a [Dictionary], and optionally a [code]RAHCallContext[/code] object as a second argument. The context provides progress, cooperative cancellation, logging and the editor undo manager.
+				Input and output schemas describe objects. Schemas are normalized recursively with an explicit [code]additionalProperties: false[/code] default; explicit boolean or schema exceptions are preserved. A tool declaring [code]output_schema[/code] must return a dictionary.
+			</description>
+		</method>
+		<method name="unregister_tools">
+			<return type="int" />
+			<param index="0" name="addon_id" type="String" />
+			<description>
+				Removes every tool registered with this add-on id. Returns how many were removed.
+			</description>
+		</method>
+	</methods>
+	<signals>
+		<signal name="tools_changed">
+			<description>
+				Emitted when a tool is registered or removed.
+			</description>
+		</signal>
+	</signals>
+</class>

@@ -1,0 +1,217 @@
+RAH patch: Extract add-node and checked scene instantiation
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X2.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+Cyclic refusal releases the uncommitted candidate as well as prior candidates.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+index 70cd86b1e7..5918692789 100644
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -300,36 +300,57 @@ void SceneTreeDock::instantiate_scenes(const Vector<String> &p_files, Node *p_pa
+ }
+ 
+ void SceneTreeDock::_perform_instantiate_scenes(const Vector<String> &p_files, Node *p_parent, int p_pos) {
+-	ERR_FAIL_NULL(p_parent);
++	String message;
++	instantiate_scenes_checked(p_files, p_parent, p_pos, message, nullptr, true);
++}
++
++Error SceneTreeDock::instantiate_scenes_checked(const Vector<String> &p_files, Node *p_parent, int p_pos, String &r_error, Vector<Node *> *r_instances, bool p_show_error) {
++	r_error = String();
++	if (r_instances) {
++		r_instances->clear();
++	}
++	ERR_FAIL_NULL_V(p_parent, ERR_INVALID_PARAMETER);
++	ERR_FAIL_COND_V(p_files.is_empty(), ERR_INVALID_PARAMETER);
++	ERR_FAIL_COND_V(p_pos < -1 || p_pos > p_parent->get_child_count(false), ERR_INVALID_PARAMETER);
+ 
+ 	Vector<Node *> instances;
+ 
+-	bool error = false;
++	Error error = OK;
+ 
+ 	for (int i = 0; i < p_files.size(); i++) {
+ 		Ref<PackedScene> sdata = ResourceLoader::load(p_files[i]);
+ 		if (sdata.is_null()) {
+ 			current_option = -1;
+-			accept->set_text(vformat(TTR("Error loading scene from %s"), p_files[i]));
+-			accept->popup_centered();
+-			error = true;
++			r_error = vformat(TTR("Error loading scene from %s"), p_files[i]);
++			if (p_show_error) {
++				accept->set_text(r_error);
++				accept->popup_centered();
++			}
++			error = ERR_CANT_OPEN;
+ 			break;
+ 		}
+ 
+ 		Node *instantiated_scene = sdata->instantiate(PackedScene::GEN_EDIT_STATE_INSTANCE);
+ 		if (!instantiated_scene) {
+ 			current_option = -1;
+-			accept->set_text(vformat(TTR("Error instantiating scene from %s"), p_files[i]));
+-			accept->popup_centered();
+-			error = true;
++			r_error = vformat(TTR("Error instantiating scene from %s"), p_files[i]);
++			if (p_show_error) {
++				accept->set_text(r_error);
++				accept->popup_centered();
++			}
++			error = ERR_CANT_OPEN;
+ 			break;
+ 		}
+ 
+ 		if (!edited_scene->get_scene_file_path().is_empty()) {
+ 			if (_cyclical_dependency_exists(edited_scene->get_scene_file_path(), instantiated_scene)) {
+-				accept->set_text(vformat(TTR("Cannot instantiate the scene '%s' because the current scene exists within one of its nodes."), p_files[i]));
+-				accept->popup_centered();
+-				error = true;
++				r_error = vformat(TTR("Cannot instantiate the scene '%s' because the current scene exists within one of its nodes."), p_files[i]);
++				if (p_show_error) {
++					accept->set_text(r_error);
++					accept->popup_centered();
++				}
++				error = ERR_CYCLIC_LINK;
++				memdelete(instantiated_scene);
+ 				break;
+ 			}
+ 		}
+@@ -339,11 +360,11 @@ void SceneTreeDock::_perform_instantiate_scenes(const Vector<String> &p_files, N
+ 		instances.push_back(instantiated_scene);
+ 	}
+ 
+-	if (error) {
++	if (error != OK) {
+ 		for (int i = 0; i < instances.size(); i++) {
+ 			memdelete(instances[i]);
+ 		}
+-		return;
++		return error;
+ 	}
+ 
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+@@ -373,6 +394,10 @@ void SceneTreeDock::_perform_instantiate_scenes(const Vector<String> &p_files, N
+ 	for (int i = 0; i < instances.size(); i++) {
+ 		emit_signal(SNAME("node_created"), instances[i]);
+ 	}
++	if (r_instances) {
++		*r_instances = instances;
++	}
++	return OK;
+ }
+ 
+ void SceneTreeDock::_perform_create_audio_stream_players(const Vector<String> &p_files, Node *p_parent, int p_pos) {
+@@ -2960,36 +2985,40 @@ Node *SceneTreeDock::_do_create(Node *p_parent) {
+ 	Node *child = Object::cast_to<Node>(c);
+ 	ERR_FAIL_NULL_V(child, nullptr);
+ 
+-	String new_name = p_parent->validate_child_name(child);
++	add_child_node(p_parent, child);
++	return child;
++}
++
++void SceneTreeDock::add_child_node(Node *p_parent, Node *p_child) {
++	String new_name = p_parent->validate_child_name(p_child);
+ 	if (GLOBAL_GET("editor/naming/node_name_casing").operator int() != NAME_CASING_PASCAL_CASE) {
+ 		new_name = adjust_name_casing(new_name);
+ 	}
+-	child->set_name(new_name);
++	p_child->set_name(new_name);
+ 
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+ 	undo_redo->create_action_for_history(TTR("Create Node"), editor_data->get_current_edited_scene_history_id());
+ 
+ 	if (edited_scene) {
+-		undo_redo->add_do_method(p_parent, "add_child", child, true);
+-		undo_redo->add_do_method(child, "set_owner", edited_scene);
+-		undo_redo->add_do_reference(child);
+-		undo_redo->add_undo_method(p_parent, "remove_child", child);
++		undo_redo->add_do_method(p_parent, "add_child", p_child, true);
++		undo_redo->add_do_method(p_child, "set_owner", edited_scene);
++		undo_redo->add_do_reference(p_child);
++		undo_redo->add_undo_method(p_parent, "remove_child", p_child);
+ 
+ 		EditorDebuggerNode *ed = EditorDebuggerNode::get_singleton();
+-		undo_redo->add_do_method(ed, "live_debug_create_node", edited_scene->get_path_to(p_parent), child->get_class(), new_name);
++		undo_redo->add_do_method(ed, "live_debug_create_node", edited_scene->get_path_to(p_parent), p_child->get_class(), new_name);
+ 		undo_redo->add_undo_method(ed, "live_debug_remove_node", NodePath(String(edited_scene->get_path_to(p_parent)).path_join(new_name)));
+ 
+ 	} else {
+-		undo_redo->add_do_method(EditorNode::get_singleton(), "set_edited_scene", child);
++		undo_redo->add_do_method(EditorNode::get_singleton(), "set_edited_scene", p_child);
+ 		undo_redo->add_do_method(scene_tree, "update_tree");
+-		undo_redo->add_do_reference(child);
++		undo_redo->add_do_reference(p_child);
+ 		undo_redo->add_undo_method(EditorNode::get_singleton(), "set_edited_scene", (Object *)nullptr);
+ 	}
+ 
+-	undo_redo->add_do_method(this, "_post_do_create", child);
++	undo_redo->add_do_method(this, "_post_do_create", p_child);
+ 	undo_redo->commit_action();
+ 
+-	return child;
+ }
+ 
+ void SceneTreeDock::_post_do_create(Node *p_child) {
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+index dc0abf780e..3f77d5c37d 100644
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -333,6 +333,8 @@ public:
+ 	String foreign_node_error(const List<Node *> &p_nodes, bool p_replace_mode) const;
+ 	void instantiate(const String &p_file);
+ 	void instantiate_scenes(const Vector<String> &p_files, Node *p_parent = nullptr);
++	Error instantiate_scenes_checked(const Vector<String> &p_files, Node *p_parent, int p_pos, String &r_error, Vector<Node *> *r_instances = nullptr, bool p_show_error = false);
++	void add_child_node(Node *p_parent, Node *p_child);
+ 	void clear_previous_node_selection();
+ 	void set_selection(const Vector<Node *> &p_nodes);
+ 	void set_selected(Node *p_node, bool p_emit_selected = false);
+diff --git a/editor/gui/create_dialog.cpp b/editor/gui/create_dialog.cpp
+index acc51f3648..97458d521b 100644
+--- a/editor/gui/create_dialog.cpp
++++ b/editor/gui/create_dialog.cpp
+@@ -646,19 +646,23 @@ Variant CreateDialog::instantiate_selected() {
+ 
+ 	bool is_custom_type = meta[0].operator bool();
+ 	String type_name = meta[1].operator String();
++	return instantiate_type(selected->get_text(0), is_custom_type, type_name);
++}
++
++Variant CreateDialog::instantiate_type(const String &p_display_name, bool p_is_custom_type, const String &p_type_name) {
+ 	Variant obj;
+-	if (is_custom_type) {
+-		if (ScriptServer::is_global_class(type_name)) {
+-			obj = EditorNode::get_editor_data().script_class_instance(type_name);
++	if (p_is_custom_type) {
++		if (ScriptServer::is_global_class(p_type_name)) {
++			obj = EditorNode::get_editor_data().script_class_instance(p_type_name);
+ 			Node *n = Object::cast_to<Node>(obj);
+ 			if (n) {
+-				n->set_name(type_name);
++				n->set_name(p_type_name);
+ 			}
+ 		} else {
+-			obj = EditorNode::get_editor_data().instantiate_custom_type(selected->get_text(0), type_name);
++			obj = EditorNode::get_editor_data().instantiate_custom_type(p_display_name, p_type_name);
+ 		}
+ 	} else {
+-		obj = ClassDB::instantiate(type_name);
++		obj = ClassDB::instantiate(p_type_name);
+ 	}
+ 	EditorNode::get_editor_data().instantiate_object_properties(obj);
+ 
+diff --git a/editor/gui/create_dialog.h b/editor/gui/create_dialog.h
+index 820a1c50da..985ba206d2 100644
+--- a/editor/gui/create_dialog.h
++++ b/editor/gui/create_dialog.h
+@@ -124,6 +124,7 @@ protected:
+ 
+ public:
+ 	Variant instantiate_selected();
++	static Variant instantiate_type(const String &p_display_name, bool p_is_custom_type, const String &p_type_name);
+ 	String get_selected_type();
+ 
+ 	void set_base_type(const String &p_base);

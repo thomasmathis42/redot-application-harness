@@ -1,0 +1,47 @@
+{
+  "case": "tool-change-type-incompatible-script-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tool_script.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "script_incompatible",
+        "message": "RAH guard: the node's script does not extend the new type",
+        "op": "change_type",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "change_type",
+  "problems": [],
+  "scene": "res://tool_script.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "35052426600414402a80da2522e2ab03e8afe5b304ec4ce88eee821cfcdd60f3"
+}

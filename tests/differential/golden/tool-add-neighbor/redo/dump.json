@@ -1,0 +1,116 @@
+{
+ "files": {
+  "res://tool_script.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_tool",
+     "path": "res://scripts/tool_marker.gd",
+     "resource_uid": "uid://dsdmhhsoaiusr",
+     "uid": "uid://dsdmhhsoaiusr"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "ToolScript",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "ToolNode",
+     "owner_path": ".",
+     "path": "./ToolNode",
+     "properties": {
+      "position": "Vector2(12, 34)",
+      "ready_count": "1",
+      "script": {
+       "ext": "res://scripts/tool_marker.gd"
+      }
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Neighbor",
+     "owner_path": ".",
+     "path": "./Neighbor",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Node",
+     "owner_path": ".",
+     "path": "./Node",
+     "properties": {},
+     "type": "Node"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "ToolScript",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "ToolNode",
+     "owner_path": ".",
+     "path": "ToolNode",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Neighbor",
+     "owner_path": ".",
+     "path": "Neighbor",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Node",
+     "owner_path": ".",
+     "path": "Node",
+     "type": "Node",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://cncfbrmowkl0r"
+  }
+ },
+ "schema_version": 1
+}

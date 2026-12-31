@@ -1,0 +1,237 @@
+{
+	"addon": "adapter_fixture",
+	"args": {
+		"note": "first"
+	},
+	"dialogs": [],
+	"editor_state": {
+
+	},
+	"fixtures": [],
+	"format": "rah.adapter.recording",
+	"method": {
+		"arguments": {
+			"note": "first"
+		},
+		"binding": "adapter_fixture_stamp_note",
+		"outcome": {
+			"call": {
+				"ok": true
+			},
+			"dialogs_seen": [],
+			"files": {
+				"added": [
+					{
+						"path": "res://stamped.txt",
+						"raw": "61952cdbd285e86245014475c68b8670e5c9781252c2477e861e7c9da478aef3"
+					}
+				],
+				"changed": [],
+				"deleted": []
+			},
+			"history": {
+
+			},
+			"log": {
+				"errors": [],
+				"warnings": []
+			},
+			"settings": [],
+			"undo_check": "n/a"
+		},
+		"side_effects": {
+			"appdata": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"cache": {
+				"added": 0,
+				"changed": 0,
+				"deleted": 0
+			},
+			"limited": false,
+			"process": {
+				"active_delta": 0,
+				"images": [],
+				"observed": true,
+				"started": 0
+			},
+			"temp": {
+				"persistent": {
+					"added": [],
+					"changed": [],
+					"deleted": []
+				},
+				"transient": 6,
+				"transient_observed": true
+			},
+			"user": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"workspace": {
+				"added": [
+					{
+						"after": "61952cdbd285e86245014475c68b8670e5c9781252c2477e861e7c9da478aef3",
+						"before": "",
+						"path": "res://stamped.txt"
+					}
+				],
+				"changed": [],
+				"deleted": []
+			}
+		}
+	},
+	"noise": {
+		"appdata": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"cache": {
+			"added": 0,
+			"changed": 0,
+			"deleted": 0
+		},
+		"limited": false,
+		"process": {
+			"active_delta": 0,
+			"images": [],
+			"observed": true,
+			"started": 0
+		},
+		"temp": {
+			"persistent": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"transient": 0,
+			"transient_observed": true
+		},
+		"user": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"workspace": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		}
+	},
+	"op": "stamp_note",
+	"outcome": {
+		"dialogs_seen": [],
+		"files": {
+			"added": [
+				{
+					"path": "res://stamped.txt",
+					"raw": "61952cdbd285e86245014475c68b8670e5c9781252c2477e861e7c9da478aef3"
+				}
+			],
+			"changed": [],
+			"deleted": []
+		},
+		"history": {
+
+		},
+		"idempotent": true,
+		"log": {
+			"errors": [],
+			"warnings": []
+		},
+		"settings": [],
+		"undo_check": "n/a"
+	},
+	"rah_api": 1,
+	"sample": "first",
+	"side_effects": {
+		"appdata": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"cache": {
+			"added": 0,
+			"changed": 0,
+			"deleted": 0
+		},
+		"limited": false,
+		"process": {
+			"active_delta": 0,
+			"images": [],
+			"observed": true,
+			"started": 0
+		},
+		"temp": {
+			"persistent": {
+				"added": [],
+				"changed": [],
+				"deleted": []
+			},
+			"transient": 0,
+			"transient_observed": true
+		},
+		"user": {
+			"added": [],
+			"changed": [],
+			"deleted": []
+		},
+		"workspace": {
+			"added": [
+				{
+					"after": "61952cdbd285e86245014475c68b8670e5c9781252c2477e861e7c9da478aef3",
+					"before": "",
+					"path": "res://stamped.txt"
+				}
+			],
+			"changed": [],
+			"deleted": []
+		}
+	},
+	"steps": [
+		{
+			"action": "set",
+			"target": {
+				"class": "LineEdit",
+				"path": "NoteInput",
+				"root": "dock:Adapter Fixture"
+			},
+			"value": "@arg:note"
+		},
+		{
+			"action": "press",
+			"target": {
+				"class": "Button",
+				"path": "StampButton",
+				"root": "dock:Adapter Fixture"
+			}
+		}
+	],
+	"ui": {
+		"controls": [
+			{
+				"fingerprint": "237a9c18d5211499789921ac9fae02a91317a117b6abb1691e46ca86fb78a133",
+				"locator": {
+					"class": "LineEdit",
+					"path": "NoteInput",
+					"root": "dock:Adapter Fixture"
+				}
+			},
+			{
+				"fingerprint": "bb7e6c450aabafb94089c3174699f809e0206066e9a4f503282dce602b7d1d97",
+				"locator": {
+					"class": "Button",
+					"path": "StampButton",
+					"root": "dock:Adapter Fixture"
+				}
+			}
+		],
+		"roots": {
+			"dock:Adapter Fixture": "36acabe055af9f0e0ecf6ba49cb710ba3b30f45e58838b35fd25856b074f4b27"
+		}
+	}
+}

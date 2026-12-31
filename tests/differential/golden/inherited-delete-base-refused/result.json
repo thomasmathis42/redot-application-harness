@@ -1,0 +1,46 @@
+{
+  "case": "inherited-delete-base-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://inherited.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Can't operate on nodes the current scene inherits from!",
+        "op": "delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "delete",
+  "problems": [],
+  "scene": "res://inherited.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "b54098cc890f8b89e446e13d2636718e12004b9420fa7d030ae39068860dfaf5"
+}

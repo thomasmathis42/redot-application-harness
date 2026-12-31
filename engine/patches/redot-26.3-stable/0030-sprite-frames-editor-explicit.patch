@@ -1,0 +1,316 @@
+RAH patch: Explicit-argument forms of the SpriteFrames editor's sheet and animation commands
+
+Source: official redot-26.3-stable SpriteFrames editor handlers; extraction.
+Defect log: RAH-X16.
+Scope: editor-only; the SpriteFrames editor's own handlers call the same code with the same dialogs, text and undo.
+Expected differences: none in successful editor operations.
+The Select Frames dialog's frame order moves into sort_sheet_frames, its Add Frame(s) into add_sheet_frames, the Auto Slice estimate becomes the public estimate_sprite_sheet_size, and Add Frame(s), Change Animation FPS and Change Animation Loop take explicit SpriteFrames and an explicit animation (add_sheet_frames, set_animation_speed with a merge mode, set_animation_loop). Add Animation has an explicit form too (add_animation, with the SpriteFrames and the target node): it records the node's new current animation as a property change on that node, not through the panel's selection, so undo and redo change that node whichever sprite the panel shows then; the dialog's own Add Animation button keeps its code. The FRAME_ORDER enum is named and public. The plugin gets get_frames_editor(). The explicit forms never read or change the dialog's controls, selection or remembered sheet size, never bind the panel to the frames (no push_item, no edit), and refresh the panel on undo and redo only if it shows the same SpriteFrames (_update_library_for).
+
+diff --git a/editor/scene/sprite_frames_editor_plugin.cpp b/editor/scene/sprite_frames_editor_plugin.cpp
+--- a/editor/scene/sprite_frames_editor_plugin.cpp
++++ b/editor/scene/sprite_frames_editor_plugin.cpp
+@@ -293,31 +293,52 @@ void SpriteFramesEditor::_sheet_add_frames() {
+ 	const Size2i offset = _get_offset();
+ 	const Size2i separation = _get_separation();
+ 
+-	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-	undo_redo->create_action(TTR("Add Frame"), UndoRedo::MERGE_DISABLE, frames.ptr());
+-	int fc = frames->get_frame_count(edited_anim);
+-
++	// The sort only reads the dialog's state, so it can run before the undo action opens.
+ 	_sheet_sort_frames();
+ 
+-	for (const Pair<int, int> &pair : frames_ordered) {
++	_commit_sheet_frames(frames, edited_anim, split_sheet_preview->get_texture(), frame_count, frame_size, offset, separation, frames_ordered);
++}
++
++void SpriteFramesEditor::_commit_sheet_frames(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, const Ref<Texture2D> &p_sheet, Size2i p_count, Size2i p_size, Size2i p_offset, Size2i p_separation, const Vector<Pair<int, int>> &p_ordered) {
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(TTR("Add Frame"), UndoRedo::MERGE_DISABLE, p_frames.ptr());
++	int fc = p_frames->get_frame_count(p_anim);
++
++	for (const Pair<int, int> &pair : p_ordered) {
+ 		const int idx = pair.second;
+ 
+-		const Point2 frame_coords(idx % frame_count.x, idx / frame_count.x);
++		const Point2 frame_coords(idx % p_count.x, idx / p_count.x);
+ 
+ 		Ref<AtlasTexture> at;
+ 		at.instantiate();
+-		at->set_atlas(split_sheet_preview->get_texture());
+-		at->set_region(Rect2(offset + frame_coords * (frame_size + separation), frame_size));
++		at->set_atlas(p_sheet);
++		at->set_region(Rect2(p_offset + frame_coords * (p_size + p_separation), p_size));
+ 
+-		undo_redo->add_do_method(frames.ptr(), "add_frame", edited_anim, at, 1.0, -1);
+-		undo_redo->add_undo_method(frames.ptr(), "remove_frame", edited_anim, fc);
++		undo_redo->add_do_method(p_frames.ptr(), "add_frame", p_anim, at, 1.0, -1);
++		undo_redo->add_undo_method(p_frames.ptr(), "remove_frame", p_anim, fc);
+ 	}
+ 
+-	undo_redo->add_do_method(this, "_update_library");
+-	undo_redo->add_undo_method(this, "_update_library");
++	undo_redo->add_do_method(this, "_update_library_for", p_frames);
++	undo_redo->add_undo_method(this, "_update_library_for", p_frames);
+ 	undo_redo->commit_action();
+ }
+ 
++Error SpriteFramesEditor::add_sheet_frames(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, const Ref<Texture2D> &p_sheet, Size2i p_count, Size2i p_size, Size2i p_offset, Size2i p_separation, const Vector<int> &p_cells, int p_order) {
++	ERR_FAIL_COND_V(p_frames.is_null() || !p_frames->has_animation(p_anim), ERR_INVALID_PARAMETER);
++	ERR_FAIL_COND_V(p_sheet.is_null(), ERR_INVALID_PARAMETER);
++	ERR_FAIL_COND_V(p_count.x < 1 || p_count.y < 1, ERR_INVALID_PARAMETER);
++
++	HashMap<int, int> selected;
++	for (int i = 0; i < p_cells.size(); i++) {
++		ERR_FAIL_COND_V(p_cells[i] < 0 || p_cells[i] >= p_count.x * p_count.y || selected.has(p_cells[i]), ERR_INVALID_PARAMETER);
++		selected.insert(p_cells[i], i);
++	}
++	ERR_FAIL_COND_V(selected.is_empty(), ERR_INVALID_PARAMETER);
++
++	_commit_sheet_frames(p_frames, p_anim, p_sheet, p_count, p_size, p_offset, p_separation, sort_sheet_frames(selected, p_count, p_order));
++	return OK;
++}
++
+ void SpriteFramesEditor::_sheet_zoom_on_position(float p_zoom, const Vector2 &p_position) {
+ 	const float old_zoom = sheet_zoom;
+ 	sheet_zoom = CLAMP(sheet_zoom * p_zoom, min_sheet_zoom, max_sheet_zoom);
+@@ -380,12 +401,22 @@ void SpriteFramesEditor::_sheet_sort_frames() {
+ 		return;
+ 	}
+ 
+-	const Size2i frame_count = _get_frame_count();
+-	const int frame_order = split_sheet_order->get_selected_id();
++	frames_ordered = sort_sheet_frames(frames_selected, _get_frame_count(), split_sheet_order->get_selected_id());
++}
++
++Vector<Pair<int, int>> SpriteFramesEditor::sort_sheet_frames(const HashMap<int, int> &p_selected, Size2i p_count, int p_order) {
++	Vector<Pair<int, int>> ordered;
++	ordered.resize(p_selected.size());
++	if (p_selected.is_empty()) {
++		return ordered;
++	}
++
++	const Size2i frame_count = p_count;
++	const int frame_order = p_order;
+ 	int index = 0;
+ 
+ 	// Fill based on order.
+-	for (const KeyValue<int, int> &from_pair : frames_selected) {
++	for (const KeyValue<int, int> &from_pair : p_selected) {
+ 		const int idx = from_pair.key;
+ 
+ 		const int selection_order = from_pair.value;
+@@ -435,12 +466,13 @@ void SpriteFramesEditor::_sheet_sort_frames() {
+ 		}
+ 
+ 		// Assign in vector.
+-		frames_ordered.set(index, Pair<int, int>(order_by, idx));
++		ordered.set(index, Pair<int, int>(order_by, idx));
+ 		index++;
+ 	}
+ 
+ 	// Sort frames.
+-	frames_ordered.sort_custom<PairSort<int, int>>();
++	ordered.sort_custom<PairSort<int, int>>();
++	return ordered;
+ }
+ 
+ void SpriteFramesEditor::_sheet_spin_changed(double p_value, int p_dominant_param) {
+@@ -522,7 +554,7 @@ void SpriteFramesEditor::_auto_slice_sprite_sheet() {
+ 
+ 	const Size2i size = split_sheet_preview->get_texture()->get_size();
+ 
+-	const Size2i split_sheet = _estimate_sprite_sheet_size(split_sheet_preview->get_texture());
++	const Size2i split_sheet = estimate_sprite_sheet_size(split_sheet_preview->get_texture());
+ 	split_sheet_h->set_value(split_sheet.x);
+ 	split_sheet_v->set_value(split_sheet.y);
+ 	split_sheet_size_x->set_value(size.x / split_sheet.x);
+@@ -550,7 +582,7 @@ bool SpriteFramesEditor::_matches_background_color(const Color &p_background_col
+ 	return (d.r * d.r) + (d.g * d.g) + (d.b * d.b) + (d.a * d.a) < 0.04f;
+ }
+ 
+-Size2i SpriteFramesEditor::_estimate_sprite_sheet_size(const Ref<Texture2D> p_texture) {
++Size2i SpriteFramesEditor::estimate_sprite_sheet_size(const Ref<Texture2D> &p_texture) {
+ 	Ref<Image> image = p_texture->get_image();
+ 	if (image->is_compressed()) {
+ 		image = image->duplicate();
+@@ -1212,6 +1244,23 @@ void SpriteFramesEditor::_animation_add() {
+ 	animations->grab_focus();
+ }
+ 
++void SpriteFramesEditor::add_animation(const Ref<SpriteFrames> &p_frames, Node *p_target_node, const String &p_name) {
++	ERR_FAIL_COND(p_frames.is_null() || p_frames->has_animation(p_name));
++	ERR_FAIL_NULL(p_target_node);
++	// The node's current animation is recorded on the node itself, so that undo and redo change this node and
++	// not whichever one the panel shows when they run.
++	const Variant previous = p_target_node->call("get_animation");
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(TTR("Add Animation"), UndoRedo::MERGE_DISABLE, p_frames.ptr());
++	undo_redo->add_do_method(p_frames.ptr(), "add_animation", p_name);
++	undo_redo->add_undo_method(p_frames.ptr(), "remove_animation", p_name);
++	undo_redo->add_do_property(p_target_node, "animation", p_name);
++	undo_redo->add_undo_property(p_target_node, "animation", previous);
++	undo_redo->add_do_method(this, "_update_library_for", p_frames);
++	undo_redo->add_undo_method(this, "_update_library_for", p_frames);
++	undo_redo->commit_action();
++}
++
+ void SpriteFramesEditor::_animation_duplicate() {
+ 	if (updating) {
+ 		return;
+@@ -1305,12 +1354,16 @@ void SpriteFramesEditor::_animation_loop_changed() {
+ 		return;
+ 	}
+ 
++	set_animation_loop(frames, edited_anim, anim_loop->is_pressed());
++}
++
++void SpriteFramesEditor::set_animation_loop(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, bool p_loop) {
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-	undo_redo->create_action(TTR("Change Animation Loop"), UndoRedo::MERGE_DISABLE, frames.ptr());
+-	undo_redo->add_do_method(frames.ptr(), "set_animation_loop", edited_anim, anim_loop->is_pressed());
+-	undo_redo->add_undo_method(frames.ptr(), "set_animation_loop", edited_anim, frames->get_animation_loop(edited_anim));
+-	undo_redo->add_do_method(this, "_update_library", true);
+-	undo_redo->add_undo_method(this, "_update_library", true);
++	undo_redo->create_action(TTR("Change Animation Loop"), UndoRedo::MERGE_DISABLE, p_frames.ptr());
++	undo_redo->add_do_method(p_frames.ptr(), "set_animation_loop", p_anim, p_loop);
++	undo_redo->add_undo_method(p_frames.ptr(), "set_animation_loop", p_anim, p_frames->get_animation_loop(p_anim));
++	undo_redo->add_do_method(this, "_update_library_for", p_frames, true);
++	undo_redo->add_undo_method(this, "_update_library_for", p_frames, true);
+ 	undo_redo->commit_action();
+ }
+ 
+@@ -1327,12 +1380,16 @@ void SpriteFramesEditor::_animation_speed_changed(double p_value) {
+ 		return;
+ 	}
+ 
++	set_animation_speed(frames, edited_anim, p_value);
++}
++
++void SpriteFramesEditor::set_animation_speed(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, double p_fps, UndoRedo::MergeMode p_merge) {
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-	undo_redo->create_action(TTR("Change Animation FPS"), UndoRedo::MERGE_ENDS, frames.ptr());
+-	undo_redo->add_do_method(frames.ptr(), "set_animation_speed", edited_anim, p_value);
+-	undo_redo->add_undo_method(frames.ptr(), "set_animation_speed", edited_anim, frames->get_animation_speed(edited_anim));
+-	undo_redo->add_do_method(this, "_update_library", true);
+-	undo_redo->add_undo_method(this, "_update_library", true);
++	undo_redo->create_action(TTR("Change Animation FPS"), p_merge, p_frames.ptr());
++	undo_redo->add_do_method(p_frames.ptr(), "set_animation_speed", p_anim, p_fps);
++	undo_redo->add_undo_method(p_frames.ptr(), "set_animation_speed", p_anim, p_frames->get_animation_speed(p_anim));
++	undo_redo->add_do_method(this, "_update_library_for", p_frames, true);
++	undo_redo->add_undo_method(this, "_update_library_for", p_frames, true);
+ 	undo_redo->commit_action();
+ }
+ 
+@@ -1475,6 +1532,13 @@ void SpriteFramesEditor::_update_library(bool p_skip_selector) {
+ 	callable_mp(this, &SpriteFramesEditor::_update_library_impl).call_deferred();
+ }
+ 
++// Undo and redo may run while the panel shows other frames; it is refreshed only when it shows these.
++void SpriteFramesEditor::_update_library_for(const Ref<SpriteFrames> &p_frames, bool p_skip_selector) {
++	if (frames == p_frames) {
++		_update_library(p_skip_selector);
++	}
++}
++
+ void SpriteFramesEditor::_update_library_impl() {
+ 	pending_update = false;
+ 
+@@ -1966,6 +2030,7 @@ void SpriteFramesEditor::_autoplay_pressed() {
+ 
+ void SpriteFramesEditor::_bind_methods() {
+ 	ClassDB::bind_method(D_METHOD("_update_library", "skipsel"), &SpriteFramesEditor::_update_library, DEFVAL(false));
++	ClassDB::bind_method(D_METHOD("_update_library_for", "frames", "skipsel"), &SpriteFramesEditor::_update_library_for, DEFVAL(false));
+ 	ClassDB::bind_method(D_METHOD("_select_animation", "name", "update_node"), &SpriteFramesEditor::_select_animation, DEFVAL(true));
+ }
+ 
+diff --git a/editor/scene/sprite_frames_editor_plugin.h b/editor/scene/sprite_frames_editor_plugin.h
+--- a/editor/scene/sprite_frames_editor_plugin.h
++++ b/editor/scene/sprite_frames_editor_plugin.h
+@@ -38,6 +38,7 @@
+  * [Add any documentation that applies to the entire file here!]
+  */
+ 
++#include "core/object/undo_redo.h"
+ #include "editor/plugins/editor_plugin.h"
+ #include "scene/gui/button.h"
+ #include "scene/gui/dialogs.h"
+@@ -68,17 +69,8 @@ public:
+ class SpriteFramesEditor : public HSplitContainer {
+ 	GDCLASS(SpriteFramesEditor, HSplitContainer);
+ 
+-	Ref<SpriteFrames> frames;
+-	Node *animated_sprite = nullptr;
+-
+-	enum {
+-		PARAM_USE_CURRENT, ///< Used in callbacks to indicate `dominant_param` should be not updated.
+-		PARAM_FRAME_COUNT, ///< Keep "Horizontal" & "Vertical" values.
+-		PARAM_SIZE, ///< Keep "Size" values.
+-	};
+-	int dominant_param = PARAM_FRAME_COUNT;
+-
+-	enum {
++public:
++	enum FRAME_ORDER {
+ 		FRAME_ORDER_SELECTION, ///< Order frames were selected in.
+ 
+ 		// By Row.
+@@ -94,6 +86,31 @@ class SpriteFramesEditor : public HSplitContainer {
+ 		FRAME_ORDER_BOTTOM_TOP_RIGHT_LEFT,
+ 	};
+ 
++	// The Select Frames dialog's frame order for a selection (frame index to selection order) on a grid.
++	static Vector<Pair<int, int>> sort_sheet_frames(const HashMap<int, int> &p_selected, Size2i p_count, int p_order);
++	// The dialog's Auto Slice estimate of a sheet's grid.
++	static Size2i estimate_sprite_sheet_size(const Ref<Texture2D> &p_texture);
++	// The dialog's Add Frame(s) with explicit frames and settings: the selected cells (in selection order, as the
++	// cell indices h * y + x), appended to the animation. Does not touch the dialog's controls or state, and does not
++	// bind the panel to the frames; the panel is only refreshed if it shows them.
++	Error add_sheet_frames(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, const Ref<Texture2D> &p_sheet, Size2i p_count, Size2i p_size, Size2i p_offset, Size2i p_separation, const Vector<int> &p_cells, int p_order);
++	// The Add Animation, Change Animation FPS and Change Animation Loop commands with explicit frames. Add Animation
++	// also makes the animation the target node's current one, recorded on that node.
++	void add_animation(const Ref<SpriteFrames> &p_frames, Node *p_target_node, const String &p_name);
++	void set_animation_speed(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, double p_fps, UndoRedo::MergeMode p_merge = UndoRedo::MERGE_ENDS);
++	void set_animation_loop(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, bool p_loop);
++
++private:
++	Ref<SpriteFrames> frames;
++	Node *animated_sprite = nullptr;
++
++	enum {
++		PARAM_USE_CURRENT, ///< Used in callbacks to indicate `dominant_param` should be not updated.
++		PARAM_FRAME_COUNT, ///< Keep "Horizontal" & "Vertical" values.
++		PARAM_SIZE, ///< Keep "Size" values.
++	};
++	int dominant_param = PARAM_FRAME_COUNT;
++
+ 	enum {
+ 		MENU_SHOW_IN_FILESYSTEM,
+ 	};
+@@ -211,6 +228,7 @@ class SpriteFramesEditor : public HSplitContainer {
+ 	void _down_pressed();
+ 	void _frame_duration_changed(double p_value);
+ 	void _update_library(bool p_skip_selector = false);
++	void _update_library_for(const Ref<SpriteFrames> &p_frames, bool p_skip_selector = false);
+ 	void _update_library_impl();
+ 
+ 	void _update_stop_icon();
+@@ -253,8 +271,8 @@ class SpriteFramesEditor : public HSplitContainer {
+ 
+ 	void _open_sprite_sheet();
+ 	void _auto_slice_sprite_sheet();
+-	bool _matches_background_color(const Color &p_background_color, const Color &p_pixel_color);
+-	Size2i _estimate_sprite_sheet_size(const Ref<Texture2D> p_texture);
++	static bool _matches_background_color(const Color &p_background_color, const Color &p_pixel_color);
++	void _commit_sheet_frames(const Ref<SpriteFrames> &p_frames, const StringName &p_anim, const Ref<Texture2D> &p_sheet, Size2i p_count, Size2i p_size, Size2i p_offset, Size2i p_separation, const Vector<Pair<int, int>> &p_ordered);
+ 	void _prepare_sprite_sheet(const String &p_file);
+ 	int _sheet_preview_position_to_frame_index(const Vector2 &p_position);
+ 	void _sheet_preview_draw();
+@@ -307,6 +325,7 @@ public:
+ 	virtual void edit(Object *p_object) override;
+ 	virtual bool handles(Object *p_object) const override;
+ 	virtual void make_visible(bool p_visible) override;
++	SpriteFramesEditor *get_frames_editor() const { return frames_editor; }
+ 
+ 	SpriteFramesEditorPlugin();
+ };

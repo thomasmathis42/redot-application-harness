@@ -1,0 +1,296 @@
+RAH patch: Explicit-argument forms of the TileSet editor's atlas source, tile and inspector commands
+
+Source: official redot-26.3-stable TileSet and atlas source editor handlers; extraction.
+Defect log: RAH-X17.
+Scope: editor-only; the TileSet editor's own handlers call the same code with the same dialogs, text and undo.
+Expected differences: none in the saved files after one successful operation; an inspector field's edit is recorded in the history of the file or scene the TileSet is stored in (the scene's for a built-in TileSet), where the editor's inspector records it in the global history (its proxy object is a plain Object), and its undo acts on the source it was set on (E39), where the editor's acts on whichever source it shows then.
+Add Atlas Source becomes TileSetEditor::add_atlas_source (one texture), and the sources list click becomes edit_source. The atlas source editor gets public forms of the Setup tool's drags (create_tiles for the paint drag, create_big_tile for the Shift-drag: the drag's create step, resize step and release), the Select tool's Delete (delete_tiles), the alternative tile button (create_alternative_tile, which returns the new id), the three Advanced menu commands (auto_create_tiles, auto_remove_tiles, cleanup_outside_tiles) and the atlas inspector's fields (set_atlas_property: the same "Set <field>" action the inspector records, but with the atlas source itself as the undo target instead of the inspector's proxy object, so the editor picks the history from the source as it does for every other atlas command, and the proxy's undo, which would set the value on whichever source the proxy shows then, is not used; known issue E39). The drags' create and resize steps are shared helpers the mouse handlers call. The explicit forms never read the mouse, the zoom or the tool buttons, and the drag state is idle again when they return. TileSetEditor and TileSetAtlasSourceEditor also expose what they edit (get_edited_tile_set, get_atlas_source_editor, get_edited_atlas_source, get_edited_source_id, is_dragging).
+
+diff --git a/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp b/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
+--- a/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
++++ b/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
+@@ -1116,12 +1116,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_gui_input(const Ref<InputEven
+ 
+ 				Rect2i new_rect = Rect2i(start_base_tiles_coords, new_base_tiles_coords - start_base_tiles_coords).abs();
+ 				new_rect.size += Vector2i(1, 1);
+-				// Check if the new tile can fit in the new rect.
+-				if (tile_set_atlas_source->has_room_for_tile(new_rect.position, new_rect.size, tile_set_atlas_source->get_tile_animation_columns(drag_current_tile), tile_set_atlas_source->get_tile_animation_separation(drag_current_tile), tile_set_atlas_source->get_tile_animation_frames_count(drag_current_tile), drag_current_tile)) {
+-					// Move and resize the tile.
+-					tile_set_atlas_source->move_tile_in_atlas(drag_current_tile, new_rect.position, new_rect.size);
+-					drag_current_tile = new_rect.position;
+-				}
++				_resize_big_tile(new_rect);
+ 			} else if (drag_type == DRAG_TYPE_CREATE_TILES) {
+ 				// Create tiles.
+ 				last_base_tiles_coords = last_base_tiles_coords.maxi(0).min(grid_size - Vector2i(1, 1));
+@@ -1129,10 +1124,7 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_gui_input(const Ref<InputEven
+ 
+ 				Vector<Point2i> line = Geometry2D::bresenham_line(last_base_tiles_coords, new_base_tiles_coords);
+ 				for (int i = 0; i < line.size(); i++) {
+-					if (tile_set_atlas_source->get_tile_at_coords(line[i]) == TileSetSource::INVALID_ATLAS_COORDS) {
+-						tile_set_atlas_source->create_tile(line[i]);
+-						drag_modified_tiles.insert(line[i]);
+-					}
++					_create_tile_if_empty(line[i]);
+ 				}
+ 
+ 				drag_last_mouse_pos = tile_atlas_control->get_local_mouse_position();
+@@ -1284,9 +1276,8 @@ void TileSetAtlasSourceEditor::_tile_atlas_control_gui_input(const Ref<InputEven
+ 
+ 								// Create a first tile if needed.
+ 								Vector2i coords = tile_atlas_view->get_atlas_tile_coords_at_pos(drag_start_mouse_pos);
+-								if (coords != TileSetSource::INVALID_ATLAS_COORDS && tile_set_atlas_source->get_tile_at_coords(coords) == TileSetSource::INVALID_ATLAS_COORDS) {
+-									tile_set_atlas_source->create_tile(coords);
+-									drag_modified_tiles.insert(coords);
++								if (coords != TileSetSource::INVALID_ATLAS_COORDS) {
++									_create_tile_if_empty(coords);
+ 								}
+ 							}
+ 						}
+@@ -1696,15 +1687,13 @@ void TileSetAtlasSourceEditor::_menu_option(int p_option) {
+ 			_update_tile_id_label();
+ 		} break;
+ 		case ADVANCED_AUTO_CREATE_TILES: {
+-			atlases_to_auto_create_tiles.clear();
+-			atlases_to_auto_create_tiles.append(tile_set_atlas_source);
+-			_auto_create_tiles();
++			auto_create_tiles();
+ 		} break;
+ 		case ADVANCED_AUTO_REMOVE_TILES: {
+-			_auto_remove_tiles();
++			auto_remove_tiles();
+ 		} break;
+ 		case ADVANCED_CLEANUP_TILES: {
+-			_cleanup_outside_tiles();
++			cleanup_outside_tiles();
+ 		} break;
+ 	}
+ }
+@@ -2027,6 +2016,10 @@ void TileSetAtlasSourceEditor::_tile_alternatives_control_mouse_exited() {
+ }
+ 
+ void TileSetAtlasSourceEditor::_tile_alternatives_create_button_pressed(const Vector2i &p_atlas_coords) {
++	create_alternative_tile(p_atlas_coords);
++}
++
++int TileSetAtlasSourceEditor::create_alternative_tile(const Vector2i &p_atlas_coords) {
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+ 
+ 	/// @todo FIXME: Doesn't undo changes to `next_alternative_id` counter.
+@@ -2035,6 +2028,7 @@ void TileSetAtlasSourceEditor::_tile_alternatives_create_button_pressed(const Ve
+ 	undo_redo->add_do_method(tile_set_atlas_source, "create_alternative_tile", p_atlas_coords, next_id);
+ 	undo_redo->add_undo_method(tile_set_atlas_source, "remove_alternative_tile", p_atlas_coords, next_id);
+ 	undo_redo->commit_action();
++	return next_id;
+ }
+ 
+ void TileSetAtlasSourceEditor::_tile_alternatives_control_draw() {
+@@ -2263,6 +2257,102 @@ void TileSetAtlasSourceEditor::init_new_atlases(const Vector<Ref<TileSetAtlasSou
+ 	confirm_auto_create_tiles->popup_centered();
+ }
+ 
++bool TileSetAtlasSourceEditor::_create_tile_if_empty(const Vector2i &p_coords) {
++	if (tile_set_atlas_source->get_tile_at_coords(p_coords) != TileSetSource::INVALID_ATLAS_COORDS) {
++		return false;
++	}
++	tile_set_atlas_source->create_tile(p_coords);
++	drag_modified_tiles.insert(p_coords);
++	return true;
++}
++
++void TileSetAtlasSourceEditor::_resize_big_tile(const Rect2i &p_new_rect) {
++	// Check if the new tile can fit in the new rect.
++	if (tile_set_atlas_source->has_room_for_tile(p_new_rect.position, p_new_rect.size, tile_set_atlas_source->get_tile_animation_columns(drag_current_tile), tile_set_atlas_source->get_tile_animation_separation(drag_current_tile), tile_set_atlas_source->get_tile_animation_frames_count(drag_current_tile), drag_current_tile)) {
++		// Move and resize the tile.
++		tile_set_atlas_source->move_tile_in_atlas(drag_current_tile, p_new_rect.position, p_new_rect.size);
++		drag_current_tile = p_new_rect.position;
++	}
++}
++
++bool TileSetAtlasSourceEditor::create_tiles(const Vector<Vector2i> &p_coords) {
++	ERR_FAIL_NULL_V(tile_set_atlas_source, false);
++	ERR_FAIL_COND_V(drag_type != DRAG_TYPE_NONE, false);
++
++	// The Setup tool's paint drag: every cell that is empty gets a tile, then the release records the action.
++	drag_type = DRAG_TYPE_CREATE_TILES;
++	drag_modified_tiles.clear();
++	for (const Vector2i &coords : p_coords) {
++		_create_tile_if_empty(coords);
++	}
++	_end_dragging();
++	return true;
++}
++
++bool TileSetAtlasSourceEditor::create_big_tile(const Vector2i &p_coords, const Vector2i &p_size) {
++	ERR_FAIL_NULL_V(tile_set_atlas_source, false);
++	ERR_FAIL_COND_V(drag_type != DRAG_TYPE_NONE, false);
++	if (tile_set_atlas_source->get_tile_at_coords(p_coords) != TileSetSource::INVALID_ATLAS_COORDS) {
++		return false;
++	}
++
++	// The Setup tool's Shift-drag: a first tile, then the resize, then the release records the action.
++	drag_type = DRAG_TYPE_CREATE_BIG_TILE;
++	drag_current_tile = p_coords;
++	tile_set_atlas_source->create_tile(p_coords);
++	_resize_big_tile(Rect2i(p_coords, p_size));
++	_end_dragging();
++	return true;
++}
++
++void TileSetAtlasSourceEditor::delete_tiles(const Vector<TileSelection> &p_tiles) {
++	ERR_FAIL_NULL(tile_set_atlas_source);
++
++	// The Select tool's selection, then its Delete command.
++	selection.clear();
++	for (const TileSelection &tile : p_tiles) {
++		selection.insert(tile);
++	}
++	_menu_option(TILE_DELETE);
++}
++
++void TileSetAtlasSourceEditor::auto_create_tiles() {
++	ERR_FAIL_NULL(tile_set_atlas_source);
++	atlases_to_auto_create_tiles.clear();
++	atlases_to_auto_create_tiles.append(tile_set_atlas_source);
++	_auto_create_tiles();
++}
++
++void TileSetAtlasSourceEditor::auto_remove_tiles() {
++	_auto_remove_tiles();
++}
++
++void TileSetAtlasSourceEditor::cleanup_outside_tiles() {
++	_cleanup_outside_tiles();
++}
++
++Error TileSetAtlasSourceEditor::set_atlas_property(const String &p_name, const Variant &p_value) {
++	ERR_FAIL_NULL_V(tile_set_atlas_source, ERR_UNCONFIGURED);
++
++	// The inspector's edit (EditorInspector::set_property_with_undo) acts on the proxy object, a plain Object that always
++	// records in the global history, and whose undo and redo set the property on whichever source the proxy shows then,
++	// so after another source was picked they would change that one instead. The same action is recorded on the source
++	// itself: the history is the one every other atlas command records in, chosen from the source (the scene's for a
++	// TileSet built into an open scene, the global one for a TileSet file), so an unsaved edit of a built-in TileSet marks
++	// its scene.
++	const String property = p_name == "name" ? String("resource_name") : p_name;
++	bool valid = false;
++	const Variant previous = tile_set_atlas_source->get(property, &valid);
++	ERR_FAIL_COND_V(!valid, ERR_INVALID_PARAMETER);
++
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(vformat(TTR("Set %s"), p_name));
++	undo_redo->add_do_property(tile_set_atlas_source, property, p_value);
++	undo_redo->add_undo_property(tile_set_atlas_source, property, previous);
++	undo_redo->commit_action();
++	return OK;
++}
++
+ void TileSetAtlasSourceEditor::_update_source_texture() {
+ 	if (tile_set_atlas_source && tile_set_atlas_source->get_texture() == atlas_source_texture) {
+ 		_check_outside_tiles();
+diff --git a/editor/scene/2d/tiles/tile_set_atlas_source_editor.h b/editor/scene/2d/tiles/tile_set_atlas_source_editor.h
+--- a/editor/scene/2d/tiles/tile_set_atlas_source_editor.h
++++ b/editor/scene/2d/tiles/tile_set_atlas_source_editor.h
+@@ -206,6 +206,8 @@ private:
+ 	Rect2i drag_start_tile_shape;
+ 	RBSet<Vector2i> drag_modified_tiles;
+ 	void _end_dragging();
++	bool _create_tile_if_empty(const Vector2i &p_coords);
++	void _resize_big_tile(const Rect2i &p_new_rect);
+ 
+ 	HashMap<Vector2i, List<const PropertyInfo *>> _group_properties_per_tiles(const List<PropertyInfo> &r_list, const TileSetAtlasSource *p_atlas);
+ 
+@@ -318,6 +320,22 @@ public:
+ 	void edit(Ref<TileSet> p_tile_set, TileSetAtlasSource *p_tile_set_source, int p_source_id);
+ 	void init_new_atlases(const Vector<Ref<TileSetAtlasSource>> &p_atlases);
+ 
++	// RAH-X17: explicit forms of the Setup tool's drags, the Select tool's Delete, the alternative tile button, the
++	// Advanced menu commands and the atlas inspector. They run the stock code on the source the editor shows
++	// (TileSetEditor::edit_source first) and never read the mouse; the handlers call the same code.
++	Ref<TileSet> get_edited_tile_set() const { return tile_set; }
++	TileSetAtlasSource *get_edited_atlas_source() const { return tile_set_atlas_source; }
++	int get_edited_source_id() const { return tile_set_atlas_source_id; }
++	bool is_dragging() const { return drag_type != DRAG_TYPE_NONE; }
++	bool create_tiles(const Vector<Vector2i> &p_coords);
++	bool create_big_tile(const Vector2i &p_coords, const Vector2i &p_size);
++	void delete_tiles(const Vector<TileSelection> &p_tiles);
++	int create_alternative_tile(const Vector2i &p_atlas_coords);
++	void auto_create_tiles();
++	void auto_remove_tiles();
++	void cleanup_outside_tiles();
++	Error set_atlas_property(const String &p_name, const Variant &p_value);
++
+ 	TileSetAtlasSourceEditor();
+ 	~TileSetAtlasSourceEditor();
+ };
+diff --git a/editor/scene/2d/tiles/tile_set_editor.cpp b/editor/scene/2d/tiles/tile_set_editor.cpp
+--- a/editor/scene/2d/tiles/tile_set_editor.cpp
++++ b/editor/scene/2d/tiles/tile_set_editor.cpp
+@@ -118,21 +118,7 @@ void TileSetEditor::_load_texture_files(const Vector<String> &p_paths) {
+ 			continue;
+ 		}
+ 
+-		// Retrieve the id for the next created source.
+-		source_id = tile_set->get_next_source_id();
+-
+-		// Actually create the new source.
+-		Ref<TileSetAtlasSource> atlas_source = memnew(TileSetAtlasSource);
+-		atlas_source->set_texture(texture);
+-		atlas_source->set_texture_region_size(tile_set->get_tile_size());
+-
+-		EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-		undo_redo->create_action(TTR("Add a new atlas source"));
+-		undo_redo->add_do_method(*tile_set, "add_source", atlas_source, source_id);
+-		undo_redo->add_undo_method(*tile_set, "remove_source", source_id);
+-		undo_redo->commit_action();
+-
+-		atlases.append(atlas_source);
++		atlases.append(add_atlas_source(texture, source_id));
+ 	}
+ 
+ 	if (!atlases.is_empty()) {
+@@ -143,6 +129,28 @@ void TileSetEditor::_load_texture_files(const Vector<String> &p_paths) {
+ 	_update_sources_list(source_id);
+ }
+ 
++Ref<TileSetAtlasSource> TileSetEditor::add_atlas_source(const Ref<Texture2D> &p_texture, int &r_source_id) {
++	// Retrieve the id for the next created source.
++	r_source_id = tile_set->get_next_source_id();
++
++	// Actually create the new source.
++	Ref<TileSetAtlasSource> atlas_source = memnew(TileSetAtlasSource);
++	atlas_source->set_texture(p_texture);
++	atlas_source->set_texture_region_size(tile_set->get_tile_size());
++
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(TTR("Add a new atlas source"));
++	undo_redo->add_do_method(*tile_set, "add_source", atlas_source, r_source_id);
++	undo_redo->add_undo_method(*tile_set, "remove_source", r_source_id);
++	undo_redo->commit_action();
++
++	return atlas_source;
++}
++
++void TileSetEditor::edit_source(int p_source_id) {
++	_update_sources_list(p_source_id);
++}
++
+ void TileSetEditor::_update_sources_list(int force_selected_id) {
+ 	if (tile_set.is_null()) {
+ 		return;
+diff --git a/editor/scene/2d/tiles/tile_set_editor.h b/editor/scene/2d/tiles/tile_set_editor.h
+--- a/editor/scene/2d/tiles/tile_set_editor.h
++++ b/editor/scene/2d/tiles/tile_set_editor.h
+@@ -132,6 +132,12 @@ public:
+ 
+ 	void edit(Ref<TileSet> p_tile_set);
+ 
++	// RAH-X17: explicit forms of the Add Atlas source and source list commands. The handlers call the same code.
++	Ref<TileSet> get_edited_tile_set() const { return tile_set; }
++	TileSetAtlasSourceEditor *get_atlas_source_editor() const { return tile_set_atlas_source_editor; }
++	Ref<TileSetAtlasSource> add_atlas_source(const Ref<Texture2D> &p_texture, int &r_source_id);
++	void edit_source(int p_source_id);
++
+ 	void add_expanded_editor(Control *p_editor);
+ 	void remove_expanded_editor();
+ 	void register_split(SplitContainer *p_split);

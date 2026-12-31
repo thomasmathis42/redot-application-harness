@@ -1,0 +1,263 @@
+{
+  "id": "joystick",
+  "addon": "cuedot-joystick",
+  "group": "joystick",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "joystick_client.gd",
+        "rah_queries.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Cuedot Joystick compat editor quit",
+    "game_marker": "Cuedot Joystick compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "JoystickGateway",
+          "name": "Gateway"
+        },
+        "expect": {
+          "type": "Node"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Gateway"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Gateway",
+              "type": "Node"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "max_reconnect_attempts",
+          "value": 0
+        },
+        "expect": {
+          "value": 0
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "max_reconnect_attempts"
+        },
+        "expect": {
+          "value": 0
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "auto_reconnect",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "auto_reconnect"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "max_reconnect_attempts"
+        },
+        "expect": {
+          "value": 0
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Gateway",
+          "property": "auto_reconnect"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Gateway"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Gateway",
+              "type": "Node",
+              "properties": {
+                "max_reconnect_attempts": 0,
+                "auto_reconnect": false
+              },
+              "script": "res://addons/cuedot-joystick/gateway/joystick_gateway.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "Node script class and exported retry/reconnect properties. The add-on defines no Resource class or importer."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "joystick_validate_config",
+        "arguments": {
+          "client_id": "public-test-id",
+          "publisher_id": "compat.test",
+          "application_id": "offline.test"
+        },
+        "expect": {
+          "value": {
+            "valid": true,
+            "error": {}
+          }
+        }
+      },
+      {
+        "tool": "joystick_operation",
+        "arguments": {
+          "operation_id": "chat.send"
+        },
+        "expect": {
+          "value": {
+            "scope": "chat:write",
+            "capability": "chat.write",
+            "write": true
+          }
+        }
+      },
+      {
+        "tool": "joystick_decode_frame",
+        "arguments": {
+          "wire": "{\"type\":\"ping\",\"message\":42}"
+        },
+        "expect": {
+          "value": {
+            "kind": "ping",
+            "timestamp": 42
+          }
+        }
+      },
+      {
+        "tool": "joystick_open_developer_support",
+        "arguments": {},
+        "error": "denied",
+        "requires": [
+          "network",
+          "person",
+          "external_process",
+          "external_side_effects"
+        ]
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {
+          "t": 0,
+          "call": "joystick_status",
+          "args": {}
+        },
+        {
+          "t": 0.05,
+          "call": "joystick_send_chat",
+          "args": {
+            "text": "offline denial probe"
+          }
+        },
+        {
+          "t": 0.1,
+          "call": "joystick_moderate",
+          "args": {
+            "action": "mute_user",
+            "target": "offline-test",
+            "confirmed": true
+          }
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "joystick_status",
+          "result": {
+            "configured": false,
+            "authenticated": false,
+            "gateway_state": "unconfigured"
+          }
+        },
+        {
+          "tool": "joystick_send_chat",
+          "error": {
+            "code": "denied"
+          }
+        },
+        {
+          "tool": "joystick_moderate",
+          "error": {
+            "code": "denied"
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "no_recordings_reason": "The add-on's only editor control is Project > Tools > Cuedot Joystick Setup. It opens a plain Window, not an AcceptDialog; adapter API 1 answers dialogs through AcceptDialog buttons only, so the window cannot be opened and closed by a recording. The tools level covers the add-on's methods.",
+    "not_recordable": [
+      {
+        "control": "Cuedot Joystick Setup window button: Open official Joystick.TV developer support (opens a browser)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline only. No live account, browser, credential helper, service or moderation request is executed. The setup docs button and tool share one callable; desktop browser behaviour is not certified."
+}

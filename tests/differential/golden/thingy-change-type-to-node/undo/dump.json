@@ -1,0 +1,49 @@
+{
+ "files": {
+  "res://thingy.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_thingy",
+     "path": "res://addons/rah_ct/thingy.gd",
+     "resource_uid": "uid://vg5jkiavvelx",
+     "uid": "uid://vg5jkiavvelx"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Thingy",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "metadata/_custom_type_script": "\"uid://vg5jkiavvelx\"",
+      "script": {
+       "ext": "res://addons/rah_ct/thingy.gd"
+      }
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Thingy",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://dc7tcnvd8i6of"
+  }
+ },
+ "schema_version": 1
+}

@@ -1,0 +1,55 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "youtube",
+  "op": "setup_dialog",
+  "description": "Opens the Cuedot YouTube Setup guide from Project > Tools and closes it again.",
+  "mode": "golden",
+  "declared_read_only": true,
+  "requires": [],
+  "steps": [
+    {
+      "action": "menu",
+      "target": {
+        "root": "tool_menu",
+        "path": "Cuedot YouTube Setup",
+        "class": "PopupMenu",
+        "text": "Cuedot YouTube Setup"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "class": "AcceptDialog",
+      "title": "Cuedot YouTube Setup",
+      "owner": "addon",
+      "button": "ok"
+    }
+  ],
+  "samples": [
+    {
+      "name": "default"
+    }
+  ],
+  "expect": {
+    "files": {
+      "added": [],
+      "changed": [],
+      "deleted": []
+    },
+    "history": {},
+    "settings": [],
+    "log": {
+      "errors": []
+    },
+    "dialogs_seen": [
+      {
+        "class": "AcceptDialog",
+        "title": "Cuedot YouTube Setup",
+        "handler": 0
+      }
+    ],
+    "undo_check": "n/a",
+    "idempotent": true
+  }
+}

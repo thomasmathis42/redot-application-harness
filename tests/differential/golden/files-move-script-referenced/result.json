@@ -1,0 +1,62 @@
+{
+  "case": "files-move-script-referenced",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://scripts/player.gd",
+        "res://scripts/player.gd.uid"
+      ],
+      "files": [
+        "res://entities/player.gd",
+        "res://entities/player.gd.uid",
+        "res://entities/player.tscn",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "002bebb7ff7d86c6591d042d404310dfc8db4566570cc1f96471ec8f4d93cbce"
+}

@@ -1,0 +1,52 @@
+{
+  "case": "art-convert-inherited-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art_inherited.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "guard": "inherited",
+        "message": "RAH guard: Convert follows Change Type's rules",
+        "op": "sprite_art_confirm",
+        "status": "refused",
+        "stock_convert": "permits"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_art_convert",
+  "problems": [],
+  "scene": "res://art_inherited.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "26e9959a40d997d9167011f76edc51135464c2348f0adf2fdf1841097b8da038"
+}

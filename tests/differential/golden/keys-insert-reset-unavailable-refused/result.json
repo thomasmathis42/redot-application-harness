@@ -1,0 +1,51 @@
+{
+  "case": "keys-insert-reset-unavailable-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys_reset.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "reset_unavailable",
+        "message": "RAH guard: the dialog does not offer RESET tracks",
+        "op": "animation_key_insert",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_insert",
+  "problems": [],
+  "scene": "res://keys_reset.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "93a54c83f18a6299cbc62bfaeccd22837a3ceb8142e00c433290f9f39585df86"
+}

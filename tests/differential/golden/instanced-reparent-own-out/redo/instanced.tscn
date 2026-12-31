@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3 uid="uid://u3paflnamgu7"]
+
+[ext_resource type="PackedScene" path="res://child.tscn" id="1_child"]
+
+[node name="Instanced" type="Node2D"]
+
+[node name="Child" parent="." instance=ExtResource("1_child")]
+
+[node name="Child2" parent="." instance=ExtResource("1_child")]
+position = Vector2(40, 50)
+
+[node name="Sprite2D" parent="Child2" index="0"]
+modulate = Color(0.5, 0.75, 1, 1)
+position = Vector2(13, 14)
+
+[node name="Extra" type="Node2D" parent="."]
+position = Vector2(42, 56)
+
+[editable path="Child2"]

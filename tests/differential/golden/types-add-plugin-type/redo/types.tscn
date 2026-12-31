@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://cjw35end17s8g"]
+
+[ext_resource type="Script" uid="uid://vg5jkiavvelx" path="res://addons/rah_ct/thingy.gd" id="1_pt60r"]
+
+[node name="Types" type="Node2D"]
+
+[node name="Thingy" type="Node2D" parent="."]
+script = ExtResource("1_pt60r")
+metadata/_custom_type_script = "uid://vg5jkiavvelx"

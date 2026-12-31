@@ -1,0 +1,57 @@
+{
+  "case": "tiles-bucket-nothing-painted-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "tilemap_open",
+        "status": "done"
+      },
+      {
+        "brush_cells": 1,
+        "op": "tilemap_brush",
+        "status": "done"
+      },
+      {
+        "message": "the editor recorded no action",
+        "mouse_error": 0.0,
+        "op": "tilemap_stroke",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 7,
+    "steps_total": 7,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "c33c24b65e7ae944794ce33d3dd6f79b707ed440324e7e991f086074f539a216"
+}

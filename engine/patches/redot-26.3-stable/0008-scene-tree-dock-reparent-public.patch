@@ -1,0 +1,21 @@
+RAH patch: Expose the existing reparent operation
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X4.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+index 3f77d5c37d..30aa898488 100644
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -335,6 +335,9 @@ public:
+ 	void instantiate_scenes(const Vector<String> &p_files, Node *p_parent = nullptr);
+ 	Error instantiate_scenes_checked(const Vector<String> &p_files, Node *p_parent, int p_pos, String &r_error, Vector<Node *> *r_instances = nullptr, bool p_show_error = false);
+ 	void add_child_node(Node *p_parent, Node *p_child);
++	void reparent_nodes(Node *p_new_parent, int p_position_in_parent, const Vector<Node *> &p_nodes, bool p_keep_global_xform) {
++		_do_reparent(p_new_parent, p_position_in_parent, p_nodes, p_keep_global_xform);
++	}
+ 	void clear_previous_node_selection();
+ 	void set_selection(const Vector<Node *> &p_nodes);
+ 	void set_selected(Node *p_node, bool p_emit_selected = false);

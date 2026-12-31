@@ -1,0 +1,119 @@
+{
+  "case": "art-convert-polygon-centered",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_confirm",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to Polygon2D"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to Polygon2D"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "sprite_art_convert",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "0557c4a13aa2748dd0dbb394f74760ecd8aefbf4d9fe3e21c77aa849f2c5d10d"
+}

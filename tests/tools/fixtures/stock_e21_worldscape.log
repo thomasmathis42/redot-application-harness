@@ -1,0 +1,14 @@
+RAH addon fixture editor quit
+CrashHandlerException: Program crashed
+Engine version: Redot Engine v26.3.stable.custom_build (85e5203945af15755dd2f66cb6fdf7545fd88c0b)
+Dumping the backtrace.
+[0] Node::queue_free (scene/main/node.cpp:3478)
+[1] BakerLODDialog::`scalar deleting destructor'
+[2] SceneTree::_flush_delete_queue (scene/main/scene_tree.cpp:1610)
+[3] SceneTree::finalize (scene/main/scene_tree.cpp:862)
+[4] widechar_main (platform/windows/godot_windows.cpp:99)
+[5] _main (platform/windows/godot_windows.cpp:126)
+[6] main (platform/windows/godot_windows.cpp:138)
+[7] __scrt_common_main_seh (<toolchain>)
+[8] <couldn't map PC to fn name>
+-- END OF C++ BACKTRACE --

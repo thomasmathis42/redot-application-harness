@@ -1,0 +1,79 @@
+{
+ "files": {
+  "res://art_inherited.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_base",
+     "path": "res://art_base.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://art_base.tscn",
+     "instance_placeholder": "",
+     "name": "ArtInherited",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": 1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "CollisionPolygon2D",
+     "owner_path": ".",
+     "path": "./CollisionPolygon2D",
+     "properties": {
+      "polygon": "PackedVector2Array(-5, -14, -5, -12.3, -5.5, -12, -8.2, -12, -12.1, -5, -14.6, -5, -12, 5, -12, 8, -3.6000004, 14, 3.8999996, 14, 11.9, 5, 14.6, 5, 12, -5, 12, -8.2, 5, -12.2, 5, -14)",
+      "position": "Vector2(30, 30)"
+     },
+     "type": "CollisionPolygon2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "ArtInherited",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Hero",
+     "owner_path": ".",
+     "path": "Hero",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "CollisionPolygon2D",
+     "owner_path": ".",
+     "path": "CollisionPolygon2D",
+     "type": "CollisionPolygon2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://b4f86feranppv"
+  }
+ },
+ "schema_version": 1
+}

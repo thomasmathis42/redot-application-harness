@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3 uid="uid://dexp5nkmoy3su"]
+
+[ext_resource type="PackedScene" path="res://child.tscn" id="1_vklex"]
+
+[node name="Holder" type="Node2D" groups=["holders"]]
+rotation = 0.5
+scale = Vector2(2, 2)
+
+[node name="Marker" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(5, 6)
+
+[node name="Deep" type="Node2D" parent="Marker"]
+
+[node name="Nested" parent="." instance=ExtResource("1_vklex")]
+position = Vector2(7, 8)

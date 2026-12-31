@@ -1,0 +1,279 @@
+{
+ "files": {
+  "res://editable_branch.tscn": {
+   "connections": [],
+   "editable_instances": [
+    "Holder/Inst"
+   ],
+   "ext_resources": [
+    {
+     "id": "1_child",
+     "path": "res://child.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "EditableBranch",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "./Holder",
+     "properties": {
+      "position": "Vector2(6, 7)"
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://child.tscn",
+     "instance_placeholder": "",
+     "name": "Inst",
+     "owner_path": ".",
+     "path": "./Holder/Inst",
+     "properties": {
+      "position": "Vector2(10, 11)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": 0,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite2D",
+     "owner_path": "",
+     "path": "./Holder/Inst/Sprite2D",
+     "properties": {
+      "modulate": "Color(1, 0.5, 0.25, 1)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Own",
+     "owner_path": ".",
+     "path": "./Holder/Inst/Own",
+     "properties": {
+      "position": "Vector2(2, 3)"
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "EditableBranch",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "Holder",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": true,
+     "groups": [],
+     "index": 0,
+     "name": "Inst",
+     "owner_path": ".",
+     "path": "Holder/Inst",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": "Holder/Inst",
+     "path": "Holder/Inst/Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "markers"
+     ],
+     "index": 1,
+     "name": "Marker",
+     "owner_path": "Holder/Inst",
+     "path": "Holder/Inst/Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Own",
+     "owner_path": ".",
+     "path": "Holder/Inst/Own",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://ofgd13eko6kv"
+  },
+  "res://editable_holder.tscn": {
+   "connections": [],
+   "editable_instances": [
+    "Inst"
+   ],
+   "ext_resources": [
+    {
+     "id": "1_m8px0",
+     "path": "res://child.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://child.tscn",
+     "instance_placeholder": "",
+     "name": "Inst",
+     "owner_path": ".",
+     "path": "./Inst",
+     "properties": {
+      "position": "Vector2(10, 11)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": 0,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite2D",
+     "owner_path": "",
+     "path": "./Inst/Sprite2D",
+     "properties": {
+      "modulate": "Color(1, 0.5, 0.25, 1)"
+     },
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Own",
+     "owner_path": ".",
+     "path": "./Inst/Own",
+     "properties": {
+      "position": "Vector2(2, 3)"
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Holder",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": true,
+     "groups": [],
+     "index": 0,
+     "name": "Inst",
+     "owner_path": ".",
+     "path": "Inst",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": "Inst",
+     "path": "Inst/Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "markers"
+     ],
+     "index": 1,
+     "name": "Marker",
+     "owner_path": "Inst",
+     "path": "Inst/Marker",
+     "type": "Marker2D",
+     "unique_name_in_owner": true
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Own",
+     "owner_path": ".",
+     "path": "Inst/Own",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://dm0lasttpkbwd"
+  }
+ },
+ "schema_version": 1
+}

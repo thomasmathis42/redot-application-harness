@@ -1,0 +1,14 @@
+RAH-X31 - Skip icon lookup for an inner script with no file path
+
+A base class defined inside another script has no file of its own.
+Use the native icon fallback when displaying its signals.
+
+diff --git a/editor/scene/connections_dialog.cpp b/editor/scene/connections_dialog.cpp
+--- a/editor/scene/connections_dialog.cpp
++++ b/editor/scene/connections_dialog.cpp
+@@ -1483,2 +1483,4 @@
+-			class_icon = editor_data.get_script_icon(script_base->get_path());
++			if (!script_base->get_path().is_empty()) {
++				class_icon = editor_data.get_script_icon(script_base->get_path());
++			}
+ 			if (class_icon.is_null() && has_theme_icon(native_base, EditorStringName(EditorIcons))) {

@@ -1,0 +1,13 @@
+Subject: Reference-only access to the Script Create dialog for scene operations
+Defect: none (test-only friend line). Expected differences: none.
+
+--- a/editor/script/script_create_dialog.h
++++ b/editor/script/script_create_dialog.h
+@@ -51,6 +51,7 @@
+ 
+ class ScriptCreateDialog : public ConfirmationDialog {
+ 	GDCLASS(ScriptCreateDialog, ConfirmationDialog);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	enum {
+ 		MSG_ID_SCRIPT,

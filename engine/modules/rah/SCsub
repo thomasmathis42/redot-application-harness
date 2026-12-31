@@ -1,0 +1,54 @@
+#!/usr/bin/env python
+import os
+import hashlib
+
+Import("env")
+Import("env_modules")
+
+env_rah = env_modules.Clone()
+if env["builtin_enet"]:
+    env_rah.Prepend(CPPPATH=["#thirdparty/enet/"])
+    env_rah.Append(CPPDEFINES=["GODOT_ENET"])
+
+# Build information, passed in by tools/rah_build.py.
+RAH_VERSION = "0.1.0-alpha.1"
+
+
+def write_build_info(target, source, env):
+    with open(str(target[0]), "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* THIS FILE IS GENERATED. DO NOT EDIT. */\n")
+        f.write("#pragma once\n")
+        f.write('#define RAH_VERSION "%s"\n' % env["RAH_VERSION"])
+        f.write('#define RAH_REDOT_TAG "%s"\n' % env["RAH_REDOT_TAG"])
+        f.write('#define RAH_MODULE_HASH "%s"\n' % env["RAH_MODULE_HASH"])
+        f.write('#define RAH_PATCH_SERIES "%s"\n' % env["RAH_PATCH_SERIES"])
+
+
+env_rah["RAH_VERSION"] = RAH_VERSION
+env_rah["RAH_MODULE_HASH"] = os.environ.get("RAH_MODULE_HASH", "unknown")
+env_rah["RAH_REDOT_TAG"] = os.environ.get("RAH_REDOT_TAG", "unknown")
+env_rah["RAH_PATCH_SERIES"] = os.environ.get("RAH_PATCH_SERIES_HASH", "unknown")
+build_info = env_rah.Command(
+    "rah_build_info.gen.h",
+    [],
+    env_rah.Action(write_build_info, "Generating RAH build info"),
+)
+env_rah.Depends(build_info, env_rah.Value(env_rah["RAH_MODULE_HASH"] + env_rah["RAH_VERSION"] + env_rah["RAH_REDOT_TAG"] + env_rah["RAH_PATCH_SERIES"]))
+
+env_rah.add_source_files(env.modules_sources, "*.cpp")
+
+
+def write_data(target, source, env):
+    with open(str(target[0]), "w", encoding="utf-8", newline="\n") as f:
+        f.write("/* THIS FILE IS GENERATED. DO NOT EDIT. */\n#pragma once\n")
+        for name, item in zip(("guide", "known_issues", "template_driver"), source):
+            data = open(str(item), "rb").read().replace(b"\r\n", b"\n")
+            f.write("static const unsigned char rah_%s_data[] = {\n" % name)
+            for offset in range(0, len(data), 32):
+                f.write("\t" + ",".join(str(b) for b in data[offset:offset + 32]) + ",\n")
+            f.write("\t0\n};\n")
+            f.write('static const char rah_%s_hash[] = "%s";\n' % (name, hashlib.sha256(data).hexdigest()[:16]))
+
+
+env_rah.Command("rah_data.gen.h", ["data/guide.md", "data/known_issues.json", "data/template_driver.gd"],
+                env_rah.Action(write_data, "Embedding RAH documentation"))

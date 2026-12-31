@@ -1,0 +1,41 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "cubism",
+  "op": "validate_models",
+  "description": "Requests a dependency scan of the imported Cubism models through Project > Tools > Validate Cubism Models. Up-to-date models stay untouched.",
+  "mode": "golden",
+  "declared_read_only": true,
+  "requires": [],
+  "steps": [
+    {
+      "action": "menu",
+      "target": {
+        "root": "tool_menu",
+        "path": "Validate Cubism Models",
+        "class": "PopupMenu",
+        "text": "Validate Cubism Models"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "name": "default"
+    }
+  ],
+  "expect": {
+    "files": {
+      "added": [],
+      "changed": [],
+      "deleted": []
+    },
+    "history": {},
+    "settings": [],
+    "log": {
+      "errors": []
+    },
+    "dialogs_seen": [],
+    "undo_check": "n/a",
+    "idempotent": true
+  }
+}

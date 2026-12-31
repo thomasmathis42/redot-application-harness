@@ -1,0 +1,117 @@
+{
+  "case": "tiles-remove-alternative",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_source_pick",
+        "status": "done"
+      },
+      {
+        "op": "tileset_tiles_remove",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tile"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Remove tile"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tile"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Remove tile"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tile"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "tileset_tiles_remove",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "6d477a8d892922ec1296c794565d159d780a757c082cc3a1dc39573933b7b9d7"
+}

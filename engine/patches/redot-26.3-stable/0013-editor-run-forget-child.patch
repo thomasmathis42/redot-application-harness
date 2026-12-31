@@ -1,0 +1,25 @@
+diff --git a/editor/run/editor_run.h b/editor/run/editor_run.h
+--- a/editor/run/editor_run.h
++++ b/editor/run/editor_run.h
+@@ -79,6 +79,7 @@ public:
+ 	void stop();
+ 
+ 	void stop_child_process(OS::ProcessID p_pid);
++	void forget_child_process(OS::ProcessID p_pid);
+ 	bool has_child_process(OS::ProcessID p_pid) const;
+ 	int get_child_process_count() const { return pids.size(); }
+ 	OS::ProcessID get_current_process() const;
+diff --git a/editor/run/editor_run.cpp b/editor/run/editor_run.cpp
+--- a/editor/run/editor_run.cpp
++++ b/editor/run/editor_run.cpp
+@@ -237,6 +237,10 @@ void EditorRun::stop_child_process(OS::ProcessID p_pid) {
+ 	}
+ }
+ 
++void EditorRun::forget_child_process(OS::ProcessID p_pid) {
++	pids.erase(p_pid);
++}
++
+ void EditorRun::stop() {
+ 	if (status != STATUS_STOP && pids.size() > 0) {
+ 		for (const OS::ProcessID &E : pids) {

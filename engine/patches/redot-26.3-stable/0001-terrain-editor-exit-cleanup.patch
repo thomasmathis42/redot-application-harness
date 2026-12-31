@@ -1,0 +1,561 @@
+RAH patch: Let the terrain editor free its own controls on exit
+
+Source: crash fix for official redot-26.3-stable.
+Scope: editor-only (boundary checker).
+Expected differences: none; saved files are unchanged.
+
+diff --git a/modules/worldscape_3d/editor/menu/baker.cpp b/modules/worldscape_3d/editor/menu/baker.cpp
+index 86d280cf22..e1b1526cea 100644
+--- a/modules/worldscape_3d/editor/menu/baker.cpp
++++ b/modules/worldscape_3d/editor/menu/baker.cpp
+@@ -248,7 +248,6 @@ void BakerLODDialog::setup_layout() {
+ }
+ 
+ void BakerLODDialog::init() {
+-	set_unparent_when_invisible(true);
+ 	setup_layout();
+ 	if (!is_connected("about_to_popup", callable_mp(this, &BakerLODDialog::on_about_to_popup))) {
+ 		connect("about_to_popup", callable_mp(this, &BakerLODDialog::on_about_to_popup));
+@@ -278,15 +277,6 @@ void BakerLODDialog::on_lod_box_value_changed(real_t) {
+ 	_lod = static_cast<int>(_lodbox->get_value());
+ }
+ 
+-BakerLODDialog::~BakerLODDialog() {
+-	_description_label->queue_free();
+-	_lodbox->queue_free();
+-	_label->queue_free();
+-	_hbox->queue_free();
+-	_vbox->queue_free();
+-	_margin->queue_free();
+-}
+-
+ void BakerLODDialog::_notification(int what) {
+ 	if (what == NOTIFICATION_POSTINITIALIZE) {
+ 		init();
+@@ -305,7 +295,7 @@ void Baker::set_up_navigation_popup() {
+ 	if (auto terrain = _plugin->get_terrain(); terrain) {
+ 		_bake_method = callable_mp(this, &Baker::set_up_navigation);
+ 		_confirm_dlg->set_text(SET_UP_NAVIGATION_DESCRIPTION);
+-		EditorInterface::get_singleton()->popup_dialog_centered(_confirm_dlg);
++		_confirm_dlg->popup_centered();
+ 	}
+ }
+ 
+@@ -313,7 +303,7 @@ void Baker::popup(const String &descr, const Callable &method) {
+ 	if (auto terrain = _plugin->get_terrain(); terrain) {
+ 		_bake_method = method;
+ 		_bake_lod_dlg->set_description(descr);
+-		EditorInterface::get_singleton()->popup_dialog_centered(_bake_lod_dlg);
++		_bake_lod_dlg->popup_centered();
+ 	}
+ }
+ 
+@@ -550,20 +540,17 @@ void Baker::on_confirm() {
+ 
+ Baker::Baker(WorldScape3DEditorPlugin *plugin) :
+ 		_plugin{ plugin } {
+-	_bake_lod_dlg = memnew(BakerLODDialog);
+-	_bake_lod_dlg->hide();
+-	_bake_lod_dlg->connect("confirmed", callable_mp(this, &Baker::on_confirm));
+-	_bake_lod_dlg->set_unparent_when_invisible(true);
++	// As children, both dialogs are freed with this node whether or not they were ever shown.
++	const auto adopt = [this](ConfirmationDialog *dialog) {
++		dialog->hide();
++		dialog->connect("confirmed", callable_mp(this, &Baker::on_confirm));
++		add_child(dialog);
++	};
+ 
++	_bake_lod_dlg = memnew(BakerLODDialog);
++	adopt(_bake_lod_dlg);
+ 	_confirm_dlg = memnew(ConfirmationDialog);
+-	_confirm_dlg->hide();
+-	_confirm_dlg->connect("confirmed", callable_mp(this, &Baker::on_confirm));
+-	_confirm_dlg->set_unparent_when_invisible(true);
+-}
+-
+-Baker::~Baker() {
+-	_confirm_dlg->queue_free();
+-	_bake_lod_dlg->queue_free();
++	adopt(_confirm_dlg);
+ }
+ 
+ Vector<WorldScape3D *> Baker::find_nav_region_terrains(NavigationRegion3D *nav_region) const {
+diff --git a/modules/worldscape_3d/editor/menu/baker.h b/modules/worldscape_3d/editor/menu/baker.h
+index bd59a4ab15..848ba88413 100644
+--- a/modules/worldscape_3d/editor/menu/baker.h
++++ b/modules/worldscape_3d/editor/menu/baker.h
+@@ -64,8 +64,6 @@ class BakerLODDialog final : public ConfirmationDialog {
+ 	void on_lod_box_value_changed(real_t value);
+ 
+ public:
+-	~BakerLODDialog() override;
+-
+ 	void set_description(const String &description) { _description = description; }
+ 
+ 	int get_lod() const { return _lod; }
+@@ -93,7 +91,6 @@ class Baker : public Node {
+ 
+ public:
+ 	explicit Baker(WorldScape3DEditorPlugin *plugin);
+-	~Baker() override;
+ 
+ 	Vector<WorldScape3D *> find_nav_region_terrains(NavigationRegion3D *nav_region) const;
+ 	Vector<NavigationRegion3D *> find_terrain_nav_regions(WorldScape3D *terrain) const;
+diff --git a/modules/worldscape_3d/editor/menu/channel_packer.cpp b/modules/worldscape_3d/editor/menu/channel_packer.cpp
+index e7903eca07..edd351d1e4 100644
+--- a/modules/worldscape_3d/editor/menu/channel_packer.cpp
++++ b/modules/worldscape_3d/editor/menu/channel_packer.cpp
+@@ -132,11 +132,6 @@ public:
+ 		add_child(_option);
+ 	}
+ 
+-	~ChannelSelector() override {
+-		_option->queue_free();
+-		_label->queue_free();
+-	}
+-
+ 	void set_channels(int used_channels) {
+ 		int channel_count = 4;
+ 		switch (used_channels) {
+@@ -420,21 +415,6 @@ public:
+ 		setup_layout();
+ 	}
+ 
+-	~ChannelPanel() override {
+-		_height_label->queue_free();
+-		_width_label->queue_free();
+-		_wh_hbox->queue_free();
+-		_margin->queue_free();
+-		_texture_button->queue_free();
+-		_preview->queue_free();
+-		_preview_panel->queue_free();
+-		_pick_btn->queue_free();
+-		_path_edit->queue_free();
+-		_label->queue_free();
+-		_outer_hbox->queue_free();
+-		_vbox->queue_free();
+-	}
+-
+ 	void add(Control *control) {
+ 		if (_vbox2) {
+ 			_vbox2->add_child(control);
+@@ -654,18 +634,6 @@ ChannelPackerDialog::ChannelPackerDialog() {
+ 	init_file_dialog();
+ }
+ 
+-ChannelPackerDialog::~ChannelPackerDialog() {
+-	_general_options_panel->queue_free();
+-	_roughness_panel->queue_free();
+-	_normal_panel->queue_free();
+-	_bottom_hbox->queue_free();
+-	_height_panel->queue_free();
+-	_albedo_panel->queue_free();
+-	_top_hbox->queue_free();
+-	_vbox->queue_free();
+-	_margin->queue_free();
+-}
+-
+ void ChannelPackerDialog::_notification(const int what) {
+ 	if (what == NOTIFICATION_POSTINITIALIZE) {
+ 		init();
+diff --git a/modules/worldscape_3d/editor/menu/channel_packer.h b/modules/worldscape_3d/editor/menu/channel_packer.h
+index 57ee86f003..ff65912a88 100644
+--- a/modules/worldscape_3d/editor/menu/channel_packer.h
++++ b/modules/worldscape_3d/editor/menu/channel_packer.h
+@@ -123,7 +123,6 @@ class ChannelPackerDialog : public AcceptDialog {
+ 
+ public:
+ 	ChannelPackerDialog();
+-	~ChannelPackerDialog() override;
+ 
+ 	void _notification(int what);
+ 
+diff --git a/modules/worldscape_3d/editor/menu/directory_setup.cpp b/modules/worldscape_3d/editor/menu/directory_setup.cpp
+index 92bfbbc2dc..4995a5f160 100644
+--- a/modules/worldscape_3d/editor/menu/directory_setup.cpp
++++ b/modules/worldscape_3d/editor/menu/directory_setup.cpp
+@@ -104,17 +104,6 @@ DirectorySetupDialog::DirectorySetupDialog() {
+ 	ConfirmationDialog::set_visible(true);
+ }
+ 
+-DirectorySetupDialog::~DirectorySetupDialog() {
+-	_spacer->queue_free();
+-	_select_dir_btn->queue_free();
+-	_select_dir_le->queue_free();
+-	_dir_hbox->queue_free();
+-	_dir_label->queue_free();
+-	_instructions->queue_free();
+-	_vbox->queue_free();
+-	_margin->queue_free();
+-}
+-
+ void DirectorySetup::setup_layout() {
+ 	_file_dialog->set_filters({ "*.res" });
+ 	_file_dialog->set_file_mode(EditorFileDialog::FILE_MODE_SAVE_FILE);
+@@ -127,6 +116,7 @@ void DirectorySetup::setup_layout() {
+ 	_file_dialog->set_flag(Window::Flags::FLAG_POPUP, true);
+ 	_file_dialog->connect("dir_selected", callable_mp(this, &DirectorySetup::on_dir_selected));
+ 	add_child(_file_dialog);
++	add_child(_dialog);
+ 
+ 	_dialog->get_dir_button()->connect("pressed", callable_mp(this, &DirectorySetup::on_select_file_pressed).bind(EditorFileDialog::FILE_MODE_OPEN_DIR));
+ 	_dialog->connect("confirmed", callable_mp(this, &DirectorySetup::on_close_dialog));
+@@ -143,11 +133,6 @@ DirectorySetup::DirectorySetup(WorldScape3DEditorPlugin *plugin) :
+ 	setup_layout();
+ }
+ 
+-DirectorySetup::~DirectorySetup() {
+-	_file_dialog->queue_free();
+-	_dialog->queue_free();
+-}
+-
+ void DirectorySetup::directory_setup_popup() {
+ 	auto terrain = _plugin->get_terrain();
+ 	if (!terrain) {
+@@ -161,7 +146,7 @@ void DirectorySetup::directory_setup_popup() {
+ 	_dialog->set_visible(true);
+ 
+ 	// popup
+-	EditorInterface::get_singleton()->popup_dialog_centered(_dialog);
++	_dialog->popup_centered();
+ }
+ 
+ void DirectorySetup::on_select_file_pressed(EditorFileDialog::FileMode mode) {
+diff --git a/modules/worldscape_3d/editor/menu/directory_setup.h b/modules/worldscape_3d/editor/menu/directory_setup.h
+index 678aae4071..3c2782686c 100644
+--- a/modules/worldscape_3d/editor/menu/directory_setup.h
++++ b/modules/worldscape_3d/editor/menu/directory_setup.h
+@@ -65,7 +65,6 @@ class DirectorySetupDialog final : public ConfirmationDialog {
+ 
+ public:
+ 	DirectorySetupDialog();
+-	~DirectorySetupDialog() override;
+ 
+ 	Button *get_dir_button() const { return _select_dir_btn; }
+ 	LineEdit *get_dir_edit() const { return _select_dir_le; }
+@@ -82,7 +81,6 @@ class DirectorySetup final : public Node {
+ 
+ public:
+ 	explicit DirectorySetup(WorldScape3DEditorPlugin *plugin);
+-	~DirectorySetup() override;
+ 
+ 	void directory_setup_popup();
+ 
+diff --git a/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.cpp b/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.cpp
+index 41c4a9e6bd..774ccf4511 100644
+--- a/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.cpp
++++ b/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.cpp
+@@ -111,22 +111,17 @@ ListEntry::ListEntry(const WorldScape3DAssets::AssetType type) {
+ 	_button_edit = memnew(TextureButton);
+ 	_spacer = memnew(Control);
+ 	_button_enabled = memnew(TextureButton);
+-}
+ 
+-ListEntry::~ListEntry() {
+-	if (_count_label) {
+-		_count_label->queue_free();
+-	}
+-	if (_name_label) {
+-		_name_label->queue_free();
++	// Build the hierarchy here, not on tree entry, so an entry that is never shown still frees its controls.
++	for (Control *control : std::initializer_list<Control *>{ _button_enabled, _button_edit, _spacer, _button_clear }) {
++		_button_row->add_child(control);
+ 	}
+-	_button_enabled->queue_free();
+-	_spacer->queue_free();
+-	_button_edit->queue_free();
+-	_button_clear->queue_free();
+-	_button_row->queue_free();
+-	_margin->queue_free();
+-	_label_rows->queue_free();
++	_margin->add_child(_button_row);
++	add_child(_label_rows);
++	add_child(_margin);
++
++	// Only mesh entries use this toggle; setup_buttons() shows it for them.
++	_button_enabled->set_visible(false);
+ }
+ 
+ void ListEntry::_bind_methods() {
+@@ -502,10 +497,6 @@ ListContainer::ListContainer(WorldScape3DEditorPlugin *plugin) :
+ 	set_h_size_flags(SIZE_EXPAND_FILL);
+ }
+ 
+-ListContainer::~ListContainer() {
+-	clear();
+-}
+-
+ void ListContainer::clear() {
+ 	for (auto *e : _entries) {
+ 		e->queue_free();
+diff --git a/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.h b/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.h
+index 47a25ff610..87e763d86b 100644
+--- a/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.h
++++ b/modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.h
+@@ -98,7 +98,6 @@ class ListEntry : public MarginContainer {
+ 
+ public:
+ 	explicit ListEntry(WorldScape3DAssets::AssetType type);
+-	~ListEntry() override;
+ 
+ 	void set_assets(Ref<WorldScape3DAssets> assets_list) {
+ 		_asset_list = assets_list;
+@@ -149,7 +148,6 @@ class ListContainer : public Container {
+ 
+ public:
+ 	explicit ListContainer(WorldScape3DEditorPlugin *plugin);
+-	~ListContainer() override;
+ 
+ 	void redraw();
+ 	void clear();
+diff --git a/modules/worldscape_3d/editor/ui/worldscape_3d_tools.cpp b/modules/worldscape_3d/editor/ui/worldscape_3d_tools.cpp
+index 164e903ce1..bfc7a68b9e 100644
+--- a/modules/worldscape_3d/editor/ui/worldscape_3d_tools.cpp
++++ b/modules/worldscape_3d/editor/ui/worldscape_3d_tools.cpp
+@@ -634,7 +634,6 @@ void WorldScape3DToolSettings::_bind_methods() {
+ }
+ 
+ void WorldScape3DToolSettings::_notification(int what) {
+-	PanelContainer::_notification(what);
+ 	if (what == NOTIFICATION_POST_ENTER_TREE) {
+ 		init();
+ 	}
+diff --git a/modules/worldscape_3d/editor/ui/worldscape_3d_ui.cpp b/modules/worldscape_3d/editor/ui/worldscape_3d_ui.cpp
+index 3b6e98a3cb..94ff0dff93 100644
+--- a/modules/worldscape_3d/editor/ui/worldscape_3d_ui.cpp
++++ b/modules/worldscape_3d/editor/ui/worldscape_3d_ui.cpp
+@@ -292,6 +292,42 @@ WorldScape3DUI::WorldScape3DUI(WorldScape3DEditorPlugin *plugin) :
+ 	_asset_dock = memnew(WorldScape3DAssetDock(plugin));
+ }
+ 
++WorldScape3DUI::~WorldScape3DUI() {
++	using enum EditorPlugin::CustomControlContainer;
++
++	// Freeing the setting controls must not call back into a half-destroyed UI.
++	if (_tool_settings) {
++		const Callable setting_changed = callable_mp(this, &WorldScape3DUI::on_setting_changed);
++		if (_tool_settings->is_connected("setting_changed", setting_changed)) {
++			_tool_settings->disconnect("setting_changed", setting_changed);
++		}
++		const Callable picking = callable_mp(_tool_settings, &WorldScape3DToolSettings::on_pick);
++		if (_tool_settings->is_connected("picking", picking)) {
++			_tool_settings->disconnect("picking", picking);
++		}
++	}
++
++	// The editor holds these controls in its own containers: take each one back, then free it.
++	const auto release = [this](EditorPlugin::CustomControlContainer container, auto *&control) {
++		if (!control) {
++			return;
++		}
++		if (_plugin) {
++			_plugin->remove_control_from_container(container, control);
++		}
++		memdelete(control);
++		control = nullptr;
++	};
++	release(CONTAINER_SPATIAL_EDITOR_BOTTOM, _tool_settings);
++	release(CONTAINER_SPATIAL_EDITOR_SIDE_LEFT, _toolbar);
++	release(CONTAINER_SPATIAL_EDITOR_MENU, _menu);
++
++	if (_asset_dock) {
++		memdelete(_asset_dock);
++		_asset_dock = nullptr;
++	}
++}
++
+ void WorldScape3DUI::on_visible_update() {
+ 	if (auto editor = _plugin->get_editor(); editor) {
+ 		editor->set_tool(_selected_tool);
+@@ -300,7 +336,8 @@ void WorldScape3DUI::on_visible_update() {
+ }
+ 
+ void WorldScape3DUI::update_decal() {
+-	auto terrain = _plugin->get_terrain();
++	// Late mouse and focus events can arrive while the editor is closing.
++	auto terrain = is_inside_tree() ? _plugin->get_terrain() : nullptr;
+ 	if (!terrain || _brush_data.size() <= 3) {
+ 		return;
+ 	}
+@@ -905,7 +942,6 @@ void WorldScape3DUI::_bind_methods() {
+ }
+ 
+ void WorldScape3DUI::_notification(int what) {
+-	Node::_notification(what);
+ 	switch (what) {
+ 		case NOTIFICATION_ENTER_TREE: {
+ 			on_tool_changed(WorldScape3DEditor::Tool::REGION, WorldScape3DEditor::Operation::ADD);
+diff --git a/modules/worldscape_3d/editor/ui/worldscape_3d_ui.h b/modules/worldscape_3d/editor/ui/worldscape_3d_ui.h
+index bf897ac68c..5be200298f 100644
+--- a/modules/worldscape_3d/editor/ui/worldscape_3d_ui.h
++++ b/modules/worldscape_3d/editor/ui/worldscape_3d_ui.h
+@@ -134,6 +134,7 @@ class WorldScape3DUI final : public Node {
+ public:
+ 	explicit WorldScape3DUI(WorldScape3DEditorPlugin *plugin);
+ 	WorldScape3DUI() = default;
++	~WorldScape3DUI() override;
+ 
+ 	void on_visible_update();
+ 
+diff --git a/modules/worldscape_3d/editor/worldscape_3d_editor.cpp b/modules/worldscape_3d/editor/worldscape_3d_editor.cpp
+index d879dc4173..6fa361b8e5 100644
+--- a/modules/worldscape_3d/editor/worldscape_3d_editor.cpp
++++ b/modules/worldscape_3d/editor/worldscape_3d_editor.cpp
+@@ -1106,9 +1106,19 @@ void WorldScape3DEditorPlugin::on_focus_entered() {
+ }
+ 
+ void WorldScape3DEditorPlugin::_notification(int p_what) {
+-	if (p_what == NOTIFICATION_POST_ENTER_TREE) {
+-		init();
+-		set_input_event_forwarding_always_enabled();
++	switch (p_what) {
++		case NOTIFICATION_POST_ENTER_TREE: {
++			init();
++			set_input_event_forwarding_always_enabled();
++		} break;
++
++		case NOTIFICATION_PREDELETE: {
++			// The UI returns its controls through this plugin, so it has to go first.
++			if (_ui) {
++				memdelete(_ui);
++				_ui = nullptr;
++			}
++		} break;
+ 	}
+ }
+ 
+diff --git a/modules/worldscape_3d/tests/test_editor_lifetime.h b/modules/worldscape_3d/tests/test_editor_lifetime.h
+new file mode 100644
+index 0000000000..b6b727584b
+--- /dev/null
++++ b/modules/worldscape_3d/tests/test_editor_lifetime.h
+@@ -0,0 +1,129 @@
++/**************************************************************************/
++/*  test_editor_lifetime.h                                                */
++/**************************************************************************/
++/*                         This file is part of:                          */
++/*                             REDOT ENGINE                               */
++/*                        https://redotengine.org                         */
++/**************************************************************************/
++/* Copyright (c) 2024-present Redot Engine contributors                   */
++/*                                          (see REDOT_AUTHORS.md)        */
++/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
++/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
++/*                                                                        */
++/* Permission is hereby granted, free of charge, to any person obtaining  */
++/* a copy of this software and associated documentation files (the        */
++/* "Software"), to deal in the Software without restriction, including    */
++/* without limitation the rights to use, copy, modify, merge, publish,    */
++/* distribute, sublicense, and/or sell copies of the Software, and to     */
++/* permit persons to whom the Software is furnished to do so, subject to  */
++/* the following conditions:                                              */
++/*                                                                        */
++/* The above copyright notice and this permission notice shall be         */
++/* included in all copies or substantial portions of the Software.        */
++/*                                                                        */
++/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
++/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
++/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
++/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
++/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
++/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
++/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
++/**************************************************************************/
++
++#pragma once
++
++#ifdef TOOLS_ENABLED
++
++#include "modules/worldscape_3d/editor/menu/baker.h"
++#include "modules/worldscape_3d/editor/ui/worldscape_3d_asset_dock.h"
++#include "modules/worldscape_3d/editor/ui/worldscape_3d_tools.h"
++#include "scene/resources/image_texture.h"
++#include "tests/test_macros.h"
++
++namespace TestWorldScape3DEditorLifetime {
++
++inline bool is_alive(ObjectID p_id) {
++	return ObjectDB::get_instance(p_id) != nullptr;
++}
++
++// Creates and frees one object, and returns how many objects that left behind.
++template <typename F>
++int count_leftovers(F p_create) {
++	const int baseline = ObjectDB::get_object_count();
++	Node *node = p_create();
++	REQUIRE(ObjectDB::get_object_count() > baseline);
++	memdelete(node);
++	return ObjectDB::get_object_count() - baseline;
++}
++
++inline Ref<WorldScape3DAssetResource> make_texture_asset(ObjectID &r_texture) {
++	Ref<ImageTexture> albedo = ImageTexture::create_from_image(Image::create_empty(8, 8, true, Image::FORMAT_RGBA8));
++	r_texture = albedo->get_instance_id();
++	Ref<WorldScape3DTextureAsset> asset;
++	asset.instantiate();
++	asset->set_albedo_texture(albedo);
++	return asset;
++}
++
++// Hands the asset to an entry, frees the entry, and checks that nothing else kept the asset.
++inline void check_entry_lets_go(WorldScape3DAssets::AssetType p_type, Ref<WorldScape3DAssetResource> &r_asset, bool p_show) {
++	const ObjectID id = r_asset->get_instance_id();
++	ListEntry *entry = memnew(ListEntry(p_type));
++	entry->set_edited_resource(r_asset);
++	r_asset.unref();
++	if (p_show) {
++		SceneTree::get_singleton()->get_root()->add_child(entry);
++	}
++	CHECK(is_alive(id));
++	memdelete(entry);
++	CHECK_FALSE(is_alive(id));
++}
++
++TEST_CASE("[SceneTree][WorldScape3D] Freeing an unused editor node leaves nothing behind") {
++	SUBCASE("Texture entry") {
++		CHECK(count_leftovers([]() -> Node * { return memnew(ListEntry(WorldScape3DAssets::TYPE_TEXTURE)); }) == 0);
++	}
++	SUBCASE("Mesh entry") {
++		CHECK(count_leftovers([]() -> Node * { return memnew(ListEntry(WorldScape3DAssets::TYPE_MESH)); }) == 0);
++	}
++	SUBCASE("Baker and its dialogs") {
++		const auto create = []() -> Node * { return memnew(Baker(nullptr)); };
++		count_leftovers(create); // The first dialog text also fills the shared font cache.
++		CHECK(count_leftovers(create) == 0);
++	}
++}
++
++TEST_CASE("[SceneTree][WorldScape3D] An asset entry releases its asset when freed") {
++	for (const bool show : { true, false }) {
++		CAPTURE(show);
++
++		ObjectID texture;
++		Ref<WorldScape3DAssetResource> asset = make_texture_asset(texture);
++		CHECK(is_alive(texture));
++		check_entry_lets_go(WorldScape3DAssets::TYPE_TEXTURE, asset, show);
++		CHECK_FALSE(is_alive(texture));
++
++		asset = Ref<WorldScape3DAssetResource>(memnew(WorldScape3DMeshAsset));
++		check_entry_lets_go(WorldScape3DAssets::TYPE_MESH, asset, show);
++	}
++}
++
++TEST_CASE("[SceneTree][WorldScape3D] Tool settings free the brush preview") {
++	WorldScape3DToolSettings *settings = memnew(WorldScape3DToolSettings(nullptr));
++	ObjectID material;
++	ObjectID shader;
++	{
++		const Ref<ShaderMaterial> preview = settings->get_brush_preview_material();
++		REQUIRE(preview.is_valid());
++		material = preview->get_instance_id();
++		shader = preview->get_shader()->get_instance_id();
++	}
++	CHECK(is_alive(material));
++	memdelete(settings);
++	CHECK_FALSE(is_alive(material));
++	CHECK_FALSE(is_alive(shader));
++}
++
++} // namespace TestWorldScape3DEditorLifetime
++
++#endif // TOOLS_ENABLED

@@ -1,0 +1,71 @@
+RAH patch: Extract the foreign and inherited node refusal
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X1.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+index 0ea0e7ef9f..70cd86b1e7 100644
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -2303,32 +2303,37 @@ void SceneTreeDock::_node_prerenamed(Node *p_node, const String &p_new_name) {
+ }
+ 
+ bool SceneTreeDock::_validate_no_foreign() {
+-	List<Node *> selection = editor_selection->get_top_selected_node_list();
++	const String message = foreign_node_error(editor_selection->get_top_selected_node_list(), current_option == TOOL_REPLACE);
++	if (message.is_empty()) {
++		return true;
++	}
++	accept->set_text(message);
++	accept->popup_centered();
++	return false;
++}
+ 
+-	for (Node *E : selection) {
++String SceneTreeDock::foreign_node_error(const List<Node *> &p_nodes, bool p_replace_mode) const {
++
++	for (Node *E : p_nodes) {
+ 		if (E != edited_scene && E->get_owner() != edited_scene) {
+-			accept->set_text(TTR("Can't operate on nodes from a foreign scene!"));
+-			accept->popup_centered();
+-			return false;
++			return TTR("Can't operate on nodes from a foreign scene!");
+ 		}
+ 
+ 		if (edited_scene->get_scene_inherited_state().is_valid()) {
+ 			// When edited_scene inherits from another one the root Node will be the parent Scene,
+ 			// we don't want to consider that Node a foreign one otherwise we would not be able to
+ 			// delete it.
+-			if (edited_scene == E && current_option != TOOL_REPLACE) {
++			if (edited_scene == E && !p_replace_mode) {
+ 				continue;
+ 			}
+ 
+ 			if (edited_scene == E || edited_scene->get_scene_inherited_state()->find_node_by_path(edited_scene->get_path_to(E)) >= 0) {
+-				accept->set_text(TTR("Can't operate on nodes the current scene inherits from!"));
+-				accept->popup_centered();
+-				return false;
++				return TTR("Can't operate on nodes the current scene inherits from!");
+ 			}
+ 		}
+ 	}
+ 
+-	return true;
++	return String();
+ }
+ 
+ bool SceneTreeDock::_validate_no_instance() {
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+index 78d604abeb..dc0abf780e 100644
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -330,6 +330,7 @@ public:
+ 
+ 	void add_root_node(Node *p_node);
+ 	void set_edited_scene(Node *p_scene);
++	String foreign_node_error(const List<Node *> &p_nodes, bool p_replace_mode) const;
+ 	void instantiate(const String &p_file);
+ 	void instantiate_scenes(const Vector<String> &p_files, Node *p_parent = nullptr);
+ 	void clear_previous_node_selection();

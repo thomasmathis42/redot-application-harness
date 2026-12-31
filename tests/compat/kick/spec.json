@@ -1,0 +1,262 @@
+{
+  "id": "kick",
+  "addon": "cuedot-kick",
+  "group": "kick",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "rah_queries.gd",
+        "kick_client.gd",
+        "editor/kick_setup_dialog.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Cuedot Kick compat editor quit",
+    "game_marker": "Cuedot Kick compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "KickClient",
+          "name": "Client"
+        },
+        "expect": {
+          "type": "Node"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Client"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Client",
+              "type": "Node",
+              "script": "res://addons/cuedot-kick/kick_client.gd"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "process_mode",
+          "value": 3
+        },
+        "expect": {
+          "value": 3
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "process_mode"
+        },
+        "expect": {
+          "value": 3
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "editor_description",
+          "value": "Offline compat client"
+        },
+        "expect": {
+          "value": "Offline compat client"
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Client",
+          "property": "editor_description"
+        },
+        "expect": {
+          "value": "Offline compat client"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Client"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Client",
+              "type": "Node",
+              "properties": {
+                "process_mode": 3,
+                "editor_description": "Offline compat client"
+              },
+              "script": "res://addons/cuedot-kick/kick_client.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "KickClient custom node type with inherited Node properties. The client has no exported properties (relay and identity configuration is runtime-only) and the add-on defines no Resource class or importer."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "kick_validate_config",
+        "arguments": {
+          "relay_base_url": "https://relay.example.invalid",
+          "publisher_id": "compat.test",
+          "application_id": "offline.test"
+        },
+        "expect": {
+          "value": {
+            "valid": true,
+            "error": {}
+          }
+        }
+      },
+      {
+        "tool": "kick_operation",
+        "arguments": {
+          "operation_id": "chat.send"
+        },
+        "expect": {
+          "value": {
+            "found": true,
+            "capability": "chat.write",
+            "method": "POST",
+            "path": "/public/v1/chat",
+            "scopes": [
+              "chat:write"
+            ],
+            "token_kinds": [
+              "user"
+            ],
+            "is_write": true,
+            "requires_confirmation": false
+          }
+        }
+      },
+      {
+        "tool": "kick_scopes_for",
+        "arguments": {
+          "capabilities": [
+            "chat.write",
+            "events.receive"
+          ]
+        },
+        "expect": {
+          "value": {
+            "valid": true,
+            "error": {},
+            "scopes": [
+              "chat:write",
+              "events:subscribe"
+            ]
+          }
+        }
+      },
+      {
+        "tool": "kick_normalize_event",
+        "arguments": {
+          "json_text": "{\"platform\": \"kick\", \"schema_version\": 1, \"supported\": true, \"source_message_id\": \"m1\", \"subscription_id\": \"sub1\", \"event_type\": \"chat.message.sent\", \"event_version\": 1, \"occurred_at\": \"2026-01-01T00:00:00Z\", \"received_at\": \"2026-01-01T00:00:01Z\", \"channel_id\": \"c1\", \"tenant_id\": \"t1\", \"application_id\": \"offline.test\", \"session_id\": \"s1\", \"payload\": {\"message_id\": \"msg1\", \"content\": \"!hello\", \"broadcaster\": {\"user_id\": 1, \"username\": \"streamer\"}, \"sender\": {\"user_id\": 2, \"username\": \"fan\", \"email\": \"fan@example.invalid\"}}}"
+        },
+        "expect": {
+          "value": {
+            "normalized": true,
+            "id": "m1",
+            "event_type": "chat.message.sent",
+            "channel_id": "c1",
+            "broadcaster": {
+              "id": "1",
+              "username": "streamer",
+              "display_name": "streamer"
+            },
+            "actor": {
+              "id": "2",
+              "username": "fan",
+              "display_name": "fan"
+            },
+            "message_id": "msg1",
+            "content": "!hello",
+            "is_unknown": false
+          }
+        }
+      },
+      {
+        "tool": "kick_open_setup_guide",
+        "arguments": {
+          "guide": "app"
+        },
+        "error": "denied",
+        "requires": [
+          "network",
+          "person",
+          "external_process",
+          "external_side_effects"
+        ]
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {
+          "t": 0,
+          "call": "kick_status",
+          "args": {}
+        }
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "kick_status",
+          "result": {
+            "connection_state": "unconfigured",
+            "capability_mode": "DISCONNECTED",
+            "account_connected": false
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/setup_dialog.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Cuedot Kick Setup dialog links: Kick app setup, Kick OAuth, Kick events (open a browser)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Offline only. The relay URL uses a reserved .invalid host and is only validated; the envelope is synthetic. No relay, broker, credential helper, browser or Kick request runs. The guide tool is checked for denial."
+}

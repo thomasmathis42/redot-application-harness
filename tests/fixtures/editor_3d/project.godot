@@ -1,0 +1,9 @@
+config_version=5
+
+[application]
+
+config/name="RAH 3D regression"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/checks/plugin.cfg")

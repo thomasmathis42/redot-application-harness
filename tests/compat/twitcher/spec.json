@@ -1,0 +1,163 @@
+{
+  "id": "twitcher",
+  "addon": "twitcher",
+  "group": "twitcher",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "rah_queries.gd",
+        "twitch_service.gd",
+        "chat/twitch_command.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Twitcher compat editor quit",
+    "game_marker": "Twitcher compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {"scene": "res://data.tscn", "type": "TwitchCommand", "name": "Lurk"},
+        "expect": {"type": "Node"}
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {"path": "res://data.tscn", "node": "Lurk"},
+        "expect": {"nodes": [{"path": "Lurk", "type": "Node", "script": "res://addons/twitcher/chat/twitch_command.gd"}]}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "command", "value": "lurk"},
+        "expect": {"value": "lurk"}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "command"},
+        "expect": {"value": "lurk"}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "args_max", "value": 0},
+        "expect": {"value": 0}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "args_max"},
+        "expect": {"value": 0}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "description", "value": "Lurk quietly"},
+        "expect": {"value": "Lurk quietly"}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Lurk", "property": "description"},
+        "expect": {"value": "Lurk quietly"}
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {"path": "res://data.tscn", "node": "Lurk"},
+        "expect": {
+          "nodes": [
+            {
+              "path": "Lurk",
+              "type": "Node",
+              "properties": {"command": "lurk", "args_max": 0, "description": "Lurk quietly"},
+              "script": "res://addons/twitcher/chat/twitch_command.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": ["data.tscn"],
+    "coverage": "TwitchCommand script class and its exported command, argument and description properties. Script-class resources (for example TwitchOAuthScopes) are not created because the gate's resource_create readback compares the native class, which reads back as Resource."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "twitcher_scopes",
+        "arguments": {"category": "bits"},
+        "expect": {"value": [{"value": "bits:read", "description": "View Bits information for a channel.", "category": "bits"}]}
+      },
+      {
+        "tool": "twitcher_eventsub_definitions",
+        "arguments": {"prefix": "channel.moderate"},
+        "expect": {"value": [{"value": "channel.moderate", "version": "1"}, {"value": "channel.moderate", "version": "2"}]}
+      },
+      {
+        "tool": "twitcher_eventsub_definition",
+        "arguments": {"value": "channel.follow"},
+        "expect": {"value": {"found": true, "value": "channel.follow", "version": "2", "conditions": ["broadcaster_user_id", "moderator_user_id"], "scopes": ["moderator:read:followers"]}}
+      },
+      {
+        "tool": "twitcher_editor_auth_status",
+        "arguments": {},
+        "error": "denied",
+        "requires": ["secrets"]
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {"t": 0, "call": "twitcher_status", "args": {}},
+        {"t": 0.05, "call": "twitcher_commands", "args": {}}
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "twitcher_status",
+          "result": {
+            "configured": false,
+            "problems": ["OAuthSetting Resource is missing", "OAuthScopes Resource is missing", "OAuthToken Resource is missing"]
+          }
+        },
+        {
+          "tool": "twitcher_commands",
+          "result": {
+            "commands": [
+              {"command": "lurk", "description": "Lurk quietly", "permission_level": 0, "where": 1, "aliases": ["hide"], "prefixes": ["!"], "args_min": 0, "args_max": -1}
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "adapters": {
+    "recordings": [
+      "adapters/scope_toggle.json"
+    ],
+    "not_recordable": [
+      {
+        "control": "Project > Tools > Twitcher > Setup (client credentials and OAuth authorization)",
+        "reason": "secrets"
+      },
+      {
+        "control": "Project > Tools > Twitcher > Reward Manager (Twitch API requests)",
+        "reason": "network"
+      },
+      {
+        "control": "Project > Tools > Twitcher > Regenerate Twitch Api & Eventsub (downloads the API definitions)",
+        "reason": "network"
+      },
+      {
+        "control": "Inspector authorize, token and user lookup editors (OAuth in a browser, stored tokens)",
+        "reason": "secrets"
+      }
+    ]
+  },
+  "coverage": "Offline only. No OAuth flow, token restore, EventSub, IRC, Helix request, ImageMagick conversion or API regeneration runs; editor auth status is checked for denial. Live Twitch behaviour is not certified."
+}

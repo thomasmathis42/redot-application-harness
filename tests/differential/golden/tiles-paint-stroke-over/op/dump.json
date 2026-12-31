@@ -1,0 +1,737 @@
+{
+ "files": {
+  "res://ground.tres": {
+   "ext_resources": [
+    {
+     "id": "1_k2u2d",
+     "path": "res://tiles.png",
+     "resource_uid": "uid://e4tsvwb2l52",
+     "uid": "uid://e4tsvwb2l52"
+    },
+    {
+     "id": "2_yhlmh",
+     "path": "res://terrain.png",
+     "resource_uid": "uid://c0nfwm0d3kogy",
+     "uid": "uid://c0nfwm0d3kogy"
+    },
+    {
+     "id": "3_2gk47",
+     "path": "res://extra.png",
+     "resource_uid": "uid://lu20538h7hmp",
+     "uid": "uid://lu20538h7hmp"
+    },
+    {
+     "id": "4_0fve7",
+     "path": "res://margin.png",
+     "resource_uid": "uid://b8xcl0d8f0mux",
+     "uid": "uid://b8xcl0d8f0mux"
+    }
+   ],
+   "properties": {
+    "pattern_0": {
+     "properties": {
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "tile_data": "PackedInt32Array(0, 0, 0, 1, 65536, 0)"
+     },
+     "sub": "TileMapPattern"
+    },
+    "pattern_1": {
+     "properties": {
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "tile_data": "PackedInt32Array(0, 0, 0, 1, 65536, 0, 65536, 131072, 0, 65537, 196608, 1)"
+     },
+     "sub": "TileMapPattern"
+    },
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": "null",
+    "sources/0": {
+     "properties": {
+      "0:0/0": "0",
+      "0:0/0/script": "null",
+      "1:0/0": "0",
+      "1:0/0/script": "null",
+      "1:0/1": "1",
+      "1:0/1/script": "null",
+      "1:0/next_alternative_id": "2",
+      "2:0/0": "0",
+      "2:0/0/script": "null",
+      "3:1/0": "0",
+      "3:1/0/script": "null",
+      "margins": "Vector2i(0, 0)",
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "separation": "Vector2i(0, 0)",
+      "texture": {
+       "ext": "res://tiles.png"
+      },
+      "texture_region_size": "Vector2i(16, 16)",
+      "use_texture_padding": "true"
+     },
+     "sub": "TileSetAtlasSource"
+    },
+    "sources/1": {
+     "properties": {
+      "0:0/0": "0",
+      "0:0/0/script": "null",
+      "0:0/0/terrain": "0",
+      "0:0/0/terrain_set": "0",
+      "0:1/0": "0",
+      "0:1/0/script": "null",
+      "0:1/0/terrain": "0",
+      "0:1/0/terrain_set": "0",
+      "0:1/0/terrains_peering_bit/bottom_side": "0",
+      "0:1/0/terrains_peering_bit/left_side": "0",
+      "0:1/0/terrains_peering_bit/right_side": "0",
+      "0:1/0/terrains_peering_bit/top_side": "0",
+      "1:0/0": "0",
+      "1:0/0/script": "null",
+      "1:0/0/terrain": "0",
+      "1:0/0/terrain_set": "0",
+      "1:0/0/terrains_peering_bit/right_side": "0",
+      "1:1/0": "0",
+      "1:1/0/script": "null",
+      "1:1/0/terrain": "0",
+      "1:1/0/terrain_set": "0",
+      "1:1/0/terrains_peering_bit/bottom_side": "0",
+      "1:1/0/terrains_peering_bit/top_side": "0",
+      "2:0/0": "0",
+      "2:0/0/script": "null",
+      "2:0/0/terrain": "0",
+      "2:0/0/terrain_set": "0",
+      "2:0/0/terrains_peering_bit/left_side": "0",
+      "2:0/0/terrains_peering_bit/right_side": "0",
+      "2:1/0": "0",
+      "2:1/0/script": "null",
+      "2:1/0/terrain": "1",
+      "2:1/0/terrain_set": "0",
+      "3:0/0": "0",
+      "3:0/0/script": "null",
+      "3:0/0/terrain": "0",
+      "3:0/0/terrain_set": "0",
+      "3:0/0/terrains_peering_bit/left_side": "0",
+      "3:1/0": "0",
+      "3:1/0/script": "null",
+      "3:1/0/terrain": "1",
+      "3:1/0/terrain_set": "0",
+      "margins": "Vector2i(0, 0)",
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "separation": "Vector2i(0, 0)",
+      "texture": {
+       "ext": "res://terrain.png"
+      },
+      "texture_region_size": "Vector2i(16, 16)",
+      "use_texture_padding": "true"
+     },
+     "sub": "TileSetAtlasSource"
+    },
+    "sources/2": {
+     "properties": {
+      "0:0/0": "0",
+      "0:0/0/script": "null",
+      "1:0/0": "0",
+      "1:0/0/script": "null",
+      "2:1/0": "0",
+      "2:1/0/script": "null",
+      "margins": "Vector2i(0, 0)",
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "separation": "Vector2i(0, 0)",
+      "texture": {
+       "ext": "res://extra.png"
+      },
+      "texture_region_size": "Vector2i(16, 16)",
+      "use_texture_padding": "true"
+     },
+     "sub": "TileSetAtlasSource"
+    },
+    "sources/3": {
+     "properties": {
+      "0:0/0": "0",
+      "0:0/0/script": "null",
+      "1:0/0": "0",
+      "1:0/0/script": "null",
+      "margins": "Vector2i(2, 2)",
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "separation": "Vector2i(2, 2)",
+      "texture": {
+       "ext": "res://margin.png"
+      },
+      "texture_region_size": "Vector2i(16, 16)",
+      "use_texture_padding": "true"
+     },
+     "sub": "TileSetAtlasSource"
+    },
+    "terrain_set_0/mode": "2",
+    "terrain_set_0/terrain_0/color": "Color(0.2, 0.7, 0.25, 1)",
+    "terrain_set_0/terrain_0/name": "\"Grass\"",
+    "terrain_set_0/terrain_1/color": "Color(0.55, 0.35, 0.15, 1)",
+    "terrain_set_0/terrain_1/name": "\"Dirt\"",
+    "tile_layout": "0",
+    "tile_offset_axis": "0",
+    "tile_proxies/alternative_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_proxies/coords_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_proxies/source_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_shape": "0",
+    "tile_size": "Vector2i(16, 16)",
+    "uv_clipping": "false"
+   },
+   "sub": "TileSet",
+   "uid": "uid://bskloo7jf8jmh"
+  },
+  "res://half.tres": {
+   "ext_resources": [
+    {
+     "id": "1_0va8c",
+     "path": "res://tiles.png",
+     "resource_uid": "uid://e4tsvwb2l52",
+     "uid": "uid://e4tsvwb2l52"
+    }
+   ],
+   "properties": {
+    "pattern_0": {
+     "properties": {
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "tile_data": "PackedInt32Array(0, 0, 0, 1, 65536, 0)"
+     },
+     "sub": "TileMapPattern"
+    },
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": "null",
+    "sources/0": {
+     "properties": {
+      "0:0/0": "0",
+      "0:0/0/script": "null",
+      "1:0/0": "0",
+      "1:0/0/script": "null",
+      "margins": "Vector2i(0, 0)",
+      "resource_local_to_scene": "false",
+      "resource_name": "\"\"",
+      "script": "null",
+      "separation": "Vector2i(0, 0)",
+      "texture": {
+       "ext": "res://tiles.png"
+      },
+      "texture_region_size": "Vector2i(16, 16)",
+      "use_texture_padding": "true"
+     },
+     "sub": "TileSetAtlasSource"
+    },
+    "tile_layout": "0",
+    "tile_offset_axis": "0",
+    "tile_proxies/alternative_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_proxies/coords_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_proxies/source_level": {
+     "array": [],
+     "element_class": "",
+     "element_script": "null",
+     "element_type": 0
+    },
+    "tile_shape": "2",
+    "tile_size": "Vector2i(16, 16)",
+    "uv_clipping": "false"
+   },
+   "sub": "TileSet",
+   "uid": "uid://b0en27af5d7br"
+  },
+  "res://tiles.tscn": {
+   "connections": [],
+   "editable_instances": [
+    "HolderEditable"
+   ],
+   "ext_resources": [
+    {
+     "id": "1_7ivye",
+     "path": "res://ground.tres",
+     "resource_uid": "uid://bskloo7jf8jmh",
+     "uid": null
+    },
+    {
+     "id": "2_vra4g",
+     "path": "res://tiles.png",
+     "resource_uid": "uid://e4tsvwb2l52",
+     "uid": "uid://e4tsvwb2l52"
+    },
+    {
+     "id": "3_xlp04",
+     "path": "res://half.tres",
+     "resource_uid": "uid://b0en27af5d7br",
+     "uid": null
+    },
+    {
+     "id": "4_341ea",
+     "path": "res://tile_unit.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Main",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Ground",
+     "owner_path": ".",
+     "path": "./Ground",
+     "properties": {
+      "tile_map_data": "PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0)",
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Empty",
+     "owner_path": ".",
+     "path": "./Empty",
+     "properties": {
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Built",
+     "owner_path": ".",
+     "path": "./Built",
+     "properties": {
+      "tile_map_data": "PackedByteArray(0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)",
+      "tile_set": {
+       "properties": {
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null",
+        "sources/0": {
+         "properties": {
+          "0:0/0": "0",
+          "0:0/0/script": "null",
+          "0:0/1": "1",
+          "0:0/1/script": "null",
+          "0:0/next_alternative_id": "2",
+          "1:0/0": "0",
+          "1:0/0/script": "null",
+          "3:1/0": "0",
+          "3:1/0/script": "null",
+          "margins": "Vector2i(0, 0)",
+          "resource_local_to_scene": "false",
+          "resource_name": "\"\"",
+          "script": "null",
+          "separation": "Vector2i(0, 0)",
+          "texture": {
+           "ext": "res://tiles.png"
+          },
+          "texture_region_size": "Vector2i(16, 16)",
+          "use_texture_padding": "true"
+         },
+         "sub": "TileSetAtlasSource"
+        },
+        "tile_layout": "0",
+        "tile_offset_axis": "0",
+        "tile_proxies/alternative_level": {
+         "array": [],
+         "element_class": "",
+         "element_script": "null",
+         "element_type": 0
+        },
+        "tile_proxies/coords_level": {
+         "array": [],
+         "element_class": "",
+         "element_script": "null",
+         "element_type": 0
+        },
+        "tile_proxies/source_level": {
+         "array": [],
+         "element_class": "",
+         "element_script": "null",
+         "element_type": 0
+        },
+        "tile_shape": "0",
+        "tile_size": "Vector2i(16, 16)",
+        "uv_clipping": "false"
+       },
+       "sub": "TileSet"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Terrain",
+     "owner_path": ".",
+     "path": "./Terrain",
+     "properties": {
+      "tile_map_data": "PackedByteArray(0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0)",
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sparse",
+     "owner_path": ".",
+     "path": "./Sparse",
+     "properties": {
+      "tile_map_data": "PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 208, 138, 32, 78, 0, 0, 1, 0, 0, 0, 0, 0)",
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Hidden",
+     "owner_path": ".",
+     "path": "./Hidden",
+     "properties": {
+      "tile_set": {
+       "ext": "res://ground.tres"
+      },
+      "visible": "false"
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Disabled",
+     "owner_path": ".",
+     "path": "./Disabled",
+     "properties": {
+      "enabled": "false",
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "NoSet",
+     "owner_path": ".",
+     "path": "./NoSet",
+     "properties": {},
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Half",
+     "owner_path": ".",
+     "path": "./Half",
+     "properties": {
+      "tile_set": {
+       "ext": "res://half.tres"
+      }
+     },
+     "type": "TileMapLayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Legacy",
+     "owner_path": ".",
+     "path": "./Legacy",
+     "properties": {
+      "format": "2",
+      "tile_set": {
+       "ext": "res://ground.tres"
+      }
+     },
+     "type": "TileMap"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://tile_unit.tscn",
+     "instance_placeholder": "",
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "./Holder",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://tile_unit.tscn",
+     "instance_placeholder": "",
+     "name": "HolderEditable",
+     "owner_path": ".",
+     "path": "./HolderEditable",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "./Marker",
+     "properties": {},
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Main",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Ground",
+     "owner_path": ".",
+     "path": "Ground",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Empty",
+     "owner_path": ".",
+     "path": "Empty",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Built",
+     "owner_path": ".",
+     "path": "Built",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 3,
+     "name": "Terrain",
+     "owner_path": ".",
+     "path": "Terrain",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 4,
+     "name": "Sparse",
+     "owner_path": ".",
+     "path": "Sparse",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 5,
+     "name": "Hidden",
+     "owner_path": ".",
+     "path": "Hidden",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 6,
+     "name": "Disabled",
+     "owner_path": ".",
+     "path": "Disabled",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 7,
+     "name": "NoSet",
+     "owner_path": ".",
+     "path": "NoSet",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 8,
+     "name": "Half",
+     "owner_path": ".",
+     "path": "Half",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 9,
+     "name": "Legacy",
+     "owner_path": ".",
+     "path": "Legacy",
+     "type": "TileMap",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 10,
+     "name": "Holder",
+     "owner_path": ".",
+     "path": "Holder",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Inner",
+     "owner_path": "Holder",
+     "path": "Holder/Inner",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": true,
+     "groups": [],
+     "index": 11,
+     "name": "HolderEditable",
+     "owner_path": ".",
+     "path": "HolderEditable",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Inner",
+     "owner_path": "HolderEditable",
+     "path": "HolderEditable/Inner",
+     "type": "TileMapLayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 12,
+     "name": "Marker",
+     "owner_path": ".",
+     "path": "Marker",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://bbjrrmjectucl"
+  }
+ },
+ "schema_version": 1
+}

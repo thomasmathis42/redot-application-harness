@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://c4penpmbrcpo1"]
+
+[ext_resource type="Texture2D" uid="uid://dlpguoitugkoy" path="res://blob.png" id="1_blob"]
+
+[node name="Root" type="Sprite2D"]
+position = Vector2(12, 8)
+texture = ExtResource("1_blob")

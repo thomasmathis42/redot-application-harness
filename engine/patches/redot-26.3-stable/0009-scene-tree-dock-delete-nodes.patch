@@ -1,0 +1,45 @@
+RAH patch: Extract node deletion with explicit track cleanup
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X5.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+index 5918692789..e2b4643969 100644
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -2806,7 +2806,11 @@ void SceneTreeDock::_toggle_editable_children(Node *p_node) {
+ }
+ 
+ void SceneTreeDock::_delete_confirm(bool p_cut) {
+-	List<Node *> remove_list = editor_selection->get_top_selected_node_list();
++	delete_nodes(editor_selection->get_top_selected_node_list(), delete_tracks_checkbox->is_pressed(), p_cut);
++}
++
++void SceneTreeDock::delete_nodes(const List<Node *> &p_nodes, bool p_delete_tracks, bool p_cut) {
++	List<Node *> remove_list = p_nodes;
+ 
+ 	if (remove_list.is_empty()) {
+ 		return;
+@@ -2840,7 +2844,7 @@ void SceneTreeDock::_delete_confirm(bool p_cut) {
+ 		undo_redo->add_undo_method(scene_tree, "update_tree");
+ 		undo_redo->add_undo_reference(edited_scene);
+ 	} else {
+-		if (delete_tracks_checkbox->is_pressed() || p_cut) {
++		if (p_delete_tracks || p_cut) {
+ 			remove_list.sort_custom<Node::Comparator>(); // Sort nodes to keep positions.
+ 			HashMap<Node *, NodePath> path_renames;
+ 
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+index 30aa898488..215e786a2b 100644
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -335,6 +335,7 @@ public:
+ 	void instantiate_scenes(const Vector<String> &p_files, Node *p_parent = nullptr);
+ 	Error instantiate_scenes_checked(const Vector<String> &p_files, Node *p_parent, int p_pos, String &r_error, Vector<Node *> *r_instances = nullptr, bool p_show_error = false);
+ 	void add_child_node(Node *p_parent, Node *p_child);
++	void delete_nodes(const List<Node *> &p_nodes, bool p_delete_tracks, bool p_cut = false);
+ 	void reparent_nodes(Node *p_new_parent, int p_position_in_parent, const Vector<Node *> &p_nodes, bool p_keep_global_xform) {
+ 		_do_reparent(p_new_parent, p_position_in_parent, p_nodes, p_keep_global_xform);
+ 	}

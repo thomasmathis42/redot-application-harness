@@ -1,0 +1,1469 @@
+RAH patch: Explicit-argument forms of the TileMapLayer editor's palette, brush and terrain commands
+
+Source: official redot-26.3-stable TileMapLayer editor handlers; extraction.
+Defect log: RAH-X18.
+Scope: editor-only; the TileMapLayer editor's own handlers call the same code with the same text and undo.
+Expected differences: none in successful editor operations, and none in the editor's own strokes (the new checks apply only to strokes begun with begin_brush_stroke).
+The Tiles and Terrains plugins' mouse handlers are split without changing what they do: the four pressed branches become _begin_brush_drag, the motion switch becomes _brush_drag_move, and the release becomes _stop_dragging_at (the handler still reads the viewport mouse; the new form takes the position and, optionally, receives the earlier value of every cell the stroke wrote). The brush's centre offset is one helper (_get_brush_offset), and the transform buttons' rule is one function (_get_transform_state). On top of these, the Tiles plugin gets public forms of a palette click (select_brush_tiles), a Patterns tab click (select_brush_pattern), the transform buttons (can_transform_brush, transform_brush), the toolbar's Place Random Tile, Scattering and Contiguous controls (set_brush_options) and a whole stroke (brush_stroke: a hover, a press, the motions of a paint stroke, a release; begin_brush_stroke and end_brush_stroke are its two halves, the second being the release). A stroke begun that way takes options: a limit on the cells it may write and a seed. Every batch of cells such a stroke computes (a press, a motion, a release) is checked against the int16 range a layer saves and against the limit before it is applied or recorded, whatever the tool: the cells a stamped brush covers beside the points, and the neighbors a terrain solver fixes, are in the batch. Such a stroke is staged: its batches are applied to a copy of the layer that is not in the scene tree and has no script (the same TileSet and cells, made when the stroke begins), where the terrain solver and the bucket also read what earlier batches wrote, and the layer itself is written, once, through the undo history, only after the release has accepted every batch. A batch that fails stops the stroke and discards the copy: the layer is never written, so none of its cells is dirty, a scene's @tool _update_cells does not run, and nothing is recorded. A seed gives the stroke its own generator (a RandomPCG seeded as Math::seed seeds the global one), which the random tile pick and, in the Terrains plugin, a copy of TileSet::get_random_tile_from_terrains_pattern's pick draw from, so a seeded stroke picks what the global generator would after Math::seed and leaves the global generator alone. The Terrains plugin gets the tree and list clicks (select_terrain, which rebuilds the palette first), the Contiguous toggle and brush_stroke. SelectedType becomes public. TileMapLayerEditor and TileMapEditorPlugin expose the panel's edited layer and sub-plugins.
+
+diff --git a/editor/scene/2d/tiles/tile_map_layer_editor.cpp b/editor/scene/2d/tiles/tile_map_layer_editor.cpp
+--- a/editor/scene/2d/tiles/tile_map_layer_editor.cpp
++++ b/editor/scene/2d/tiles/tile_map_layer_editor.cpp
+@@ -56,10 +56,88 @@
+ #include "core/math/random_pcg.h"
+ #include "core/os/keyboard.h"
+ 
+-TileMapLayer *TileMapLayerSubEditorPlugin::_get_edited_layer() const {
++TileMapLayer *TileMapLayerSubEditorPlugin::_get_live_layer() const {
+ 	return ObjectDB::get_instance<TileMapLayer>(edited_tile_map_layer_id);
+ }
+ 
++TileMapLayer *TileMapLayerSubEditorPlugin::_get_edited_layer() const {
++	// RAH-X18: while an explicit stroke is being computed (begin_brush_stroke, end_brush_stroke), the handlers read and write
++	// the stroke's own copy of the layer. Everything else (the overlay, a person's input) sees the layer.
++	return (stroke_staged && stroke_staging) ? stroke_staged : _get_live_layer();
++}
++
++void TileMapLayerSubEditorPlugin::_begin_stroke_options(const BrushStrokeOptions &p_options) {
++	_end_stroke_options();
++	stroke_limited = true;
++	stroke_max_cells = p_options.max_cells;
++	stroke_cells.clear();
++	stroke_refusal = BRUSH_STROKE_OK;
++	stroke_random = nullptr;
++	// The stroke works on a copy of the layer (the same TileSet and the same cells) that is not in the tree and has no
++	// script. The handlers' set_cell calls, and the terrain solver and the bucket's reads of earlier batches, land
++	// there; the layer itself is written, once and through the undo history, only when every batch has been accepted.
++	// A refused stroke therefore never makes a cell of the layer dirty, so the scene's own @tool _update_cells is not
++	// run for it.
++	const TileMapLayer *live = _get_live_layer();
++	if (live) {
++		stroke_staged = memnew(TileMapLayer);
++		stroke_staged->set_tile_set(live->get_tile_set());
++		for (const KeyValue<Vector2i, CellData> &E : live->get_tile_map_layer_data()) {
++			stroke_staged->set_cell(E.key, E.value.cell.source_id, E.value.cell.get_atlas_coords(), E.value.cell.alternative_tile);
++		}
++	}
++	if (p_options.seeded) {
++		// The generator Math::seed seeds (the same type and the same increment), so a seeded stroke picks the tiles the
++		// global generator would after Math::seed, and the global generator is left as it was.
++		stroke_rng.seed(p_options.seed);
++		stroke_random = &stroke_rng;
++	}
++}
++
++void TileMapLayerSubEditorPlugin::_end_stroke_options() {
++	stroke_limited = false;
++	stroke_max_cells = 0;
++	stroke_cells.clear();
++	stroke_refusal = BRUSH_STROKE_OK;
++	stroke_random = nullptr;
++	if (stroke_staged) {
++		memdelete(stroke_staged);
++		stroke_staged = nullptr;
++	}
++}
++
++TileMapLayerSubEditorPlugin::~TileMapLayerSubEditorPlugin() {
++	_end_stroke_options();
++}
++
++bool TileMapLayerSubEditorPlugin::_stroke_accepts(const HashMap<Vector2i, TileMapCell> &p_cells) {
++	if (!stroke_limited) {
++		return true; // The editor's own stroke.
++	}
++	if (stroke_refusal != BRUSH_STROKE_OK) {
++		return false;
++	}
++	// A layer saves its cells as int16 coordinates, so a cell beyond them would wrap into another one.
++	for (const KeyValue<Vector2i, TileMapCell> &E : p_cells) {
++		if (E.key.x < -32768 || E.key.x > 32767 || E.key.y < -32768 || E.key.y > 32767) {
++			stroke_refusal = BRUSH_STROKE_CELL_OUT_OF_RANGE;
++			return false;
++		}
++	}
++	if (stroke_max_cells > 0 && int64_t(p_cells.size()) > stroke_max_cells) {
++		stroke_refusal = BRUSH_STROKE_TOO_MANY_CELLS;
++		return false;
++	}
++	for (const KeyValue<Vector2i, TileMapCell> &E : p_cells) {
++		stroke_cells.insert(E.key);
++	}
++	if (stroke_max_cells > 0 && int64_t(stroke_cells.size()) > stroke_max_cells) {
++		stroke_refusal = BRUSH_STROKE_TOO_MANY_CELLS;
++		return false;
++	}
++	return true;
++}
++
+ void TileMapLayerSubEditorPlugin::draw_tile_coords_over_viewport(Control *p_overlay, const TileMapLayer *p_edited_layer, Ref<TileSet> p_tile_set, bool p_show_rectangle_size, const Vector2i &p_rectangle_origin) {
+ 	Point2 msgpos = Point2(20 * EDSCALE, p_overlay->get_size().y - 20 * EDSCALE);
+ 	String text = String(p_tile_set->local_to_map(p_edited_layer->get_local_mouse_position()));
+@@ -135,23 +213,33 @@ void TileMapLayerEditorTilesPlugin::_update_transform_buttons() {
+ 		return;
+ 	}
+ 
++	const TransformState state = _get_transform_state(tile_set);
++	if (state == TRANSFORM_STATE_NONE) {
++		_set_transform_buttons_state({}, { transform_button_rotate_left, transform_button_rotate_right, transform_button_flip_h, transform_button_flip_v },
++				TTR("Can't transform scene tiles."));
++	} else if (state == TRANSFORM_STATE_FLIP_ONLY) {
++		_set_transform_buttons_state({ transform_button_flip_h, transform_button_flip_v }, { transform_button_rotate_left, transform_button_rotate_right },
++				TTR("Can't rotate patterns when using non-square tile grid."));
++	} else {
++		_set_transform_buttons_state({ transform_button_rotate_left, transform_button_rotate_right, transform_button_flip_h, transform_button_flip_v }, {}, "");
++	}
++}
++
++TileMapLayerEditorTilesPlugin::TransformState TileMapLayerEditorTilesPlugin::_get_transform_state(const Ref<TileSet> &p_tile_set) const {
+ 	bool has_scene_tile = false;
+ 	for (const KeyValue<Vector2i, TileMapCell> &E : selection_pattern->get_pattern()) {
+-		if (Object::cast_to<TileSetScenesCollectionSource>(tile_set->get_source(E.value.source_id).ptr())) {
++		if (Object::cast_to<TileSetScenesCollectionSource>(p_tile_set->get_source(E.value.source_id).ptr())) {
+ 			has_scene_tile = true;
+ 			break;
+ 		}
+ 	}
+ 
+ 	if (has_scene_tile) {
+-		_set_transform_buttons_state({}, { transform_button_rotate_left, transform_button_rotate_right, transform_button_flip_h, transform_button_flip_v },
+-				TTR("Can't transform scene tiles."));
+-	} else if (tile_set->get_tile_shape() != TileSet::TILE_SHAPE_SQUARE && selection_pattern->get_size() != Vector2i(1, 1)) {
+-		_set_transform_buttons_state({ transform_button_flip_h, transform_button_flip_v }, { transform_button_rotate_left, transform_button_rotate_right },
+-				TTR("Can't rotate patterns when using non-square tile grid."));
+-	} else {
+-		_set_transform_buttons_state({ transform_button_rotate_left, transform_button_rotate_right, transform_button_flip_h, transform_button_flip_v }, {}, "");
++		return TRANSFORM_STATE_NONE;
++	} else if (p_tile_set->get_tile_shape() != TileSet::TILE_SHAPE_SQUARE && selection_pattern->get_size() != Vector2i(1, 1)) {
++		return TRANSFORM_STATE_FLIP_ONLY;
+ 	}
++	return TRANSFORM_STATE_ALL;
+ }
+ 
+ void TileMapLayerEditorTilesPlugin::_set_transform_buttons_state(const Vector<Button *> &p_enabled_buttons, const Vector<Button *> &p_disabled_buttons, const String &p_why_disabled) {
+@@ -655,43 +743,7 @@ bool TileMapLayerEditorTilesPlugin::forward_canvas_gui_input(const Ref<InputEven
+ 		Transform2D xform = CanvasItemEditor::get_singleton()->get_canvas_transform() * edited_layer->get_global_transform_with_canvas();
+ 		Vector2 mpos = xform.affine_inverse().xform(mm->get_position());
+ 
+-		switch (drag_type) {
+-			case DRAG_TYPE_PAINT: {
+-				HashMap<Vector2i, TileMapCell> to_draw = _draw_line(drag_start_mouse_pos, drag_last_mouse_pos, mpos, drag_erasing);
+-				for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-					Vector2i coords = E.key;
+-					if (!drag_modified.has(coords)) {
+-						drag_modified.insert(coords, edited_layer->get_cell(coords));
+-						if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+-							continue;
+-						}
+-						edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-					}
+-				}
+-				_fix_invalid_tiles_in_tile_map_selection();
+-			} break;
+-			case DRAG_TYPE_BUCKET: {
+-				Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
+-				for (int i = 0; i < line.size(); i++) {
+-					if (!drag_modified.has(line[i])) {
+-						HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
+-						for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-							Vector2i coords = E.key;
+-							if (!drag_modified.has(coords)) {
+-								drag_modified.insert(coords, edited_layer->get_cell(coords));
+-								if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+-									continue;
+-								}
+-								edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-							}
+-						}
+-					}
+-				}
+-				_fix_invalid_tiles_in_tile_map_selection();
+-			} break;
+-			default:
+-				break;
+-		}
++		_brush_drag_move(mpos);
+ 		drag_last_mouse_pos = mpos;
+ 		CanvasItemEditor::get_singleton()->update_viewport();
+ 
+@@ -740,50 +792,13 @@ bool TileMapLayerEditorTilesPlugin::forward_canvas_gui_input(const Ref<InputEven
+ 					} else {
+ 						// Paint otherwise.
+ 						if (tool_buttons_group->get_pressed_button() == paint_tool_button && !Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL) && !Input::get_singleton()->is_key_pressed(Key::SHIFT)) {
+-							drag_type = DRAG_TYPE_PAINT;
+-							drag_start_mouse_pos = mpos;
+-							drag_modified.clear();
+-							HashMap<Vector2i, TileMapCell> to_draw = _draw_line(drag_start_mouse_pos, mpos, mpos, drag_erasing);
+-							for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-								if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+-									continue;
+-								}
+-								Vector2i coords = E.key;
+-								if (!drag_modified.has(coords)) {
+-									drag_modified.insert(coords, edited_layer->get_cell(coords));
+-								}
+-								edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-							}
+-							_fix_invalid_tiles_in_tile_map_selection();
++							_begin_brush_drag(DRAG_TYPE_PAINT, mpos);
+ 						} else if (tool_buttons_group->get_pressed_button() == line_tool_button || (tool_buttons_group->get_pressed_button() == paint_tool_button && Input::get_singleton()->is_key_pressed(Key::SHIFT) && !Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL))) {
+-							drag_type = DRAG_TYPE_LINE;
+-							drag_start_mouse_pos = mpos;
+-							drag_modified.clear();
++							_begin_brush_drag(DRAG_TYPE_LINE, mpos);
+ 						} else if (tool_buttons_group->get_pressed_button() == rect_tool_button || (tool_buttons_group->get_pressed_button() == paint_tool_button && Input::get_singleton()->is_key_pressed(Key::SHIFT) && Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL))) {
+-							drag_type = DRAG_TYPE_RECT;
+-							drag_start_mouse_pos = mpos;
+-							drag_modified.clear();
++							_begin_brush_drag(DRAG_TYPE_RECT, mpos);
+ 						} else if (tool_buttons_group->get_pressed_button() == bucket_tool_button) {
+-							drag_type = DRAG_TYPE_BUCKET;
+-							drag_start_mouse_pos = mpos;
+-							drag_modified.clear();
+-							Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
+-							for (int i = 0; i < line.size(); i++) {
+-								if (!drag_modified.has(line[i])) {
+-									HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
+-									for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-										Vector2i coords = E.key;
+-										if (!drag_modified.has(coords)) {
+-											drag_modified.insert(coords, edited_layer->get_cell(coords));
+-											if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+-												continue;
+-											}
+-											edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-										}
+-									}
+-								}
+-							}
+-							_fix_invalid_tiles_in_tile_map_selection();
++							_begin_brush_drag(DRAG_TYPE_BUCKET, mpos);
+ 						}
+ 					}
+ 				}
+@@ -1040,7 +1055,8 @@ TileMapCell TileMapLayerEditorTilesPlugin::_pick_random_tile(Ref<TileMapPattern>
+ 
+ 	double empty_probability = sum * scattering;
+ 	double current = 0.0;
+-	double rand = Math::random(0.0, sum + empty_probability);
++	// RAH-X18: a seeded explicit stroke draws from its own generator (the one Math::seed would have seeded).
++	double rand = stroke_random ? stroke_random->random(0.0, sum + empty_probability) : Math::random(0.0, sum + empty_probability);
+ 	for (int i = 0; i < used_cells.size(); i++) {
+ 		int source_id = p_pattern->get_cell_source_id(used_cells[i]);
+ 		Vector2i atlas_coords = p_pattern->get_cell_atlas_coords(used_cells[i]);
+@@ -1061,6 +1077,14 @@ TileMapCell TileMapLayerEditorTilesPlugin::_pick_random_tile(Ref<TileMapPattern>
+ 	return TileMapCell();
+ }
+ 
++Vector2 TileMapLayerEditorTilesPlugin::_get_brush_offset(const Ref<TileMapPattern> &p_pattern) const {
++	const TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL_V(edited_layer, Vector2());
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND_V(tile_set.is_null(), Vector2());
++	return (Vector2(p_pattern->get_size()) / 2.0 - Vector2(0.5, 0.5)) * tile_set->get_tile_size();
++}
++
+ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTilesPlugin::_draw_line(Vector2 p_start_drag_mouse_pos, Vector2 p_from_mouse_pos, Vector2 p_to_mouse_pos, bool p_erase) {
+ 	TileMapLayer *edited_layer = _get_edited_layer();
+ 	if (!edited_layer) {
+@@ -1087,7 +1111,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTilesPlugin::_draw_line(Vector2
+ 		} else {
+ 			// Paint the pattern.
+ 			// If we paint several tiles, we virtually move the mouse as if it was in the center of the "brush"
+-			Vector2 mouse_offset = (Vector2(pattern->get_size()) / 2.0 - Vector2(0.5, 0.5)) * tile_set->get_tile_size();
++			Vector2 mouse_offset = _get_brush_offset(pattern);
+ 			Vector2i last_hovered_cell = tile_set->local_to_map(p_from_mouse_pos - mouse_offset);
+ 			Vector2i new_hovered_cell = tile_set->local_to_map(p_to_mouse_pos - mouse_offset);
+ 			Vector2i drag_start_cell = tile_set->local_to_map(p_start_drag_mouse_pos - mouse_offset);
+@@ -1268,7 +1292,287 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTilesPlugin::_draw_bucket_fill(
+ 	return output;
+ }
+ 
++void TileMapLayerEditorTilesPlugin::_begin_brush_drag(DragType p_type, const Vector2 &p_mouse_pos) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL(edited_layer);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND(tile_set.is_null());
++	const Vector2 mpos = p_mouse_pos;
++
++	switch (p_type) {
++		case DRAG_TYPE_PAINT: {
++			drag_type = DRAG_TYPE_PAINT;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++			HashMap<Vector2i, TileMapCell> to_draw = _draw_line(drag_start_mouse_pos, mpos, mpos, drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
++			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++				if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
++					continue;
++				}
++				Vector2i coords = E.key;
++				if (!drag_modified.has(coords)) {
++					drag_modified.insert(coords, edited_layer->get_cell(coords));
++				}
++				edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++			}
++			_fix_invalid_tiles_in_tile_map_selection();
++		} break;
++		case DRAG_TYPE_LINE: {
++			drag_type = DRAG_TYPE_LINE;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++		} break;
++		case DRAG_TYPE_RECT: {
++			drag_type = DRAG_TYPE_RECT;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++		} break;
++		case DRAG_TYPE_BUCKET: {
++			drag_type = DRAG_TYPE_BUCKET;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++			Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
++			for (int i = 0; i < line.size(); i++) {
++				if (!drag_modified.has(line[i])) {
++					HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
++					if (!_stroke_accepts(to_draw)) {
++						break;
++					}
++					for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++						Vector2i coords = E.key;
++						if (!drag_modified.has(coords)) {
++							drag_modified.insert(coords, edited_layer->get_cell(coords));
++							if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
++								continue;
++							}
++							edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++						}
++					}
++				}
++			}
++			_fix_invalid_tiles_in_tile_map_selection();
++		} break;
++		default:
++			break;
++	}
++}
++
++void TileMapLayerEditorTilesPlugin::_brush_drag_move(const Vector2 &p_mouse_pos) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL(edited_layer);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND(tile_set.is_null());
++	const Vector2 mpos = p_mouse_pos;
++
++	switch (drag_type) {
++		case DRAG_TYPE_PAINT: {
++			HashMap<Vector2i, TileMapCell> to_draw = _draw_line(drag_start_mouse_pos, drag_last_mouse_pos, mpos, drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
++			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++				Vector2i coords = E.key;
++				if (!drag_modified.has(coords)) {
++					drag_modified.insert(coords, edited_layer->get_cell(coords));
++					if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
++						continue;
++					}
++					edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				}
++			}
++			_fix_invalid_tiles_in_tile_map_selection();
++		} break;
++		case DRAG_TYPE_BUCKET: {
++			Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
++			for (int i = 0; i < line.size(); i++) {
++				if (!drag_modified.has(line[i])) {
++					HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
++					if (!_stroke_accepts(to_draw)) {
++						break;
++					}
++					for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++						Vector2i coords = E.key;
++						if (!drag_modified.has(coords)) {
++							drag_modified.insert(coords, edited_layer->get_cell(coords));
++							if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
++								continue;
++							}
++							edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++						}
++					}
++				}
++			}
++			_fix_invalid_tiles_in_tile_map_selection();
++		} break;
++		default:
++			break;
++	}
++}
++
++void TileMapLayerEditorTilesPlugin::select_brush_tiles(const Vector<TileMapCell> &p_cells) {
++	// What a click in the palette does: the selection, then the brush built from it.
++	tile_set_selection.clear();
++	for (const TileMapCell &cell : p_cells) {
++		tile_set_selection.insert(cell);
++	}
++	_update_selection_pattern_from_tileset_tiles_selection();
++}
++
++bool TileMapLayerEditorTilesPlugin::select_brush_pattern(int p_index) {
++	const TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL_V(edited_layer, false);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND_V(tile_set.is_null(), false);
++	ERR_FAIL_INDEX_V(p_index, tile_set->get_patterns_count(), false);
++
++	// The Patterns tab's list holds the TileSet's patterns, and a click makes the clicked one the brush
++	// (_update_selection_pattern_from_tileset_pattern_selection); the list itself is rebuilt on a later frame.
++	tile_map_selection.clear();
++	selection_pattern = tile_set->get_pattern(p_index);
++	CanvasItemEditor::get_singleton()->update_viewport();
++	return true;
++}
++
++bool TileMapLayerEditorTilesPlugin::can_transform_brush(TileTransformType p_type) const {
++	const TileMapLayer *edited_layer = _get_edited_layer();
++	if (!edited_layer || selection_pattern.is_null() || selection_pattern->is_empty()) {
++		return false;
++	}
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	if (tile_set.is_null()) {
++		return false;
++	}
++	switch (_get_transform_state(tile_set)) {
++		case TRANSFORM_STATE_NONE:
++			return false;
++		case TRANSFORM_STATE_FLIP_ONLY:
++			return p_type == TRANSFORM_FLIP_H || p_type == TRANSFORM_FLIP_V;
++		default:
++			return true;
++	}
++}
++
++void TileMapLayerEditorTilesPlugin::transform_brush(TileTransformType p_type) {
++	_apply_transform(p_type);
++}
++
++void TileMapLayerEditorTilesPlugin::set_brush_options(bool p_random, double p_scattering, bool p_contiguous) {
++	random_tile_toggle->set_pressed(p_random);
++	scatter_spinbox->set_value(p_scattering);
++	bucket_contiguous_checkbox->set_pressed(p_contiguous);
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTilesPlugin::begin_brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL_V(edited_layer, BRUSH_STROKE_NOT_READY);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND_V(tile_set.is_null(), BRUSH_STROKE_NOT_READY);
++	ERR_FAIL_COND_V(p_cells.is_empty() || drag_type != DRAG_TYPE_NONE, BRUSH_STROKE_NOT_READY);
++
++	Ref<TileMapPattern> pattern = p_erase ? erase_pattern : selection_pattern;
++	ERR_FAIL_COND_V(pattern.is_null() || pattern->is_empty(), BRUSH_STROKE_NOT_READY);
++
++	// The editor works on mouse positions in the layer's local space: a cell is its centre, and the paint and line
++	// tools put the brush's centre under the mouse (not when they place one random tile).
++	Vector2 offset;
++	if ((p_tool == BRUSH_PAINT || p_tool == BRUSH_LINE) && (p_erase || !random_tile_toggle->is_pressed())) {
++		offset = _get_brush_offset(pattern);
++	}
++	Vector<Vector2> positions;
++	for (const Vector2i &cell : p_cells) {
++		positions.push_back(tile_set->map_to_local(cell) + offset);
++	}
++	stroke_end_position = positions[positions.size() - 1];
++	_begin_stroke_options(p_options);
++	StagingScope staging(stroke_staging);
++
++	// A hover precedes the press; then the stroke, with the motions of a paint stroke. The release is end_brush_stroke.
++	drag_last_mouse_pos = positions[0];
++	drag_erasing = p_erase;
++	switch (p_tool) {
++		case BRUSH_PAINT:
++			_begin_brush_drag(DRAG_TYPE_PAINT, positions[0]);
++			break;
++		case BRUSH_LINE:
++			_begin_brush_drag(DRAG_TYPE_LINE, positions[0]);
++			break;
++		case BRUSH_RECT:
++			_begin_brush_drag(DRAG_TYPE_RECT, positions[0]);
++			break;
++		case BRUSH_BUCKET:
++			_begin_brush_drag(DRAG_TYPE_BUCKET, positions[0]);
++			break;
++	}
++	if (drag_type == DRAG_TYPE_NONE) {
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		return BRUSH_STROKE_NOT_READY;
++	}
++	if (p_tool == BRUSH_PAINT) {
++		for (int i = 1; i < positions.size(); i++) {
++			_brush_drag_move(positions[i]);
++			drag_last_mouse_pos = positions[i];
++		}
++	}
++	return BRUSH_STROKE_OK;
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTilesPlugin::end_brush_stroke(HashMap<Vector2i, TileMapCell> &r_previous) {
++	if (drag_type == DRAG_TYPE_NONE) {
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		return BRUSH_STROKE_NOT_READY;
++	}
++	TileMapLayer *live = _get_live_layer();
++	if (!live || live->get_tile_set().is_null()) {
++		drag_type = DRAG_TYPE_NONE;
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		if (CanvasItemEditor::get_singleton()) {
++			CanvasItemEditor::get_singleton()->update_viewport();
++		}
++		return BRUSH_STROKE_NOT_READY;
++	}
++	StagingScope staging(stroke_staging);
++	_stop_dragging_at(stroke_end_position, &r_previous);
++	const BrushStrokeResult result = stroke_refusal;
++	drag_type = DRAG_TYPE_NONE;
++	drag_erasing = false;
++	drag_modified.clear();
++	_end_stroke_options();
++	if (CanvasItemEditor::get_singleton()) {
++		CanvasItemEditor::get_singleton()->update_viewport();
++	}
++	return result;
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTilesPlugin::brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options, HashMap<Vector2i, TileMapCell> &r_previous) {
++	const BrushStrokeResult result = begin_brush_stroke(p_tool, p_cells, p_erase, p_options);
++	if (result != BRUSH_STROKE_OK) {
++		return result;
++	}
++	return end_brush_stroke(r_previous);
++}
++
+ void TileMapLayerEditorTilesPlugin::_stop_dragging() {
++	if (stroke_limited || stroke_staged) {
++		// RAH-X18: an explicit staged stroke was interrupted by an editor retarget or viewport input;
++		// discard the staged copy without writing to the live layer or recording history.
++		drag_type = DRAG_TYPE_NONE;
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		if (CanvasItemEditor::get_singleton()) {
++			CanvasItemEditor::get_singleton()->update_viewport();
++		}
++		return;
++	}
+ 	if (drag_type == DRAG_TYPE_NONE) {
+ 		return;
+ 	}
+@@ -1286,6 +1590,29 @@ void TileMapLayerEditorTilesPlugin::_stop_dragging() {
+ 	Transform2D xform = CanvasItemEditor::get_singleton()->get_canvas_transform() * edited_layer->get_global_transform_with_canvas();
+ 	Vector2 mpos = xform.affine_inverse().xform(CanvasItemEditor::get_singleton()->get_viewport_control()->get_local_mouse_position());
+ 
++	_stop_dragging_at(mpos, nullptr);
++}
++
++void TileMapLayerEditorTilesPlugin::_stop_dragging_at(const Vector2 &p_mouse_pos, HashMap<Vector2i, TileMapCell> *r_previous) {
++	if (drag_type == DRAG_TYPE_NONE) {
++		return;
++	}
++
++	TileMapLayer *edited_layer = _get_edited_layer();
++	// RAH-X18: an explicit stroke is staged on a copy of the layer (edited_layer); the undo history is recorded on, and
++	// the cells are finally written to, the layer itself. They are the same layer for the editor's own strokes.
++	TileMapLayer *live_layer = _get_live_layer();
++	if (!edited_layer || !live_layer) {
++		return;
++	}
++
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	if (tile_set.is_null()) {
++		return;
++	}
++
++	const Vector2 mpos = p_mouse_pos;
++
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+ 	switch (drag_type) {
+ 		case DRAG_TYPE_SELECT: {
+@@ -1432,44 +1759,70 @@ void TileMapLayerEditorTilesPlugin::_stop_dragging() {
+ 			picker_button->set_pressed(false);
+ 		} break;
+ 		case DRAG_TYPE_PAINT: {
++			if (stroke_refusal != BRUSH_STROKE_OK) {
++				// RAH-X18: a refused explicit stroke was staged on the copy, so the layer was never written; nothing is recorded.
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint tiles"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : drag_modified) {
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				if (r_previous) {
++					r_previous->insert(E.key, E.value);
++				}
+ 			}
+-			undo_redo->commit_action(false);
++			undo_redo->commit_action(edited_layer != live_layer); // The editor's own stroke has applied the cells already; a staged one has not.
+ 		} break;
+ 		case DRAG_TYPE_LINE: {
+ 			HashMap<Vector2i, TileMapCell> to_draw = _draw_line(drag_start_mouse_pos, drag_start_mouse_pos, mpos, drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint tiles"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+ 				if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+ 					continue;
+ 				}
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, live_layer->get_cell_source_id(E.key), live_layer->get_cell_atlas_coords(E.key), live_layer->get_cell_alternative_tile(E.key));
++				if (r_previous) {
++					r_previous->insert(E.key, live_layer->get_cell(E.key));
++				}
+ 			}
+ 			undo_redo->commit_action();
+ 		} break;
+ 		case DRAG_TYPE_RECT: {
+ 			HashMap<Vector2i, TileMapCell> to_draw = _draw_rect(tile_set->local_to_map(drag_start_mouse_pos), tile_set->local_to_map(mpos), drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint tiles"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+ 				if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+ 					continue;
+ 				}
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, live_layer->get_cell_source_id(E.key), live_layer->get_cell_atlas_coords(E.key), live_layer->get_cell_alternative_tile(E.key));
++				if (r_previous) {
++					r_previous->insert(E.key, live_layer->get_cell(E.key));
++				}
+ 			}
+ 			undo_redo->commit_action();
+ 		} break;
+ 		case DRAG_TYPE_BUCKET: {
++			if (stroke_refusal != BRUSH_STROKE_OK) {
++				// RAH-X18: a refused explicit stroke was staged on the copy, so the layer was never written; nothing is recorded.
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint tiles"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : drag_modified) {
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				if (r_previous) {
++					r_previous->insert(E.key, E.value);
++				}
+ 			}
+-			undo_redo->commit_action(false);
++			undo_redo->commit_action(edited_layer != live_layer); // The editor's own stroke has applied the cells already; a staged one has not.
+ 		} break;
+ 		case DRAG_TYPE_CLIPBOARD_PASTE: {
+ 			Vector2 mouse_offset = (Vector2(tile_map_clipboard->get_size()) / 2.0 - Vector2(0.5, 0.5)) * tile_set->get_tile_size();
+@@ -2513,6 +2866,90 @@ Vector<TileMapLayerSubEditorPlugin::TabData> TileMapLayerEditorTerrainsPlugin::g
+ 	return tabs;
+ }
+ 
++// RAH-X18: TileSet::get_random_tile_from_terrains_pattern draws from the global generator. A seeded explicit stroke
++// picks from its own generator instead, among the same tiles in the same order (the TileSet's terrain cache, rebuilt
++// here from the same rules), with the same one draw, so it picks what the global generator would after Math::seed.
++TileMapCell TileMapLayerEditorTerrainsPlugin::_get_random_tile_from_terrains_pattern(const Ref<TileSet> &p_tile_set, int p_terrain_set, const TileSet::TerrainsPattern &p_pattern) const {
++	if (!stroke_random) {
++		return p_tile_set->get_random_tile_from_terrains_pattern(p_terrain_set, p_pattern);
++	}
++	ERR_FAIL_INDEX_V(p_terrain_set, p_tile_set->get_terrain_sets_count(), TileMapCell());
++
++	RBSet<TileMapCell> set;
++	for (int source_index = 0; source_index < p_tile_set->get_source_count(); source_index++) {
++		const int source_id = p_tile_set->get_source_id(source_index);
++		Ref<TileSetAtlasSource> atlas_source = p_tile_set->get_source(source_id);
++		if (atlas_source.is_null()) {
++			continue;
++		}
++		for (int tile_index = 0; tile_index < atlas_source->get_tiles_count(); tile_index++) {
++			const Vector2i tile_id = atlas_source->get_tile_id(tile_index);
++			for (int alternative_index = 0; alternative_index < atlas_source->get_alternative_tiles_count(tile_id); alternative_index++) {
++				const int alternative_id = atlas_source->get_alternative_tile_id(tile_id, alternative_index);
++				const TileData *tile_data = atlas_source->get_tile_data(tile_id, alternative_id);
++				if (!tile_data || tile_data->get_terrain_set() != p_terrain_set) {
++					continue;
++				}
++				const TileSet::TerrainsPattern pattern = tile_data->get_terrains_pattern();
++				if (pattern != p_pattern) {
++					continue;
++				}
++				bool has_terrain = pattern.get_terrain() >= 0;
++				for (int i = 0; i < TileSet::CELL_NEIGHBOR_MAX && !has_terrain; i++) {
++					const TileSet::CellNeighbor bit = TileSet::CellNeighbor(i);
++					has_terrain = p_tile_set->is_valid_terrain_peering_bit(p_terrain_set, bit) && pattern.get_terrain_peering_bit(bit) >= 0;
++				}
++				if (has_terrain) {
++					TileMapCell cell;
++					cell.source_id = source_id;
++					cell.set_atlas_coords(tile_id);
++					cell.alternative_tile = alternative_id;
++					set.insert(cell);
++				}
++			}
++		}
++	}
++	// The empty cell belongs to the empty pattern.
++	if (p_pattern == TileSet::TerrainsPattern(*p_tile_set, p_terrain_set)) {
++		TileMapCell empty_cell;
++		empty_cell.source_id = TileSet::INVALID_SOURCE;
++		empty_cell.set_atlas_coords(TileSetSource::INVALID_ATLAS_COORDS);
++		empty_cell.alternative_tile = TileSetSource::INVALID_TILE_ALTERNATIVE;
++		set.insert(empty_cell);
++	}
++
++	// Count the sum of probabilities, as TileSet does.
++	double sum = 0.0;
++	for (const TileMapCell &E : set) {
++		double probability = 1.0;
++		if (E.source_id >= 0) {
++			Ref<TileSetAtlasSource> atlas_source = p_tile_set->get_source(E.source_id);
++			if (atlas_source.is_valid()) {
++				probability = atlas_source->get_tile_data(E.get_atlas_coords(), E.alternative_tile)->get_probability();
++			}
++		}
++		sum += probability;
++	}
++
++	// Generate a random number, and pick the tile.
++	double count = 0.0;
++	const double picked = stroke_random->random(0.0, sum);
++	for (const TileMapCell &E : set) {
++		double probability = 1.0;
++		if (E.source_id >= 0) {
++			Ref<TileSetAtlasSource> atlas_source = p_tile_set->get_source(E.source_id);
++			if (atlas_source.is_valid()) {
++				probability = atlas_source->get_tile_data(E.get_atlas_coords(), E.alternative_tile)->get_probability();
++			}
++		}
++		count += probability;
++		if (count >= picked) {
++			return E;
++		}
++	}
++	return TileMapCell();
++}
++
+ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_terrain_path_or_connect(const Vector<Vector2i> &p_to_paint, int p_terrain_set, int p_terrain, bool p_connect) const {
+ 	TileMapLayer *edited_layer = _get_edited_layer();
+ 	if (!edited_layer) {
+@@ -2541,7 +2978,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_terrain_p
+ 	for (const KeyValue<Vector2i, TileSet::TerrainsPattern> &kv : terrain_fill_output) {
+ 		if (painted_set.has(kv.key)) {
+ 			// Paint a random tile with the correct terrain for the painted path.
+-			output[kv.key] = tile_set->get_random_tile_from_terrains_pattern(p_terrain_set, kv.value);
++			output[kv.key] = _get_random_tile_from_terrains_pattern(tile_set, p_terrain_set, kv.value);
+ 		} else {
+ 			// Avoids updating the painted path from the output if the new pattern is the same as before.
+ 			TileSet::TerrainsPattern in_map_terrain_pattern = TileSet::TerrainsPattern(*tile_set, p_terrain_set);
+@@ -2558,7 +2995,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_terrain_p
+ 				}
+ 			}
+ 			if (in_map_terrain_pattern != kv.value) {
+-				output[kv.key] = tile_set->get_random_tile_from_terrains_pattern(p_terrain_set, kv.value);
++				output[kv.key] = _get_random_tile_from_terrains_pattern(tile_set, p_terrain_set, kv.value);
+ 			}
+ 		}
+ 	}
+@@ -2588,7 +3025,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_terrain_p
+ 	for (const KeyValue<Vector2i, TileSet::TerrainsPattern> &kv : terrain_fill_output) {
+ 		if (painted_set.has(kv.key)) {
+ 			// Paint a random tile with the correct terrain for the painted path.
+-			output[kv.key] = tile_set->get_random_tile_from_terrains_pattern(p_terrain_set, kv.value);
++			output[kv.key] = _get_random_tile_from_terrains_pattern(tile_set, p_terrain_set, kv.value);
+ 		} else {
+ 			// Avoids updating the painted path from the output if the new pattern is the same as before.
+ 			TileSet::TerrainsPattern in_map_terrain_pattern = TileSet::TerrainsPattern(*tile_set, p_terrain_set);
+@@ -2605,7 +3042,7 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_terrain_p
+ 				}
+ 			}
+ 			if (in_map_terrain_pattern != kv.value) {
+-				output[kv.key] = tile_set->get_random_tile_from_terrains_pattern(p_terrain_set, kv.value);
++				output[kv.key] = _get_random_tile_from_terrains_pattern(tile_set, p_terrain_set, kv.value);
+ 			}
+ 		}
+ 	}
+@@ -2809,7 +3246,261 @@ HashMap<Vector2i, TileMapCell> TileMapLayerEditorTerrainsPlugin::_draw_bucket_fi
+ 	}
+ }
+ 
++void TileMapLayerEditorTerrainsPlugin::_begin_brush_drag(DragType p_type, const Vector2 &p_mouse_pos) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL(edited_layer);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND(tile_set.is_null());
++	const Vector2 mpos = p_mouse_pos;
++
++	switch (p_type) {
++		case DRAG_TYPE_PAINT: {
++			drag_type = DRAG_TYPE_PAINT;
++			drag_start_mouse_pos = mpos;
++
++			drag_modified.clear();
++			Vector2i cell = tile_set->local_to_map(mpos);
++			HashMap<Vector2i, TileMapCell> to_draw = _draw_line(cell, cell, drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
++			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++				drag_modified[E.key] = edited_layer->get_cell(E.key);
++				edited_layer->set_cell(E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++			}
++		} break;
++		case DRAG_TYPE_LINE: {
++			drag_type = DRAG_TYPE_LINE;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++		} break;
++		case DRAG_TYPE_RECT: {
++			drag_type = DRAG_TYPE_RECT;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++		} break;
++		case DRAG_TYPE_BUCKET: {
++			drag_type = DRAG_TYPE_BUCKET;
++			drag_start_mouse_pos = mpos;
++			drag_modified.clear();
++			Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
++			for (int i = 0; i < line.size(); i++) {
++				if (!drag_modified.has(line[i])) {
++					HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
++					if (!_stroke_accepts(to_draw)) {
++						break;
++					}
++					for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++						if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
++							continue;
++						}
++						Vector2i coords = E.key;
++						if (!drag_modified.has(coords)) {
++							drag_modified.insert(coords, edited_layer->get_cell(coords));
++						}
++						edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++					}
++				}
++			}
++		} break;
++		default:
++			break;
++	}
++}
++
++void TileMapLayerEditorTerrainsPlugin::_brush_drag_move(const Vector2 &p_mouse_pos) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL(edited_layer);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND(tile_set.is_null());
++	const Vector2 mpos = p_mouse_pos;
++
++	switch (drag_type) {
++		case DRAG_TYPE_PAINT: {
++			if (selected_terrain_set >= 0) {
++				HashMap<Vector2i, TileMapCell> to_draw = _draw_line(tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos), drag_erasing);
++				if (!_stroke_accepts(to_draw)) {
++					break;
++				}
++				for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
++					if (!drag_modified.has(E.key)) {
++						drag_modified[E.key] = edited_layer->get_cell(E.key);
++					}
++					edited_layer->set_cell(E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				}
++			}
++		} break;
++		default:
++			break;
++	}
++}
++
++bool TileMapLayerEditorTerrainsPlugin::has_terrain_patterns(int p_terrain_set, int p_terrain) {
++	_update_terrains_cache();
++	if (p_terrain_set < 0 || p_terrain_set >= (int)per_terrain_terrains_patterns.size()) {
++		return false;
++	}
++	if (p_terrain < 0 || p_terrain >= (int)per_terrain_terrains_patterns[p_terrain_set].size()) {
++		return false;
++	}
++	return !per_terrain_terrains_patterns[p_terrain_set][p_terrain].is_empty();
++}
++
++bool TileMapLayerEditorTerrainsPlugin::select_terrain(int p_terrain_set, int p_terrain, SelectedType p_type, const TileSet::TerrainsPattern &p_pattern) {
++	const TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL_V(edited_layer, false);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND_V(tile_set.is_null(), false);
++
++	// The palette follows the TileSet on a later frame; rebuild it now, then click the terrain's tree item and the
++	// list item for the mode, as the picker does (_stop_dragging, DRAG_TYPE_PICK).
++	_update_terrains_cache();
++	_update_terrains_tree();
++	TreeItem *tree_item = nullptr;
++	for (tree_item = terrains_tree->get_root()->get_first_child(); tree_item; tree_item = tree_item->get_next_visible()) {
++		Dictionary metadata_dict = tree_item->get_metadata(0);
++		if (metadata_dict.has("terrain_set") && metadata_dict.has("terrain_id") && int(metadata_dict["terrain_set"]) == p_terrain_set && int(metadata_dict["terrain_id"]) == p_terrain) {
++			break;
++		}
++	}
++	if (!tree_item) {
++		return false;
++	}
++	tree_item->select(0);
++	_update_tiles_list();
++
++	bool found = false;
++	for (int i = 0; i < terrains_tile_list->get_item_count(); i++) {
++		Dictionary metadata_dict = terrains_tile_list->get_item_metadata(i);
++		if (int(metadata_dict["type"]) != int(p_type)) {
++			continue;
++		}
++		if (p_type == SELECTED_TYPE_PATTERN) {
++			TileSet::TerrainsPattern in_meta_terrains_pattern(*tile_set, p_terrain_set);
++			in_meta_terrains_pattern.from_array(metadata_dict["terrains_pattern"]);
++			if (in_meta_terrains_pattern != p_pattern) {
++				continue;
++			}
++		}
++		terrains_tile_list->select(i);
++		found = true;
++		break;
++	}
++	if (!found) {
++		return false;
++	}
++	_update_selection();
++	return true;
++}
++
++void TileMapLayerEditorTerrainsPlugin::set_bucket_contiguous(bool p_contiguous) {
++	bucket_contiguous_checkbox->set_pressed(p_contiguous);
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTerrainsPlugin::begin_brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	ERR_FAIL_NULL_V(edited_layer, BRUSH_STROKE_NOT_READY);
++	Ref<TileSet> tile_set = edited_layer->get_tile_set();
++	ERR_FAIL_COND_V(tile_set.is_null(), BRUSH_STROKE_NOT_READY);
++	ERR_FAIL_COND_V(p_cells.is_empty() || drag_type != DRAG_TYPE_NONE, BRUSH_STROKE_NOT_READY);
++
++	// The press handler's own refusal: no terrain selected.
++	if (selected_terrain_set < 0 || selected_terrain < 0 || (selected_type == SELECTED_TYPE_PATTERN && !selected_terrains_pattern.is_valid())) {
++		return BRUSH_STROKE_NOT_READY;
++	}
++
++	Vector<Vector2> positions;
++	for (const Vector2i &cell : p_cells) {
++		positions.push_back(tile_set->map_to_local(cell));
++	}
++	stroke_end_position = positions[positions.size() - 1];
++	_begin_stroke_options(p_options);
++	StagingScope staging(stroke_staging);
++
++	// A hover precedes the press; then the stroke, with the motions of a paint stroke. The release is end_brush_stroke.
++	drag_last_mouse_pos = positions[0];
++	drag_erasing = p_erase;
++	switch (p_tool) {
++		case BRUSH_PAINT:
++			_begin_brush_drag(DRAG_TYPE_PAINT, positions[0]);
++			break;
++		case BRUSH_LINE:
++			_begin_brush_drag(DRAG_TYPE_LINE, positions[0]);
++			break;
++		case BRUSH_RECT:
++			_begin_brush_drag(DRAG_TYPE_RECT, positions[0]);
++			break;
++		case BRUSH_BUCKET:
++			_begin_brush_drag(DRAG_TYPE_BUCKET, positions[0]);
++			break;
++	}
++	if (drag_type == DRAG_TYPE_NONE) {
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		return BRUSH_STROKE_NOT_READY;
++	}
++	if (p_tool == BRUSH_PAINT) {
++		for (int i = 1; i < positions.size(); i++) {
++			_brush_drag_move(positions[i]);
++			drag_last_mouse_pos = positions[i];
++		}
++	}
++	return BRUSH_STROKE_OK;
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTerrainsPlugin::end_brush_stroke(HashMap<Vector2i, TileMapCell> &r_previous) {
++	if (drag_type == DRAG_TYPE_NONE) {
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		return BRUSH_STROKE_NOT_READY;
++	}
++	TileMapLayer *live = _get_live_layer();
++	if (!live || live->get_tile_set().is_null()) {
++		drag_type = DRAG_TYPE_NONE;
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		if (CanvasItemEditor::get_singleton()) {
++			CanvasItemEditor::get_singleton()->update_viewport();
++		}
++		return BRUSH_STROKE_NOT_READY;
++	}
++	StagingScope staging(stroke_staging);
++	_stop_dragging_at(stroke_end_position, &r_previous);
++	const BrushStrokeResult result = stroke_refusal;
++	drag_type = DRAG_TYPE_NONE;
++	drag_erasing = false;
++	drag_modified.clear();
++	_end_stroke_options();
++	if (CanvasItemEditor::get_singleton()) {
++		CanvasItemEditor::get_singleton()->update_viewport();
++	}
++	return result;
++}
++
++TileMapLayerSubEditorPlugin::BrushStrokeResult TileMapLayerEditorTerrainsPlugin::brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options, HashMap<Vector2i, TileMapCell> &r_previous) {
++	const BrushStrokeResult result = begin_brush_stroke(p_tool, p_cells, p_erase, p_options);
++	if (result != BRUSH_STROKE_OK) {
++		return result;
++	}
++	return end_brush_stroke(r_previous);
++}
++
+ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
++	if (stroke_limited || stroke_staged) {
++		// RAH-X18: an explicit staged stroke was interrupted by an editor retarget or viewport input;
++		// discard the staged copy without writing to the live layer or recording history.
++		drag_type = DRAG_TYPE_NONE;
++		drag_erasing = false;
++		drag_modified.clear();
++		_end_stroke_options();
++		if (CanvasItemEditor::get_singleton()) {
++			CanvasItemEditor::get_singleton()->update_viewport();
++		}
++		return;
++	}
+ 	TileMapLayer *edited_layer = _get_edited_layer();
+ 	if (!edited_layer) {
+ 		return;
+@@ -2823,6 +3514,25 @@ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
+ 	Transform2D xform = CanvasItemEditor::get_singleton()->get_canvas_transform() * edited_layer->get_global_transform_with_canvas();
+ 	Vector2 mpos = xform.affine_inverse().xform(CanvasItemEditor::get_singleton()->get_viewport_control()->get_local_mouse_position());
+ 
++	_stop_dragging_at(mpos, nullptr);
++}
++
++void TileMapLayerEditorTerrainsPlugin::_stop_dragging_at(const Vector2 &p_mouse_pos, HashMap<Vector2i, TileMapCell> *r_previous) {
++	TileMapLayer *edited_layer = _get_edited_layer();
++	// RAH-X18: an explicit stroke is staged on a copy of the layer (edited_layer); the undo history is recorded on, and
++	// the cells are finally written to, the layer itself. They are the same layer for the editor's own strokes.
++	TileMapLayer *live_layer = _get_live_layer();
++	if (!edited_layer || !live_layer) {
++		return;
++	}
++
++	const Ref<TileSet> &tile_set = edited_layer->get_tile_set();
++	if (tile_set.is_null()) {
++		return;
++	}
++
++	const Vector2 mpos = p_mouse_pos;
++
+ 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+ 	switch (drag_type) {
+ 		case DRAG_TYPE_PICK: {
+@@ -2892,44 +3602,70 @@ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
+ 			picker_button->set_pressed(false);
+ 		} break;
+ 		case DRAG_TYPE_PAINT: {
++			if (stroke_refusal != BRUSH_STROKE_OK) {
++				// RAH-X18: a refused explicit stroke was staged on the copy, so the layer was never written; nothing is recorded.
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint terrain"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : drag_modified) {
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				if (r_previous) {
++					r_previous->insert(E.key, E.value);
++				}
+ 			}
+-			undo_redo->commit_action(false);
++			undo_redo->commit_action(edited_layer != live_layer); // The editor's own stroke has applied the cells already; a staged one has not.
+ 		} break;
+ 		case DRAG_TYPE_LINE: {
+ 			HashMap<Vector2i, TileMapCell> to_draw = _draw_line(tile_set->local_to_map(drag_start_mouse_pos), tile_set->local_to_map(mpos), drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint terrain"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+ 				if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+ 					continue;
+ 				}
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, live_layer->get_cell_source_id(E.key), live_layer->get_cell_atlas_coords(E.key), live_layer->get_cell_alternative_tile(E.key));
++				if (r_previous) {
++					r_previous->insert(E.key, live_layer->get_cell(E.key));
++				}
+ 			}
+ 			undo_redo->commit_action();
+ 		} break;
+ 		case DRAG_TYPE_RECT: {
+ 			HashMap<Vector2i, TileMapCell> to_draw = _draw_rect(tile_set->local_to_map(drag_start_mouse_pos), tile_set->local_to_map(mpos), drag_erasing);
++			if (!_stroke_accepts(to_draw)) {
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint terrain"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+ 				if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+ 					continue;
+ 				}
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, live_layer->get_cell_source_id(E.key), live_layer->get_cell_atlas_coords(E.key), live_layer->get_cell_alternative_tile(E.key));
++				if (r_previous) {
++					r_previous->insert(E.key, live_layer->get_cell(E.key));
++				}
+ 			}
+ 			undo_redo->commit_action();
+ 		} break;
+ 		case DRAG_TYPE_BUCKET: {
++			if (stroke_refusal != BRUSH_STROKE_OK) {
++				// RAH-X18: a refused explicit stroke was staged on the copy, so the layer was never written; nothing is recorded.
++				break;
++			}
+ 			undo_redo->create_action(TTR("Paint terrain"));
+ 			for (const KeyValue<Vector2i, TileMapCell> &E : drag_modified) {
+-				undo_redo->add_do_method(edited_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
+-				undo_redo->add_undo_method(edited_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				undo_redo->add_do_method(live_layer, "set_cell", E.key, edited_layer->get_cell_source_id(E.key), edited_layer->get_cell_atlas_coords(E.key), edited_layer->get_cell_alternative_tile(E.key));
++				undo_redo->add_undo_method(live_layer, "set_cell", E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
++				if (r_previous) {
++					r_previous->insert(E.key, E.value);
++				}
+ 			}
+-			undo_redo->commit_action(false);
++			undo_redo->commit_action(edited_layer != live_layer); // The editor's own stroke has applied the cells already; a staged one has not.
+ 		} break;
+ 
+ 		default:
+@@ -3024,21 +3760,7 @@ bool TileMapLayerEditorTerrainsPlugin::forward_canvas_gui_input(const Ref<InputE
+ 		Transform2D xform = CanvasItemEditor::get_singleton()->get_canvas_transform() * edited_layer->get_global_transform_with_canvas();
+ 		Vector2 mpos = xform.affine_inverse().xform(mm->get_position());
+ 
+-		switch (drag_type) {
+-			case DRAG_TYPE_PAINT: {
+-				if (selected_terrain_set >= 0) {
+-					HashMap<Vector2i, TileMapCell> to_draw = _draw_line(tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos), drag_erasing);
+-					for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-						if (!drag_modified.has(E.key)) {
+-							drag_modified[E.key] = edited_layer->get_cell(E.key);
+-						}
+-						edited_layer->set_cell(E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-					}
+-				}
+-			} break;
+-			default:
+-				break;
+-		}
++		_brush_drag_move(mpos);
+ 		drag_last_mouse_pos = mpos;
+ 		CanvasItemEditor::get_singleton()->update_viewport();
+ 
+@@ -3067,53 +3789,22 @@ bool TileMapLayerEditorTerrainsPlugin::forward_canvas_gui_input(const Ref<InputE
+ 							return true;
+ 						}
+ 
+-						drag_type = DRAG_TYPE_PAINT;
+-						drag_start_mouse_pos = mpos;
+-
+-						drag_modified.clear();
+-						Vector2i cell = tile_set->local_to_map(mpos);
+-						HashMap<Vector2i, TileMapCell> to_draw = _draw_line(cell, cell, drag_erasing);
+-						for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-							drag_modified[E.key] = edited_layer->get_cell(E.key);
+-							edited_layer->set_cell(E.key, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-						}
++						_begin_brush_drag(DRAG_TYPE_PAINT, mpos);
+ 					} else if (tool_buttons_group->get_pressed_button() == line_tool_button || (tool_buttons_group->get_pressed_button() == paint_tool_button && Input::get_singleton()->is_key_pressed(Key::SHIFT) && !Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL))) {
+ 						if (selected_terrain_set < 0 || selected_terrain < 0 || (selected_type == SELECTED_TYPE_PATTERN && !selected_terrains_pattern.is_valid())) {
+ 							return true;
+ 						}
+-						drag_type = DRAG_TYPE_LINE;
+-						drag_start_mouse_pos = mpos;
+-						drag_modified.clear();
++						_begin_brush_drag(DRAG_TYPE_LINE, mpos);
+ 					} else if (tool_buttons_group->get_pressed_button() == rect_tool_button || (tool_buttons_group->get_pressed_button() == paint_tool_button && Input::get_singleton()->is_key_pressed(Key::SHIFT) && Input::get_singleton()->is_key_pressed(Key::CMD_OR_CTRL))) {
+ 						if (selected_terrain_set < 0 || selected_terrain < 0 || (selected_type == SELECTED_TYPE_PATTERN && !selected_terrains_pattern.is_valid())) {
+ 							return true;
+ 						}
+-						drag_type = DRAG_TYPE_RECT;
+-						drag_start_mouse_pos = mpos;
+-						drag_modified.clear();
++						_begin_brush_drag(DRAG_TYPE_RECT, mpos);
+ 					} else if (tool_buttons_group->get_pressed_button() == bucket_tool_button) {
+ 						if (selected_terrain_set < 0 || selected_terrain < 0 || (selected_type == SELECTED_TYPE_PATTERN && !selected_terrains_pattern.is_valid())) {
+ 							return true;
+ 						}
+-						drag_type = DRAG_TYPE_BUCKET;
+-						drag_start_mouse_pos = mpos;
+-						drag_modified.clear();
+-						Vector<Vector2i> line = TileMapLayerEditor::get_line(edited_layer, tile_set->local_to_map(drag_last_mouse_pos), tile_set->local_to_map(mpos));
+-						for (int i = 0; i < line.size(); i++) {
+-							if (!drag_modified.has(line[i])) {
+-								HashMap<Vector2i, TileMapCell> to_draw = _draw_bucket_fill(line[i], bucket_contiguous_checkbox->is_pressed(), drag_erasing);
+-								for (const KeyValue<Vector2i, TileMapCell> &E : to_draw) {
+-									if (!drag_erasing && E.value.source_id == TileSet::INVALID_SOURCE) {
+-										continue;
+-									}
+-									Vector2i coords = E.key;
+-									if (!drag_modified.has(coords)) {
+-										drag_modified.insert(coords, edited_layer->get_cell(coords));
+-									}
+-									edited_layer->set_cell(coords, E.value.source_id, E.value.get_atlas_coords(), E.value.alternative_tile);
+-								}
+-							}
+-						}
++						_begin_brush_drag(DRAG_TYPE_BUCKET, mpos);
+ 					}
+ 				}
+ 			} else {
+diff --git a/editor/scene/2d/tiles/tile_map_layer_editor.h b/editor/scene/2d/tiles/tile_map_layer_editor.h
+--- a/editor/scene/2d/tiles/tile_map_layer_editor.h
++++ b/editor/scene/2d/tiles/tile_map_layer_editor.h
+@@ -40,6 +40,7 @@
+ 
+ #include "tile_atlas_view.h"
+ 
++#include "core/math/random_pcg.h"
+ #include "core/os/thread.h"
+ #include "scene/gui/box_container.h"
+ #include "scene/gui/check_box.h"
+@@ -59,6 +60,7 @@ class TileMapLayerEditor;
+ class TileMapLayerSubEditorPlugin : public Object {
+ protected:
+ 	ObjectID edited_tile_map_layer_id;
++	TileMapLayer *_get_live_layer() const; // RAH-X18: the layer being edited, whatever a stroke has staged.
+ 	TileMapLayer *_get_edited_layer() const;
+ 
+ public:
+@@ -67,6 +69,52 @@ public:
+ 		Control *panel = nullptr;
+ 	};
+ 
++	// RAH-X18: the four brush tools a stroke can use.
++	enum BrushTool {
++		BRUSH_PAINT,
++		BRUSH_LINE,
++		BRUSH_RECT,
++		BRUSH_BUCKET,
++	};
++
++	// RAH-X18: what a stroke driven by explicit arguments may do. The editor's own strokes have no options.
++	struct BrushStrokeOptions {
++		int64_t max_cells = 0; // The most cells the stroke may write (every cell a motion or a release computes counts once); 0 for no limit.
++		bool seeded = false; // Random tiles come from a generator made for this stroke from seed; the global one is not touched.
++		uint64_t seed = 0;
++	};
++
++	enum BrushStrokeResult {
++		BRUSH_STROKE_OK,
++		BRUSH_STROKE_NOT_READY, // No layer, no brush or terrain, or a drag is open.
++		BRUSH_STROKE_CELL_OUT_OF_RANGE, // A cell the stroke computes lies outside the int16 range a layer saves.
++		BRUSH_STROKE_TOO_MANY_CELLS, // The stroke computes more cells than max_cells.
++	};
++
++protected:
++	// The options of the stroke being driven. Every batch of cells a stroke computes is checked here before it is
++	// applied; the batches are applied to stroke_staged, a copy of the layer, and only a stroke every batch of which was
++	// accepted is written to the layer (and recorded). A refused stroke leaves the layer untouched, so no cell of it is
++	// dirty and a scene's @tool _update_cells does not run.
++	bool stroke_limited = false; // An explicit stroke is being driven (begin_brush_stroke); the editor's own strokes are not limited.
++	int64_t stroke_max_cells = 0;
++	HashSet<Vector2i> stroke_cells;
++	BrushStrokeResult stroke_refusal = BRUSH_STROKE_OK;
++	RandomPCG stroke_rng;
++	RandomPCG *stroke_random = nullptr; // The seeded stroke's generator; null uses the global one, as the editor does.
++	TileMapLayer *stroke_staged = nullptr; // The stroke's copy of the layer (not in the tree, no script); null for the editor's own strokes.
++	bool stroke_staging = false; // The handlers are computing the stroke: _get_edited_layer() gives the copy.
++	struct StagingScope {
++		bool &flag;
++		explicit StagingScope(bool &p_flag) :
++				flag(p_flag) { flag = true; }
++		~StagingScope() { flag = false; }
++	};
++	void _begin_stroke_options(const BrushStrokeOptions &p_options);
++	void _end_stroke_options();
++	bool _stroke_accepts(const HashMap<Vector2i, TileMapCell> &p_cells);
++
++public:
+ 	virtual Vector<TabData> get_tabs() const {
+ 		return Vector<TabData>();
+ 	}
+@@ -76,6 +124,8 @@ public:
+ 	virtual void tile_set_changed() {}
+ 	virtual void edit(ObjectID p_tile_map_layer_id) {}
+ 	virtual void draw_tile_coords_over_viewport(Control *p_overlay, const TileMapLayer *p_edited_layer, Ref<TileSet> p_tile_set, bool p_show_rectangle_size, const Vector2i &p_rectangle_origin);
++
++	virtual ~TileMapLayerSubEditorPlugin(); // RAH-X18: frees a stroke's staged copy left open.
+ };
+ 
+ class TileMapLayerEditorTilesPlugin : public TileMapLayerSubEditorPlugin {
+@@ -127,6 +177,12 @@ private:
+ 	void _update_toolbar();
+ 	void _update_transform_buttons();
+ 	void _set_transform_buttons_state(const Vector<Button *> &p_enabled_buttons, const Vector<Button *> &p_disabled_buttons, const String &p_why_disabled);
++	enum TransformState {
++		TRANSFORM_STATE_ALL,
++		TRANSFORM_STATE_FLIP_ONLY,
++		TRANSFORM_STATE_NONE,
++	};
++	TransformState _get_transform_state(const Ref<TileSet> &p_tile_set) const;
+ 
+ 	/// @}
+ 	/// @name Tilemap Editing
+@@ -156,6 +212,11 @@ private:
+ 	HashMap<Vector2i, TileMapCell> _draw_rect(Vector2i p_start_cell, Vector2i p_end_cell, bool p_erase);
+ 	HashMap<Vector2i, TileMapCell> _draw_bucket_fill(Vector2i p_coords, bool p_contiguous, bool p_erase);
+ 	void _stop_dragging();
++	void _stop_dragging_at(const Vector2 &p_mouse_pos, HashMap<Vector2i, TileMapCell> *r_previous);
++	void _begin_brush_drag(DragType p_type, const Vector2 &p_mouse_pos);
++	void _brush_drag_move(const Vector2 &p_mouse_pos);
++	Vector2 _get_brush_offset(const Ref<TileMapPattern> &p_pattern) const;
++	Vector2 stroke_end_position; // RAH-X18: where an open explicit stroke is released.
+ 
+ 	void _apply_transform(TileTransformType p_type);
+ 	int _get_transformed_alternative(int p_alternative_id, TileTransformType p_transform);
+@@ -260,12 +321,33 @@ public:
+ 
+ 	virtual void edit(ObjectID p_tile_map_layer_id) override;
+ 
++	// RAH-X18: explicit forms of the palette, the transform buttons, the toolbar options and a brush stroke. They
++	// run the stock code (the palette's selection update, the transform and the drag handlers), never read the mouse or
++	// the keyboard, and leave the panel's drag state idle; the handlers call the same code.
++	void select_brush_tiles(const Vector<TileMapCell> &p_cells);
++	bool select_brush_pattern(int p_index);
++	bool can_transform_brush(TileTransformType p_type) const;
++	void transform_brush(TileTransformType p_type);
++	Ref<TileMapPattern> get_brush_pattern() const { return selection_pattern; }
++	void set_brush_options(bool p_random, double p_scattering, bool p_contiguous);
++	bool is_dragging() const { return drag_type != DRAG_TYPE_NONE; }
++	BrushStrokeResult begin_brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options);
++	BrushStrokeResult end_brush_stroke(HashMap<Vector2i, TileMapCell> &r_previous);
++	BrushStrokeResult brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options, HashMap<Vector2i, TileMapCell> &r_previous);
++
+ 	TileMapLayerEditorTilesPlugin();
+ };
+ 
+ class TileMapLayerEditorTerrainsPlugin : public TileMapLayerSubEditorPlugin {
+ 	GDCLASS(TileMapLayerEditorTerrainsPlugin, TileMapLayerSubEditorPlugin);
+ 
++public:
++	enum SelectedType {
++		SELECTED_TYPE_CONNECT = 0,
++		SELECTED_TYPE_PATH,
++		SELECTED_TYPE_PATTERN,
++	};
++
+ private:
+ 	/// @name Toolbar
+ 	/// @{
+@@ -319,12 +401,11 @@ private:
+ 	RBSet<Vector2i> _get_cells_for_bucket_fill(Vector2i p_coords, bool p_contiguous);
+ 	HashMap<Vector2i, TileMapCell> _draw_bucket_fill(Vector2i p_coords, bool p_contiguous, bool p_erase);
+ 	void _stop_dragging();
+-
+-	enum SelectedType {
+-		SELECTED_TYPE_CONNECT = 0,
+-		SELECTED_TYPE_PATH,
+-		SELECTED_TYPE_PATTERN,
+-	};
++	void _stop_dragging_at(const Vector2 &p_mouse_pos, HashMap<Vector2i, TileMapCell> *r_previous);
++	void _begin_brush_drag(DragType p_type, const Vector2 &p_mouse_pos);
++	void _brush_drag_move(const Vector2 &p_mouse_pos);
++	TileMapCell _get_random_tile_from_terrains_pattern(const Ref<TileSet> &p_tile_set, int p_terrain_set, const TileSet::TerrainsPattern &p_pattern) const;
++	Vector2 stroke_end_position; // RAH-X18: where an open explicit stroke is released.
+ 	SelectedType selected_type;
+ 	int selected_terrain_set = -1;
+ 	int selected_terrain = -1;
+@@ -359,6 +440,16 @@ public:
+ 
+ 	virtual void edit(ObjectID p_tile_map_layer_id) override;
+ 
++	// RAH-X18: explicit forms of the terrain tree and list clicks, the Contiguous toggle and a brush stroke. The
++	// handlers call the same code.
++	bool has_terrain_patterns(int p_terrain_set, int p_terrain);
++	bool select_terrain(int p_terrain_set, int p_terrain, SelectedType p_type, const TileSet::TerrainsPattern &p_pattern);
++	void set_bucket_contiguous(bool p_contiguous);
++	bool is_dragging() const { return drag_type != DRAG_TYPE_NONE; }
++	BrushStrokeResult begin_brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options);
++	BrushStrokeResult end_brush_stroke(HashMap<Vector2i, TileMapCell> &r_previous);
++	BrushStrokeResult brush_stroke(BrushTool p_tool, const Vector<Vector2i> &p_cells, bool p_erase, const BrushStrokeOptions &p_options, HashMap<Vector2i, TileMapCell> &r_previous);
++
+ 	TileMapLayerEditorTerrainsPlugin();
+ };
+ 
+@@ -451,6 +542,12 @@ public:
+ 	void edit(Object *p_tile_map_layer);
+ 	void set_show_layer_selector(bool p_show_layer_selector);
+ 
++	// RAH-X18: what the panel shows, for the RAH tile tools.
++	TileMapLayer *get_edited_layer() const { return _get_edited_layer(); }
++	bool is_multi_node_editing() const { return is_multi_node_edit; }
++	TileMapLayerEditorTilesPlugin *get_tiles_plugin() const { return Object::cast_to<TileMapLayerEditorTilesPlugin>(tile_map_editor_plugins[0]); }
++	TileMapLayerEditorTerrainsPlugin *get_terrains_plugin() const { return Object::cast_to<TileMapLayerEditorTerrainsPlugin>(tile_map_editor_plugins[1]); }
++
+ 	TileMapLayerEditor();
+ 	~TileMapLayerEditor();
+ 
+diff --git a/editor/scene/2d/tiles/tiles_editor_plugin.cpp b/editor/scene/2d/tiles/tiles_editor_plugin.cpp
+--- a/editor/scene/2d/tiles/tiles_editor_plugin.cpp
++++ b/editor/scene/2d/tiles/tiles_editor_plugin.cpp
+@@ -528,6 +528,10 @@ bool TileMapEditorPlugin::is_editor_visible() const {
+ 	return editor->is_visible_in_tree();
+ }
+ 
++TileMapEditorPlugin *TileMapEditorPlugin::get_singleton() {
++	return tile_map_plugin_singleton;
++}
++
+ TileMapEditorPlugin::TileMapEditorPlugin() {
+ 	if (!TilesEditorUtils::get_singleton()) {
+ 		memnew(TilesEditorUtils);
+diff --git a/editor/scene/2d/tiles/tiles_editor_plugin.h b/editor/scene/2d/tiles/tiles_editor_plugin.h
+--- a/editor/scene/2d/tiles/tiles_editor_plugin.h
++++ b/editor/scene/2d/tiles/tiles_editor_plugin.h
+@@ -157,6 +157,10 @@ public:
+ 	void hide_editor();
+ 	bool is_editor_visible() const;
+ 
++	// RAH-X18: the panel the RAH tile tools drive.
++	static TileMapEditorPlugin *get_singleton();
++	TileMapLayerEditor *get_tile_map_layer_editor() const { return editor; }
++
+ 	TileMapEditorPlugin();
+ 	~TileMapEditorPlugin();
+ };

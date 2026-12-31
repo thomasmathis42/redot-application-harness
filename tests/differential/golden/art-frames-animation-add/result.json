@@ -1,0 +1,124 @@
+{
+  "case": "art-frames-animation-add",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_frames_animation_add",
+        "status": "done"
+      },
+      {
+        "op": "sprite_frames_animation_rename",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Add Animation",
+            "Rename Animation"
+          ],
+          "position": 1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Walker"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Rename Animation",
+          "Add Animation"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Add Animation",
+            "Rename Animation"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Walker"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Add Animation",
+          "Rename Animation"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Add Animation",
+            "Rename Animation"
+          ],
+          "position": 1,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Walker"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "sprite_frames_animation_add",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "d29ed08f422f2c475adc7bdffe32fe4923ccfb986beacab5128425ddf25d5c07"
+}

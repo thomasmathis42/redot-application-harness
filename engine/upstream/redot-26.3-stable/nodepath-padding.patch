@@ -1,0 +1,81 @@
+Zero NodePath padding when encoding Variants (Redot 26.3 stable)
+
+encode_variant() advanced past the alignment padding of NodePath names and
+subnames without writing it. When the destination buffer was not cleared
+beforehand, stale memory ended up in the encoded data, so encoding the same
+NodePath twice could give different bytes. Among other things this made
+exported binary-token scripts nondeterministic.
+
+Use _encode_string(), as the String and StringName cases already do. It
+writes the same layout and zeroes the padding. The encoded length and the
+decoder are unchanged.
+
+diff --git a/core/io/marshalls.cpp b/core/io/marshalls.cpp
+--- a/core/io/marshalls.cpp
++++ b/core/io/marshalls.cpp
+@@ -1632,22 +1632,7 @@ Error encode_variant(const Variant &p_variant, uint8_t *r_buffer, int &r_len, bo
+ 					str = np.get_subname(i - np.get_name_count());
+ 				}
+ 
+-				CharString utf8 = str.utf8();
+-
+-				int pad = 0;
+-
+-				if (utf8.length() % 4) {
+-					pad = 4 - utf8.length() % 4;
+-				}
+-
+-				if (buf) {
+-					encode_uint32(utf8.length(), buf);
+-					buf += 4;
+-					memcpy(buf, utf8.get_data(), utf8.length());
+-					buf += pad + utf8.length();
+-				}
+-
+-				r_len += 4 + utf8.length() + pad;
++				_encode_string(str, buf, r_len);
+ 			}
+ 
+ 		} break;
+diff --git a/tests/core/io/test_marshalls.h b/tests/core/io/test_marshalls.h
+--- a/tests/core/io/test_marshalls.h
++++ b/tests/core/io/test_marshalls.h
+@@ -494 +494,38 @@
++TEST_CASE("[Marshalls] NodePath names and subnames have zero alignment padding") {
++	const NodePath path(U"/root/\u0061/\u00E9/\u65E5:\u00F1:\u8A9E:x:abcd");
++	const uint8_t expected[] = {
++		0x16, 0, 0, 0, // Variant::NODE_PATH.
++		4, 0, 0, 0x80, // Names and format flag.
++		4, 0, 0, 0, // Subnames.
++		1, 0, 0, 0, // Absolute.
++		4, 0, 0, 0, 'r', 'o', 'o', 't',
++		1, 0, 0, 0, 'a', 0, 0, 0,
++		2, 0, 0, 0, 0xc3, 0xa9, 0, 0,
++		3, 0, 0, 0, 0xe6, 0x97, 0xa5, 0,
++		2, 0, 0, 0, 0xc3, 0xb1, 0, 0,
++		3, 0, 0, 0, 0xe8, 0xaa, 0x9e, 0,
++		1, 0, 0, 0, 'x', 0, 0, 0,
++		4, 0, 0, 0, 'a', 'b', 'c', 'd',
++	};
++	int size = 0;
++	REQUIRE(encode_variant(path, nullptr, size) == OK);
++	REQUIRE(size == sizeof(expected));
++
++	for (uint8_t fill : { 0xa5, 0x5a }) {
++		uint8_t buffer[sizeof(expected) + 1];
++		memset(buffer, fill, sizeof(buffer));
++		int written = 0;
++		REQUIRE(encode_variant(path, buffer, written) == OK);
++		REQUIRE(written == size);
++		CHECK(memcmp(buffer, expected, size) == 0);
++		CHECK(buffer[size] == fill);
++
++		Variant decoded;
++		int consumed = 0;
++		REQUIRE(decode_variant(decoded, buffer, size, &consumed) == OK);
++		CHECK(consumed == size);
++		CHECK(decoded == Variant(path));
++	}
++}
++
+ } // namespace TestMarshalls

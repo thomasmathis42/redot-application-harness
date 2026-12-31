@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=4 uid="uid://bbjrrmjectucl"]
+
+[ext_resource type="TileSet" uid="uid://bskloo7jf8jmh" path="res://ground.tres" id="1_7ivye"]
+[ext_resource type="Texture2D" uid="uid://e4tsvwb2l52" path="res://tiles.png" id="2_vra4g"]
+[ext_resource type="TileSet" uid="uid://b0en27af5d7br" path="res://half.tres" id="3_xlp04"]
+[ext_resource type="PackedScene" path="res://tile_unit.tscn" id="4_341ea"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_srh3t"]
+texture = ExtResource("2_vra4g")
+0:0/next_alternative_id = 2
+0:0/0 = 0
+0:0/1 = 1
+1:0/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_7osof"]
+sources/0 = SubResource("TileSetAtlasSource_srh3t")
+
+[node name="Main" type="Node2D"]
+
+[node name="Ground" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAADAAEAAAABAAAAAAABAAAAAAABAAEAAAABAAAAAQACAAAAAAACAAAAAAA=")
+tile_set = ExtResource("1_7ivye")
+
+[node name="Empty" type="TileMapLayer" parent="."]
+tile_set = ExtResource("1_7ivye")
+
+[node name="Built" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAACAAIAAAAAAAAAAAA=")
+tile_set = SubResource("TileSet_7osof")
+
+[node name="Terrain" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAQACAAAAAAABAAAAAQACAAAAAAA=")
+tile_set = ExtResource("1_7ivye")
+
+[node name="Sparse" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAADQiiBOAAABAAAAAAA=")
+tile_set = ExtResource("1_7ivye")
+
+[node name="Hidden" type="TileMapLayer" parent="."]
+visible = false
+tile_set = ExtResource("1_7ivye")
+
+[node name="Disabled" type="TileMapLayer" parent="."]
+enabled = false
+tile_set = ExtResource("1_7ivye")
+
+[node name="NoSet" type="TileMapLayer" parent="."]
+
+[node name="Half" type="TileMapLayer" parent="."]
+tile_set = ExtResource("3_xlp04")
+
+[node name="Legacy" type="TileMap" parent="."]
+tile_set = ExtResource("1_7ivye")
+format = 2
+
+[node name="Holder" parent="." instance=ExtResource("4_341ea")]
+
+[node name="HolderEditable" parent="." instance=ExtResource("4_341ea")]
+
+[node name="Marker" type="Node2D" parent="."]
+
+[editable path="HolderEditable"]

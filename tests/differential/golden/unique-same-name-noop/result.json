@@ -1,0 +1,76 @@
+{
+  "case": "unique-same-name-noop",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://unique_names.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "name_after": "Player",
+        "name_before": "Player",
+        "op": "rename",
+        "status": "noop",
+        "unique": true
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Player"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://addons/rah_ct/data.gd.uid",
+        "res://addons/rah_ct/importer.gd.uid",
+        "res://addons/rah_ct/importer_alt.gd.uid",
+        "res://addons/rah_ct/plugin.gd.uid",
+        "res://addons/rah_ct/thingy.gd.uid",
+        "res://custom_types/hero.gd.uid",
+        "res://custom_types/resource_node.gd.uid",
+        "res://sample.rahdata.import",
+        "res://scripts/animated.gd.uid",
+        "res://scripts/nodepaths.gd.uid",
+        "res://scripts/path_resource.gd.uid",
+        "res://scripts/signals.gd.uid",
+        "res://scripts/tool_marker.gd.uid",
+        "res://scripts/unique_target.gd.uid",
+        "res://unique_names.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "rename",
+  "problems": [],
+  "scene": "res://unique_names.tscn",
+  "schema_version": 1,
+  "status": "noop",
+  "step_plan_sha256": "87fc00fc485540566c79f50b88acb5f8c2de6a5d9262fa16bbf109b5dc7cb45b"
+}

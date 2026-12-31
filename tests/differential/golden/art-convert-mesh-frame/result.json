@@ -1,0 +1,121 @@
+{
+  "case": "art-convert-mesh-frame",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_confirm",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to MeshInstance2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Frames"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to MeshInstance2D"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to MeshInstance2D"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Frames"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to MeshInstance2D"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to MeshInstance2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Frames"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    }
+  },
+  "log": [
+    "ERROR: Condition \"out.size() == 0\" is true. Returning: points"
+  ],
+  "operation": "sprite_art_convert",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "ac7afc5abfafff5c1188fd5a0acd36bb35d22b734bba2bcf06890ba4e66e586f"
+}

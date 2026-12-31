@@ -1,0 +1,67 @@
+{
+  "case": "files-rename-sibling-addon-with-bridge",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_rename",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://addons/rah_extra/data.json",
+        "res://addons/rah_extra/plugin.cfg",
+        "res://addons/rah_extra/plugin.gd",
+        "res://addons/rah_extra/plugin.gd.uid"
+      ],
+      "files": [
+        "res://addons/rah_extra_renamed/data.json",
+        "res://addons/rah_extra_renamed/plugin.cfg",
+        "res://addons/rah_extra_renamed/plugin.gd",
+        "res://addons/rah_extra_renamed/plugin.gd.uid",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [
+    "ERROR: Condition \"da.is_null()\" is true. Returning: false"
+  ],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "9d81f64c40f1b6b6e2b023f18556d470d4f125720ae94a52d2255a4bfd35653e"
+}

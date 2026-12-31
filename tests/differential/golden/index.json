@@ -1,0 +1,3228 @@
+{
+  "schema_version": 1,
+  "tag": "redot-26.3-stable",
+  "reference_series": "d5ae19f3b64493d9",
+  "cases": {
+    "animated-change-type-root-keeps-script": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-delete-keep-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-delete-keep-tracks-autorename-off": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-delete-remove-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-delete-remove-tracks-autorename-off": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-detach-root-script": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-duplicate-group": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-duplicate-sprite": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-rename-sprite": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-rename-sprite-autorename-off": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-reparent-sub": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "animated-reparent-sub-autorename-off": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-clear-art-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-convert-inherited-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-convert-instance-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-convert-mesh-centered": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-mesh-flipped": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-mesh-frame": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-polygon-centered": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-polygon-islands": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-polygon-offset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-convert-polygon-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-3d": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-all-cells": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-cells-in-selection-order": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-frame-size": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-offset-separation": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-order-bt-lr": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-order-lr-bt": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-order-rl-tb": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-order-tb-rl": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-add-other-animation": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "art-frames-animation-add": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-animation-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-animation-set-fps": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-animation-set-loop": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-frames-bad-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-cell-out-of-range-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-duplicate-cell-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-external-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-fps-no-change-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-fps-range-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-fps-step-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-grid-out-of-bounds-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-instanced-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-missing-animation-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-missing-sheet-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-no-cells-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-no-frames-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-frames-sheet-not-texture-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-clear-art-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-collision-atlas": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-centered": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-flipped": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-frame": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-inherited": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-islands": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-offset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-parameters": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-region": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-collision-soft-alpha": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-empty-texture-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-noneditable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-not-sprite-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-occluder-centered": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-occluder-islands": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "art-sibling-placeholder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-shrink-away-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-shrink-range-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-simplification-range-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "art-sibling-simplification-step-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-bad-extension-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-control": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "branches-save-cyclic-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-holder": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "branches-save-holder-options": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "branches-save-missing-folder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-open-scene-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-outside-project-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "branches-save-overwrite": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "casing-add-node2d-snake": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "casing-instance-snake": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "cyclic-instance-ancestor-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "cyclic-instance-self-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "editable-save-branch-with-editable-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "files-delete-addons-folder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-autoload-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-autoload-script-forced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-cache-folder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-escape-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-folder-forced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-folder-with-scripts": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-icon-clears-setting": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-listed-twice-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-missing-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-nested-selection": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-open-scene-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-project-settings-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-referenced-forced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-referenced-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-script-forced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-script-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-sibling-addon-with-bridge": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-sidecar-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-delete-unreferenced-file": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-unreferenced-folder": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-delete-unreferenced-scene": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-bad-characters-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-escape-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-existing-sidecar-target-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-folder": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-import-target-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-into-itself-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-into-new-subfolder": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-invalid-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-leading-dot-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-missing-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-resource": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-scene": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-script": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-sidecar-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-duplicate-texture-with-import": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-duplicate-uid-target-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-addons-folder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-autoload-script": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-escape-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-folder-nested-dependents": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-folder-overwrite-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-into-itself-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-listed-twice-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-main-scene-open": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-missing-target-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-nested-selection": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-overwrite-file": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-project-settings-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-resource-used-by-script": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-same-name-twice-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-same-path-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-script-referenced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-sibling-addon-with-bridge": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-sidecar-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-target-is-file-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-move-texture-with-import": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-move-two-items-new-folder": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-addons-folder-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-autoload-script": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-bad-characters-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-case-only-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-empty-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-extension-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-folder": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-icon-updates-setting": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-import-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-invalid-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-leading-dot-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-missing-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-open-scene": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-project-settings-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-resource-relative-reference": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-resource-with-script-class": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-same-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-scene-instanced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-scene-instanced-open-dependent": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-script-referenced": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-sibling-addon-with-bridge": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-sidecar-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "files-rename-texture-with-import": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "files-rename-uid-name-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "hidden-attach-below-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "hidden-detach-below-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "hidden-duplicate-below-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-add-under-base": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "inherited-change-type-base-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-change-type-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-delete-base-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-delete-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-duplicate-inherited-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "inherited-rename-base-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-rename-own": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "inherited-reparent-own-deep": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "inherited-save-branch-inherited-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "inherited-save-branch-local-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-add-under-editable-child": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-attach-noneditable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-attach-script-foreign-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-change-type-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-change-type-instance-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-delete-instance-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-detach-noneditable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-duplicate-editable-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-duplicate-foreign-node-in-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-duplicate-instance-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-duplicate-noneditable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-duplicate-own-node-in-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-rename-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-reparent-instance-under-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-reparent-own-out": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "instanced-save-branch-foreign-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "instanced-save-branch-instance-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-delete-bezier-key": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-delete-builtin-move-animation": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-delete-every-key-of-track": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-delete-keys-on-two-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-delete-missing-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-delete-missing-track-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-delete-one-key": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-bezier-unavailable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-builtin-move-animation": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-existing-bezier-track": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-existing-track-default-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-existing-track-end-time": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-existing-track-no-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-key-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-near-key-overwrite-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-near-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-negative-time-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-new-bezier-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-bezier-tracks-with-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-track-bool": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-track-text-default-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-track-text-no-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-track-text-reset": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-new-track-vector-continuous": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-overwrite-existing-key": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-property-path-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-reset-unavailable-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-time-past-length-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-insert-two-nodes": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-insert-unknown-property-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-keys-missing-move-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-before-zero-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-bezier-key": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-keys-across-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-near-key-overwrite-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-near-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-one-key-earlier": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-one-key-later": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-onto-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-onto-selected-neighbour": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-past-length": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-replaces-key": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-shadowed-near-key-overwrite-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-shadowed-near-key-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-move-to-time-zero": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-two-keys-one-track": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-move-zero-offset-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-reset-insert-existing-track": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-reset-insert-into-reset-animation": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-reset-insert-new-track-adds-reset-track": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "keys-target-external-delete-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-target-external-insert-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-target-external-move-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-target-not-player-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "keys-target-unknown-animation-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "nodepaths-delete-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "nodepaths-delete-two-referenced": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "nodepaths-rename-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "nodepaths-reparent-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-control-under-label": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-explicit-name": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-node3d": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-path2d-resource": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-add-serial-name": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-builtin-script-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-attach-existing-script": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-incompatible-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-attach-missing-script-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-attach-new-exists-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-attach-new-incompatible-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-attach-new-script-default-template": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-new-script-empty-template": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-new-script-explicit-template-templates-off": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-new-script-on-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-new-script-parent-class": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-new-script-templates-off-default": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-script-on-sprite": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-script-to-two-nodes": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-attach-template-unknown-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-change-type-area-keeps-children": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-change-type-label-to-button": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-change-type-root": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-change-type-sprite-to-node2d": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-change-type-to-script-class": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-change-type-two-nodes": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-delete-subtree": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-detach-no-script-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-duplicate-nested-3d": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-duplicate-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "plain-duplicate-siblings": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-duplicate-single": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-duplicate-subtree": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-instance-end": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-instance-index-one": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-instance-two-scenes": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-rename-sibling-collision": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-rename-sprite": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-reorder-first": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-reparent-keep": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-reparent-local": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-reparent-two-siblings": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-save-branch-area": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-save-branch-node3d": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "plain-save-branch-root-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "resource-create-script": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "resource-dynamic-edit": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-import-as": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "resource-import-options": {
+      "status": "ok",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    },
+    "resource-node-clear": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-node-load": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-node-new-native": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-node-new-script": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-scene-sub-edit": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "resource-script-edit": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-change-type-keeps-connections": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-delete-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-detach-source": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-detach-two-nodes": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-duplicate-source": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-duplicate-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-rename-source": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "signals-reparent-target": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "thingy-change-type-to-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "thingy-detach-custom-type-base-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "thingy-other-script-change-type-keeps-script": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "thingy-other-script-change-type-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-alternative-create": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-alternative-create-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-alternative-create-second": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-add-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-add-file": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-margins": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-name": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-padding": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-region-size": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-atlas-prop-separation": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-auto-create-opaque": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-auto-create-opaque-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-auto-create-opaque-extra": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-auto-remove-transparent": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-auto-remove-transparent-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-bucket-empty-fill": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-bucket-erase": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-bucket-not-contiguous": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-bucket-nothing-painted-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-bucket-tile": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-built-in-tile-set": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-create-big-tile": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-create-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-create-one": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-create-several": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-deprecated-tile-map-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-disabled-layer-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-editable-instance": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-half-offset-line": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-half-offset-pattern-flip": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-half-offset-rotate-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-hidden-layer-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-line-erase": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-line-pattern": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-line-tile": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-no-tile-set-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-non-editable-instance-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-paint-alternative": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-erase": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-multi-tile-brush": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-negative-cells": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-pattern": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-pattern-flip": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-pattern-rotate": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-single": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-stroke": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-paint-stroke-over": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-random-paint": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-random-scattering": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-random-seed": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-rect-erase": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-rect-pattern": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-rect-reversed": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-rect-tile": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-remove-alternative": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-remove-built-in": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-remove-several": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-remove-tile": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-remove-tile-with-alternative": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-second-layer-pair": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-bucket-not-contiguous": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-connect-bucket": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-connect-line": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-connect-paint": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-connect-rect": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-deprecated-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-terrain-dirt-other-seed": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-dirt-seed": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-erase": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-erase-rect": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-hidden-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tiles-terrain-path-paint": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-path-rect": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-pattern-paint": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tiles-terrain-pattern-rect": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tool-add-neighbor": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tool-attach-replaces-script-keeps-property": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tool-change-type-incompatible-script-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "tool-delete-neighbor": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "tool-detach-tool-node": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-2d-keep": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-2d-local": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-3d-keep": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-3d-local": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-control-into-container": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-control-keep": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "transforms-control-local": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "types-add-abstract-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "types-add-plugin-type": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "types-add-script-class": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "types-change-type-abstract-refused": {
+      "status": "refused",
+      "labels": [],
+      "problems": []
+    },
+    "uid-save-branch-overwrite-existing-uid": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-delete-keep-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-delete-remove-tracks": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-duplicate-player": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-name-collision-normalized": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-rename-player": {
+      "status": "ok",
+      "labels": [
+        "op",
+        "undo",
+        "redo"
+      ],
+      "problems": []
+    },
+    "unique-same-name-noop": {
+      "status": "noop",
+      "labels": [
+        "op"
+      ],
+      "problems": []
+    }
+  }
+}

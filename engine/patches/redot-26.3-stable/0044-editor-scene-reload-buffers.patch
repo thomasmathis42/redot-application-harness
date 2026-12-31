@@ -1,0 +1,30 @@
+RAH-X30 - Reload a saved scene without applying pending editor buffers
+
+Reloading the current scene normally applies every editor's pending text.
+Let the C++ caller keep that text separate from the cached resources during
+a checked reload. Existing callers still apply changes before reloading.
+
+diff --git a/editor/editor_node.cpp b/editor/editor_node.cpp
+--- a/editor/editor_node.cpp
++++ b/editor/editor_node.cpp
+@@ -6635,3 +6635,3 @@
+
+-void EditorNode::reload_scene(const String &p_path) {
++void EditorNode::reload_scene(const String &p_path, bool p_apply_changes) {
+ 	int scene_idx = -1;
+@@ -6664,3 +6664,5 @@
+ 	if (current_tab == scene_idx) {
+-		editor_data.apply_changes_in_editors();
++		if (p_apply_changes) {
++			editor_data.apply_changes_in_editors();
++		}
+ 		_save_editor_states(p_path);
+diff --git a/editor/editor_node.h b/editor/editor_node.h
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -1002,4 +1002,4 @@
+
+-	void reload_scene(const String &p_path);
++	void reload_scene(const String &p_path, bool p_apply_changes = true);
+
+ 	void find_all_instances_inheriting_path_in_node(Node *p_root, Node *p_node, const String &p_instance_path, HashSet<Node *> &p_instance_list);

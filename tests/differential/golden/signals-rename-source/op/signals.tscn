@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3 uid="uid://cihvpi37dlkre"]
+
+[ext_resource type="Script" uid="uid://jgoab71r5m4e" path="res://scripts/signals.gd" id="1_script"]
+
+[node name="Signals" type="Node"]
+script = ExtResource("1_script")
+
+[node name="Renamed" type="Node" parent="."]
+script = ExtResource("1_script")
+
+[node name="Target" type="Node" parent="."]
+script = ExtResource("1_script")
+
+[node name="Group" type="Node" parent="."]
+
+[connection signal="message" from="Renamed" to="Target" method="receive_bound" flags=3 binds= [7, "bound", NodePath("../Source")]]
+[connection signal="message" from="Renamed" to="." method="receive_empty" unbinds=1]
+[connection signal="message" from="Target" to="." method="receive"]

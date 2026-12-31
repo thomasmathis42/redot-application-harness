@@ -1,0 +1,61 @@
+{
+  "case": "files-rename-scene-instanced",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_rename",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://entities/weapon.tscn"
+      ],
+      "files": [
+        "res://entities/blade.tscn",
+        "res://entities/enemy.tscn",
+        "res://entities/player.tscn",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_rename",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "20a1e953f715abfd565895a1a6f2f6535bb63b1da9d01339710621c8e9080bf1"
+}

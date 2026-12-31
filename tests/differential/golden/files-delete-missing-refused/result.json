@@ -1,0 +1,39 @@
+{
+  "case": "files-delete-missing-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "guard": "not_found",
+        "message": "RAH guard: not_found",
+        "op": "file_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "not_found",
+  "labels": {},
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "6871cb9a29e565acde2d4ba9de3ef775dbc880ff929ad92d7db2fcc5ca5c2a09"
+}

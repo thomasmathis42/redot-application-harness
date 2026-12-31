@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="RAHGameRegistry" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<brief_description>Optional registry for tools in an instrumented game.</brief_description>
+	<description>
+		The singleton exists only in games launched with [code]--rah-game[/code]. Guard runtime lookup with [code]Engine.has_singleton("RAHGameRegistry")[/code] so scripts still run in stock builds and exports. Register from an autoload or scene script before timeline validation. Handlers take one arguments Dictionary and return a Dictionary synchronously. Tools have no editor transactions, context or jobs.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="register_game_tool">
+			<return type="int" enum="Error" />
+			<param index="0" name="descriptor" type="Dictionary" />
+			<param index="1" name="handler" type="Callable" />
+			<description>Registers a unique tool using the editor descriptor and strict schema rules. An add-on script's name must have its manifest or folder id prefix. Project scripts elsewhere may omit addon_id. Long-running handlers are refused. Timeline calls validate after scene readiness and run in physics-frame order.</description>
+		</method>
+		<method name="make_error" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="message" type="String" />
+			<param index="1" name="details" type="Dictionary" default="{}" />
+			<description>Returns an error marker for a handler to return. The timeline records an error row and continues. A null return after a logged error also fails.</description>
+		</method>
+	</methods>
+</class>

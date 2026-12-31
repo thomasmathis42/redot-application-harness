@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RAHFixtureData" load_steps=2 format=3 uid="uid://bp5pvks1n6nev"]
+
+[ext_resource type="Script" uid="uid://byo2ksj2avnq0" path="res://addons/rah_ct/data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+title = "edited"
+dynamic_score = 9
+hidden_score = 9

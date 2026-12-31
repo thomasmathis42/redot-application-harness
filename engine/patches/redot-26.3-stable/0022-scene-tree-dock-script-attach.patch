@@ -1,0 +1,108 @@
+RAH patch: Extract script attach and detach with explicit nodes
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X9.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+Attach Script (_script_created) and Detach Script move into attach_script_to_nodes() and detach_script_from_nodes(); the selection lookups stay in the handlers.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -799,32 +799,7 @@ void SceneTreeDock::_tool_selected(int p_tool, bool p_confirm_override) {
+ 				return;
+ 			}
+ 
+-			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-			undo_redo->create_action(TTR("Detach Script"), UndoRedo::MERGE_DISABLE, EditorNode::get_singleton()->get_edited_scene());
+-			undo_redo->add_do_method(EditorNode::get_singleton(), "push_item", (Script *)nullptr);
+-
+-			for (int i = 0; i < selection.size(); i++) {
+-				Node *n = Object::cast_to<Node>(selection[i]);
+-				Ref<Script> existing = n->get_script();
+-				Ref<Script> empty = EditorNode::get_singleton()->get_object_custom_type_base(n);
+-				if (existing != empty) {
+-					undo_redo->add_do_method(n, "set_script", empty);
+-					undo_redo->add_undo_method(n, "set_script", existing);
+-
+-					List<PropertyInfo> properties;
+-					n->get_property_list(&properties);
+-					for (const PropertyInfo &property : properties) {
+-						if (property.usage & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_EDITOR)) {
+-							undo_redo->add_undo_property(n, property.name, n->get(property.name));
+-						}
+-					}
+-				}
+-			}
+-
+-			undo_redo->add_do_method(this, "_queue_update_script_button");
+-			undo_redo->add_undo_method(this, "_queue_update_script_button");
+-
+-			undo_redo->commit_action();
++			detach_script_from_nodes(selection);
+ 		} break;
+ 		case TOOL_MOVE_UP:
+ 		case TOOL_MOVE_DOWN: {
+@@ -2521,6 +2496,12 @@ void SceneTreeDock::_script_created(Ref<Script> p_script) {
+ 		return;
+ 	}
+ 
++	attach_script_to_nodes(selected, p_script);
++}
++
++void SceneTreeDock::attach_script_to_nodes(const List<Node *> &p_nodes, const Ref<Script> &p_script) {
++	List<Node *> selected = p_nodes;
++
+ 	if (p_script->is_built_in()) {
+ 		p_script->set_path(edited_scene->get_scene_file_path() + "::" + p_script->generate_scene_unique_id());
+ 	}
+@@ -2549,6 +2530,37 @@ void SceneTreeDock::_script_created(Ref<Script> p_script) {
+ 	InspectorDock::get_inspector_singleton()->edit(edited_object);
+ }
+ 
++void SceneTreeDock::detach_script_from_nodes(const Array &p_selection) {
++	const Array &selection = p_selection;
++
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(TTR("Detach Script"), UndoRedo::MERGE_DISABLE, EditorNode::get_singleton()->get_edited_scene());
++	undo_redo->add_do_method(EditorNode::get_singleton(), "push_item", (Script *)nullptr);
++
++	for (int i = 0; i < selection.size(); i++) {
++		Node *n = Object::cast_to<Node>(selection[i]);
++		Ref<Script> existing = n->get_script();
++		Ref<Script> empty = EditorNode::get_singleton()->get_object_custom_type_base(n);
++		if (existing != empty) {
++			undo_redo->add_do_method(n, "set_script", empty);
++			undo_redo->add_undo_method(n, "set_script", existing);
++
++			List<PropertyInfo> properties;
++			n->get_property_list(&properties);
++			for (const PropertyInfo &property : properties) {
++				if (property.usage & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_EDITOR)) {
++					undo_redo->add_undo_property(n, property.name, n->get(property.name));
++				}
++			}
++		}
++	}
++
++	undo_redo->add_do_method(this, "_queue_update_script_button");
++	undo_redo->add_undo_method(this, "_queue_update_script_button");
++
++	undo_redo->commit_action();
++}
++
+ void SceneTreeDock::_shader_created(Ref<Shader> p_shader) {
+ 	if (selected_shader_material.is_null()) {
+ 		return;
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -337,6 +337,8 @@ public:
+ 	void add_child_node(Node *p_parent, Node *p_child);
+ 	void delete_nodes(const List<Node *> &p_nodes, bool p_delete_tracks, bool p_cut = false);
+ 	void duplicate_nodes(const List<Node *> &p_nodes, Vector<Node *> *r_duplicates = nullptr);
++	void attach_script_to_nodes(const List<Node *> &p_nodes, const Ref<Script> &p_script);
++	void detach_script_from_nodes(const Array &p_selection);
+ 	String save_branch_error(Node *p_node) const;
+ 	Error save_branch_as_scene(Node *p_node, const String &p_file, bool p_reset_position, bool p_reset_scale, bool p_reset_rotation, String &r_error);
+ 	void reparent_nodes(Node *p_new_parent, int p_position_in_parent, const Vector<Node *> &p_nodes, bool p_keep_global_xform) {

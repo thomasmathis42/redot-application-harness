@@ -1,0 +1,48 @@
+RAH-X28 - Remember the resource edited by each atlas command
+
+Use the single-resource marker from 0041 before committing the editor
+action. This also records edits first saved by a later undo or redo.
+Only global actions are marked. No runtime or script API changes.
+
+diff --git a/editor/scene/2d/tiles/tile_set_editor.cpp b/editor/scene/2d/tiles/tile_set_editor.cpp
+--- a/editor/scene/2d/tiles/tile_set_editor.cpp
++++ b/editor/scene/2d/tiles/tile_set_editor.cpp
+@@ -144,2 +144,3 @@
+ 	undo_redo->add_undo_method(*tile_set, "remove_source", r_source_id);
++	undo_redo->set_inspector_resource(tile_set->get_instance_id());
+ 	undo_redo->commit_action();
+diff --git a/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp b/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
+--- a/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
++++ b/editor/scene/2d/tiles/tile_set_atlas_source_editor.cpp
+@@ -1387,2 +1387,3 @@
+ 			}
++			undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 			undo_redo->commit_action(false);
+@@ -1393,2 +1394,3 @@
+ 			undo_redo->add_undo_method(tile_set_atlas_source, "remove_tile", drag_current_tile);
++			undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 			undo_redo->commit_action(false);
+@@ -1657,2 +1659,3 @@
+ 			}
++			undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 			undo_redo->commit_action();
+@@ -2029,2 +2032,3 @@
+ 	undo_redo->add_undo_method(tile_set_atlas_source, "remove_alternative_tile", p_atlas_coords, next_id);
++	undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 	undo_redo->commit_action();
+@@ -2351,2 +2355,3 @@
+ 	undo_redo->add_undo_property(tile_set_atlas_source, property, previous);
++	undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 	undo_redo->commit_action();
+@@ -2408,2 +2413,3 @@
+ 	undo_redo->add_undo_method(this, "_check_outside_tiles");
++	undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 	undo_redo->commit_action();
+@@ -2451,2 +2457,3 @@
+ 				}
++				undo_redo->set_inspector_resource(atlas_source->get_instance_id());
+ 				undo_redo->commit_action();
+@@ -2521,2 +2528,3 @@
+ 		}
++		undo_redo->set_inspector_resource(tile_set_atlas_source->get_instance_id());
+ 		undo_redo->commit_action();

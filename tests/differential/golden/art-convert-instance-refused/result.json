@@ -1,0 +1,52 @@
+{
+  "case": "art-convert-instance-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "guard": "instance",
+        "message": "RAH guard: Convert follows Change Type's rules",
+        "op": "sprite_art_confirm",
+        "status": "refused",
+        "stock_convert": "permits"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "sprite_art_convert",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "9198a26ce72a419bfd8534bce154605322dceed70ec9ee6af338f9f8d920b62a"
+}

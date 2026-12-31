@@ -1,0 +1,24 @@
+tools/build.local.ini
+__pycache__/
+*.pyc
+
+# Build outputs SCons writes next to module sources.
+engine/modules/**/*.obj
+engine/modules/**/*.o
+engine/modules/**/*.gen.h
+engine/modules/**/*.gen.cpp
+.sconsign*.dblite
+engine/modules/rah/data/guide.md
+.pytest_cache/
+
+# Local work and release outputs
+/.agents/
+/.codex/
+/notes/
+/scratch/
+/docs/gamedev/
+/docs/softwaredev/
+/dist/
+*.pdb
+*.zip
+*.zip.sha256

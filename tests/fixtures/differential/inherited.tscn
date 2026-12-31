@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://base.tscn" id="1_base"]
+
+[node name="Base" instance=ExtResource("1_base")]
+
+[node name="Own" type="Node2D" parent="Inherited1" index="0"]
+position = Vector2(21, 22)

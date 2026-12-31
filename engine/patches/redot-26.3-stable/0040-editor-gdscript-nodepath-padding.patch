@@ -1,0 +1,174 @@
+RAH-X26 - Zero NodePath padding in exported GDScript tokens
+
+In Redot 26.3, encode_variant() skips the alignment padding of NodePath names
+without writing it, so binary-token scripts (.gdc) can carry stale memory and
+differ between identical exports. Until that encoder is fixed, rewrite only the
+NodePath constants of the built-in GDScript exporter's output just before it is
+saved. Files without stale padding are saved untouched, add-on files are never
+read, and a token file that cannot be parsed fails the export.
+This temporary editor fix adds no bindings and leaves shared code unchanged.
+
+diff --git a/editor/export/editor_export_platform.cpp b/editor/export/editor_export_platform.cpp
+--- a/editor/export/editor_export_platform.cpp
++++ b/editor/export/editor_export_platform.cpp
+@@ -59,6 +59,7 @@
+ #include "editor/settings/editor_settings.h"
+ #include "editor/themes/editor_scale.h"
+ #include "editor_export_plugin.h"
++#include "gdscript_token_padding.h"
+ #include "scene/resources/image_texture.h"
+ #include "scene/resources/packed_scene.h"
+ 
+@@ -1387,6 +1388,16 @@ Error EditorExportPlatform::export_project_files(const Ref<EditorExportPreset> &
+ 			}
+ 
+ 			for (int j = 0; j < export_plugins[i]->extra_files.size(); j++) {
++				// RAH-X26: zero stale NodePath padding in the built-in GDScript exporter's tokens, never in add-on files.
++				if (path.get_extension() == "gd" && export_plugins[i]->extra_files[j].remap &&
++						!export_plugins[i]->_get_extension() && export_plugins[i]->get_class_name() == "EditorExportGDScript" &&
++						export_plugins[i]->extra_files[j].path == path.get_basename() + ".gdc") {
++					err = normalize_gdscript_node_paths(export_plugins.write[i]->extra_files.write[j].data);
++					if (err != OK) {
++						add_message(EXPORT_MESSAGE_ERROR, TTR("Export"), vformat(TTR("Could not normalize the binary tokens of script \"%s\"."), path));
++						return err;
++					}
++				}
+ 				err = save_proxy.save_file(p_udata, export_plugins[i]->extra_files[j].path, export_plugins[i]->extra_files[j].data, idx, total, enc_in_filters, enc_ex_filters, key, seed);
+ 				if (err != OK) {
+ 					return err;
+diff --git a/editor/export/gdscript_token_padding.h b/editor/export/gdscript_token_padding.h
+new file mode 100644
+--- /dev/null
++++ b/editor/export/gdscript_token_padding.h
+@@ -0,0 +1,131 @@
++/**************************************************************************/
++/*  gdscript_token_padding.h                                              */
++/**************************************************************************/
++/*                         This file is part of:                          */
++/*                             REDOT ENGINE                               */
++/*                        https://redotengine.org                         */
++/**************************************************************************/
++/* Copyright (c) 2024-present Redot Engine contributors                   */
++/*                                          (see REDOT_AUTHORS.md)        */
++/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
++/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
++/*                                                                        */
++/* Permission is hereby granted, free of charge, to any person obtaining  */
++/* a copy of this software and associated documentation files (the        */
++/* "Software"), to deal in the Software without restriction, including    */
++/* without limitation the rights to use, copy, modify, merge, publish,    */
++/* distribute, sublicense, and/or sell copies of the Software, and to     */
++/* permit persons to whom the Software is furnished to do so, subject to  */
++/* the following conditions:                                              */
++/*                                                                        */
++/* The above copyright notice and this permission notice shall be         */
++/* included in all copies or substantial portions of the Software.        */
++/*                                                                        */
++/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
++/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
++/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
++/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
++/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
++/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
++/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
++/**************************************************************************/
++
++#pragma once
++
++/**
++ * @file gdscript_token_padding.h
++ *
++ * Temporary RAH-X26 workaround: encode_variant() leaves the alignment padding of NodePath
++ * names unwritten, so exported GDScript tokens can contain stale memory. Remove this file
++ * and its call once encode_variant() zeroes that padding.
++ */
++
++#include "core/io/compression.h"
++#include "core/io/marshalls.h"
++
++/// Zeroes the NodePath padding in a binary token file made by the built-in GDScript exporter.
++/// @p r_file is only modified when a padding byte has to change, and never on failure.
++inline Error normalize_gdscript_node_paths(Vector<uint8_t> &r_file) {
++	constexpr uint32_t TOKENIZER_VERSION = 104; // GDScriptTokenizerBuffer::TOKENIZER_VERSION.
++	constexpr int64_t FILE_HEADER_SIZE = 12; // Magic, version, decompressed size (0 if uncompressed).
++	constexpr int64_t CONTENTS_HEADER_SIZE = 16; // Identifier, constant, line and token counts.
++
++	ERR_FAIL_COND_V(r_file.size() < FILE_HEADER_SIZE || memcmp(r_file.ptr(), "GDSC", 4) != 0, ERR_INVALID_DATA);
++	ERR_FAIL_COND_V(decode_uint32(r_file.ptr() + 4) != TOKENIZER_VERSION, ERR_INVALID_DATA);
++
++	const uint32_t decompressed_size = decode_uint32(r_file.ptr() + 8);
++	const bool compressed = decompressed_size != 0;
++	Vector<uint8_t> contents;
++	if (compressed) {
++		ERR_FAIL_COND_V(decompressed_size > (uint32_t)INT32_MAX, ERR_INVALID_DATA);
++		ERR_FAIL_COND_V(contents.resize(decompressed_size) != OK, ERR_OUT_OF_MEMORY);
++		const int64_t result = Compression::decompress(contents.ptrw(), contents.size(), r_file.ptr() + FILE_HEADER_SIZE, r_file.size() - FILE_HEADER_SIZE, Compression::MODE_ZSTD);
++		ERR_FAIL_COND_V(result != contents.size(), ERR_INVALID_DATA);
++	} else {
++		contents = r_file.slice(FILE_HEADER_SIZE);
++	}
++
++	const int64_t size = contents.size();
++	ERR_FAIL_COND_V(size < CONTENTS_HEADER_SIZE || size > INT32_MAX, ERR_INVALID_DATA);
++	const uint32_t identifier_count = decode_uint32(contents.ptr());
++	const uint32_t constant_count = decode_uint32(contents.ptr() + 4);
++	int64_t pos = CONTENTS_HEADER_SIZE;
++
++	// Skip identifiers: a character count, then 4 bytes per character.
++	for (uint32_t i = 0; i < identifier_count; i++) {
++		ERR_FAIL_COND_V(size - pos < 4, ERR_INVALID_DATA);
++		const int64_t length = int64_t(decode_uint32(contents.ptr() + pos)) * 4;
++		pos += 4;
++		ERR_FAIL_COND_V(length > size - pos, ERR_INVALID_DATA);
++		pos += length;
++	}
++
++	// Constants are literal tokens, so a NodePath is never nested in a container.
++	bool changed = false;
++	for (uint32_t i = 0; i < constant_count; i++) {
++		Variant constant;
++		int length = 0;
++		Error err = decode_variant(constant, contents.ptr() + pos, int(size - pos), &length, false);
++		ERR_FAIL_COND_V(err != OK, err);
++		ERR_FAIL_COND_V(length <= 0 || length > size - pos, ERR_INVALID_DATA);
++
++		if (constant.get_type() == Variant::NODE_PATH) {
++			// Walk the original length-prefixed UTF-8 strings so even a leading BOM stays intact.
++			const int64_t end = pos + length;
++			int64_t cursor = pos + 16; // Type, name count, subname count, flags.
++			while (cursor < end) {
++				ERR_FAIL_COND_V(end - cursor < 4, ERR_INVALID_DATA);
++				cursor += 4 + int64_t(decode_uint32(contents.ptr() + cursor));
++				ERR_FAIL_COND_V(cursor > end, ERR_INVALID_DATA);
++				while (cursor % 4 != 0) {
++					ERR_FAIL_COND_V(cursor >= end, ERR_INVALID_DATA);
++					if (contents[cursor] != 0) {
++						contents.write[cursor] = 0;
++						changed = true;
++					}
++					cursor++;
++				}
++			}
++		}
++		pos += length;
++	}
++
++	if (!changed) {
++		return OK;
++	}
++
++	if (compressed) {
++		Vector<uint8_t> packed;
++		ERR_FAIL_COND_V(packed.resize(Compression::get_max_compressed_buffer_size(size, Compression::MODE_ZSTD)) != OK, ERR_OUT_OF_MEMORY);
++		const int64_t packed_size = Compression::compress(packed.ptrw(), contents.ptr(), size, Compression::MODE_ZSTD);
++		ERR_FAIL_COND_V(packed_size <= 0 || packed_size > packed.size(), ERR_CANT_CREATE);
++		packed.resize(packed_size);
++		contents = packed;
++	}
++
++	// The file header still applies: the size of the decompressed contents is the same.
++	Vector<uint8_t> file = r_file.slice(0, FILE_HEADER_SIZE);
++	file.append_array(contents);
++	r_file = file;
++	return OK;
++}

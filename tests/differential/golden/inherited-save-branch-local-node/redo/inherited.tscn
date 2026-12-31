@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://ofdlq8liyd35"]
+
+[ext_resource type="PackedScene" path="res://base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://cuel3nmuj46wq" path="res://inherited_own.tscn" id="2_suymu"]
+
+[node name="Base" instance=ExtResource("1_base")]
+
+[node name="Own" parent="Inherited1" index="0" instance=ExtResource("2_suymu")]
+position = Vector2(21, 22)

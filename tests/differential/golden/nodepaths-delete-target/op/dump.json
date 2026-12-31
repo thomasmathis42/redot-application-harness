@@ -1,0 +1,151 @@
+{
+ "files": {
+  "res://nodepaths.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_script",
+     "path": "res://scripts/nodepaths.gd",
+     "resource_uid": "uid://h54g6gwptvok",
+     "uid": "uid://h54g6gwptvok"
+    },
+    {
+     "id": "2_resource_script",
+     "path": "res://scripts/path_resource.gd",
+     "resource_uid": "uid://d0vrrrtfqq543",
+     "uid": "uid://d0vrrrtfqq543"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [
+      "node_target"
+     ],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "NodePaths",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "literal_path": "NodePath(\"Target\")",
+      "mapping": {
+       "dictionary": [
+        [
+         "\"nested\"",
+         {
+          "array": [
+           "NodePath(\"\")"
+          ],
+          "element_class": "",
+          "element_script": "null",
+          "element_type": 0
+         }
+        ],
+        [
+         "\"target\"",
+         "NodePath(\"\")"
+        ]
+       ],
+       "key_class": "",
+       "key_script": "null",
+       "key_type": 0,
+       "value_class": "",
+       "value_script": "null",
+       "value_type": 0
+      },
+      "node_target": "NodePath(\"\")",
+      "path_resource": {
+       "properties": {
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": {
+         "ext": "res://scripts/path_resource.gd"
+        },
+        "target": "NodePath(\"\")"
+       },
+       "sub": "Resource"
+      },
+      "script": {
+       "ext": "res://scripts/nodepaths.gd"
+      },
+      "targets": {
+       "array": [
+        "NodePath(\"\")",
+        "NodePath(\"Group\")"
+       ],
+       "element_class": "",
+       "element_script": "null",
+       "element_type": 22
+      }
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Group",
+     "owner_path": ".",
+     "path": "./Group",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Remote",
+     "owner_path": ".",
+     "path": "./Remote",
+     "properties": {
+      "update_position": "false",
+      "update_rotation": "false",
+      "update_scale": "false"
+     },
+     "type": "RemoteTransform2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "NodePaths",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Group",
+     "owner_path": ".",
+     "path": "Group",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Remote",
+     "owner_path": ".",
+     "path": "Remote",
+     "type": "RemoteTransform2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://cinxpbcg08fan"
+  }
+ },
+ "schema_version": 1
+}

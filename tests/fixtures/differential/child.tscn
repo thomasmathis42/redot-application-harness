@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="Child" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(3, 4)
+
+[node name="Marker" type="Marker2D" parent="." groups=["markers"]]
+unique_name_in_owner = true
+position = Vector2(8, 9)

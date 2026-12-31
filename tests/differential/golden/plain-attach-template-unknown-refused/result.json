@@ -1,0 +1,47 @@
+{
+  "case": "plain-attach-template-unknown-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "template_not_found",
+        "message": "RAH guard: the dialog offers no such template",
+        "op": "attach_script",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "attach_script",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "cef29d3130c4859d171d0b4378745ecee2467bc6238bb3bb4930a7fe6db552a5"
+}

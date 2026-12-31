@@ -1,0 +1,47 @@
+{
+  "case": "keys-move-before-zero-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "guard": "time_out_of_range",
+        "message": "RAH guard: a key would move before 0",
+        "op": "animation_key_move",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_move",
+  "problems": [],
+  "scene": "res://keys.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "b48bdfb5ec75ca8a9457f7bc1388e8baacb8bc59ba0161cb9ad679f4a0ce93bc"
+}

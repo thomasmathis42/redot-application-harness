@@ -1,0 +1,125 @@
+[gd_scene load_steps=16 format=3 uid="uid://k0f5nsajb44m"]
+
+[ext_resource type="Texture2D" uid="uid://dlpguoitugkoy" path="res://blob.png" id="1_blob"]
+[ext_resource type="Texture2D" uid="uid://bk2h40f3r5bcm" path="res://sheet.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://cg61j6et25i4t" path="res://islands.png" id="3_islands"]
+[ext_resource type="Texture2D" uid="uid://bdtwlg83mvwre" path="res://clear.png" id="4_clear"]
+[ext_resource type="Texture2D" uid="uid://2e74utcj1jwa" path="res://soft.png" id="5_soft"]
+[ext_resource type="PackedScene" path="res://holder.tscn" id="6_holder"]
+[ext_resource type="PackedScene" path="res://sprite_unit.tscn" id="7_unit"]
+[ext_resource type="PackedScene" path="res://animated_unit.tscn" id="8_animated"]
+[ext_resource type="SpriteFrames" uid="uid://br6nmm7ba54p8" path="res://frames.tres" id="9_frames"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cell"]
+atlas = ExtResource("2_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_p"]
+size = Vector2(32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b"]
+atlas = ExtResource("2_sheet")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_walker"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_b0m10"]
+polygon = PackedVector2Array(-5, -14, -5, -12.3, -5.5, -12, -8.2, -12, -12.1, -5, -14.6, -5, -12, 5, -12, 8, -3.6000004, 14, 3.8999996, 14, 11.9, 5, 14.6, 5, 12, -5, 12, -8.2, 5, -12.2, 5, -14)
+
+[node name="Art" type="Node2D"]
+
+[node name="Centered" type="Sprite2D" parent="."]
+position = Vector2(10, 20)
+texture = ExtResource("1_blob")
+
+[node name="Offset" type="Sprite2D" parent="."]
+position = Vector2(40, 10)
+texture = ExtResource("1_blob")
+offset = Vector2(6, -4)
+
+[node name="Flipped" type="Sprite2D" parent="."]
+position = Vector2(70, 10)
+texture = ExtResource("1_blob")
+flip_h = true
+
+[node name="Frames" type="Sprite2D" parent="."]
+position = Vector2(100, 10)
+texture = ExtResource("2_sheet")
+hframes = 4
+vframes = 2
+frame = 5
+
+[node name="Region" type="Sprite2D" parent="."]
+position = Vector2(130, 10)
+texture = ExtResource("1_blob")
+region_enabled = true
+region_rect = Rect2(4, 4, 24, 24)
+
+[node name="Atlas" type="Sprite2D" parent="."]
+position = Vector2(160, 10)
+texture = SubResource("AtlasTexture_cell")
+
+[node name="Placeholder" type="Sprite2D" parent="."]
+texture = SubResource("PlaceholderTexture2D_p")
+
+[node name="Empty" type="Sprite2D" parent="."]
+
+[node name="Islands" type="Sprite2D" parent="."]
+texture = ExtResource("3_islands")
+
+[node name="ClearArt" type="Sprite2D" parent="."]
+texture = ExtResource("4_clear")
+
+[node name="Soft" type="Sprite2D" parent="."]
+texture = ExtResource("5_soft")
+
+[node name="Marker" type="Node2D" parent="."]
+
+[node name="Holder" parent="." instance=ExtResource("6_holder")]
+
+[node name="HolderEditable" parent="." instance=ExtResource("6_holder")]
+
+[node name="Unit" parent="." instance=ExtResource("7_unit")]
+position = Vector2(5, 6)
+
+[node name="Walker" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_walker")
+animation = &"walk"
+
+[node name="External" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("9_frames")
+animation = &"walk"
+
+[node name="Bare" type="AnimatedSprite2D" parent="."]
+
+[node name="InstancedFrames" parent="." instance=ExtResource("8_animated")]
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+position = Vector2(10, 20)
+occluder = SubResource("OccluderPolygon2D_b0m10")
+
+[editable path="HolderEditable"]

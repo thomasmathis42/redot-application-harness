@@ -1,0 +1,78 @@
+{
+  "case": "art-frames-add-other-animation",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "edited_before": "walk",
+        "op": "sprite_frames_pick",
+        "status": "done"
+      },
+      {
+        "frames_added": 2,
+        "grid": [
+          4,
+          2,
+          16,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        "op": "sprite_frames_add",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Change Animation",
+            "Add Frame"
+          ],
+          "position": 1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Walker"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "sprite_frames_add_from_sheet",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "e7e86564bed65d4520551abcc2c49ce7b724430ffbf8ad478a473711f3b55a17"
+}

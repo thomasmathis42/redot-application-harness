@@ -1,0 +1,65 @@
+{
+  "case": "files-move-sibling-addon-with-bridge",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://addons/rah_extra/data.json",
+        "res://addons/rah_extra/plugin.cfg",
+        "res://addons/rah_extra/plugin.gd",
+        "res://addons/rah_extra/plugin.gd.uid"
+      ],
+      "files": [
+        "res://legacy/rah_extra/data.json",
+        "res://legacy/rah_extra/plugin.cfg",
+        "res://legacy/rah_extra/plugin.gd",
+        "res://legacy/rah_extra/plugin.gd.uid",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "d2c98d06c15b606eab49ae54d0b2250b295a07d3ec7d5ae8b6c3b29804db4227"
+}

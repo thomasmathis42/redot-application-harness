@@ -1,0 +1,64 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "orchestrator",
+  "op": "about_dialog",
+  "description": "Opens Help > About Redot Node Scripting in the orchestration editor and closes the dialog.",
+  "mode": "golden",
+  "declared_read_only": true,
+  "requires": [],
+  "roots": {
+    "$editor": {
+      "kind": "main",
+      "class": "OrchestratorWindowWrapper"
+    }
+  },
+  "editor_state": {
+    "main_screen": "Redot Node Scripting"
+  },
+  "steps": [
+    {
+      "action": "menu",
+      "target": {
+        "root": "$editor",
+        "class": "MenuButton",
+        "text": "Help"
+      },
+      "item": "About Redot Node Scripting"
+    }
+  ],
+  "dialogs": [
+    {
+      "class": "AcceptDialog",
+      "title": "About Redot Node Scripting",
+      "owner": "addon",
+      "button": "ok"
+    }
+  ],
+  "samples": [
+    {
+      "name": "default"
+    }
+  ],
+  "expect": {
+    "files": {
+      "added": [],
+      "changed": [],
+      "deleted": []
+    },
+    "history": {},
+    "settings": [],
+    "log": {
+      "errors": []
+    },
+    "dialogs_seen": [
+      {
+        "class": "OrchestratorAboutDialog",
+        "title": "About Redot Node Scripting",
+        "handler": 0
+      }
+    ],
+    "undo_check": "n/a",
+    "idempotent": true
+  }
+}

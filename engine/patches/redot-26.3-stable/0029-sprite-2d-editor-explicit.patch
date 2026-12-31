@@ -1,0 +1,442 @@
+RAH patch: Explicit-argument forms of the Sprite2D editor's art commands
+
+Source: official redot-26.3-stable Sprite2D editor handlers; extraction.
+Defect log: RAH-X15.
+Scope: editor-only; the Sprite2D editor's own handlers call the same code with the same dialogs, text and undo.
+Expected differences: none in successful editor operations.
+The preview computation moves out of _update_mesh_data into compute_art_geometry (the sprite, the command and the three settings are arguments, the result is an ArtGeometry), the two refusals shown before the dialog opens move into get_conversion_error (the scene root is an optional argument, so a sprite of a scene tab that is not the active one, which is not in the tree, can be checked), and the Create button's four commands take the sprite and the geometry and return the error text instead of opening the error dialog (create_from_geometry). The dialog's controls, selected command and preview members are never read by the explicit forms. The Menu enum becomes public, and the plugin gets get_sprite_editor().
+
+diff --git a/editor/scene/2d/sprite_2d_editor_plugin.cpp b/editor/scene/2d/sprite_2d_editor_plugin.cpp
+--- a/editor/scene/2d/sprite_2d_editor_plugin.cpp
++++ b/editor/scene/2d/sprite_2d_editor_plugin.cpp
+@@ -141,15 +141,24 @@ void Sprite2DEditor::_menu_option(int p_option) {
+ 	}
+ }
+ 
+-void Sprite2DEditor::_popup_debug_uv_dialog() {
++String Sprite2DEditor::get_conversion_error(const Sprite2D *p_sprite, const Node *p_edited_scene_root) {
++	// A sprite of a scene tab that is not the active one is not in the tree; its scene's root is passed in.
++	if (!p_edited_scene_root && p_sprite->get_tree()) {
++		p_edited_scene_root = p_sprite->get_tree()->get_edited_scene_root();
++	}
+ 	String error_message;
+-	if (node->get_owner() != get_tree()->get_edited_scene_root() && node != get_tree()->get_edited_scene_root()) {
++	if (p_sprite->get_owner() != p_edited_scene_root && p_sprite != p_edited_scene_root) {
+ 		error_message = TTR("Can't convert a sprite from a foreign scene.");
+ 	}
+-	Ref<Texture2D> texture = node->get_texture();
++	Ref<Texture2D> texture = p_sprite->get_texture();
+ 	if (texture.is_null()) {
+ 		error_message = TTR("Can't convert an empty sprite to mesh.");
+ 	}
++	return error_message;
++}
++
++void Sprite2DEditor::_popup_debug_uv_dialog() {
++	const String error_message = get_conversion_error(node);
+ 
+ 	if (!error_message.is_empty()) {
+ 		err_dialog->set_text(error_message);
+@@ -164,51 +173,52 @@ void Sprite2DEditor::_popup_debug_uv_dialog() {
+ 	debug_uv->queue_redraw();
+ }
+ 
+-void Sprite2DEditor::_update_mesh_data() {
+-	ERR_FAIL_NULL(node);
+-	Ref<Texture2D> texture = node->get_texture();
+-	ERR_FAIL_COND(texture.is_null());
++Error Sprite2DEditor::compute_art_geometry(const Sprite2D *p_sprite, Menu p_menu, float p_simplification, int p_shrink, int p_grow, ArtGeometry &r_geometry) {
++	ERR_FAIL_NULL_V(p_sprite, ERR_INVALID_PARAMETER);
++	Ref<Texture2D> texture = p_sprite->get_texture();
++	ERR_FAIL_COND_V(texture.is_null(), ERR_INVALID_PARAMETER);
+ 	Ref<Image> image = texture->get_image();
+-	ERR_FAIL_COND(image.is_null());
++	ERR_FAIL_COND_V(image.is_null(), ERR_UNAVAILABLE);
+ 
+ 	if (image->is_compressed()) {
+ 		image->decompress();
+ 	}
+ 
+-	Rect2 rect = node->is_region_enabled() ? node->get_region_rect() : Rect2(Point2(), image->get_size());
+-	rect.size /= Vector2(node->get_hframes(), node->get_vframes());
+-	rect.position += node->get_frame_coords() * rect.size;
++	Rect2 rect = p_sprite->is_region_enabled() ? p_sprite->get_region_rect() : Rect2(Point2(), image->get_size());
++	rect.size /= Vector2(p_sprite->get_hframes(), p_sprite->get_vframes());
++	rect.position += p_sprite->get_frame_coords() * rect.size;
+ 
+ 	Ref<BitMap> bm;
+ 	bm.instantiate();
+ 	bm->create_from_image_alpha(image);
+ 
+-	int shrink = shrink_pixels->get_value();
++	int shrink = p_shrink;
+ 	if (shrink > 0) {
+ 		bm->shrink_mask(shrink, rect);
+ 	}
+ 
+-	int grow = grow_pixels->get_value();
++	int grow = p_grow;
+ 	if (grow > 0) {
+ 		bm->grow_mask(grow, rect);
+ 	}
+ 
+-	float epsilon = simplification->get_value();
++	float epsilon = p_simplification;
+ 
+ 	Vector<Vector<Vector2>> lines = bm->clip_opaque_to_polygons(rect, epsilon);
+ 
+-	uv_lines.clear();
+-
+-	computed_vertices.clear();
+-	computed_uv.clear();
+-	computed_indices.clear();
++	r_geometry = ArtGeometry();
++	r_geometry.rect = rect;
++	Vector<Vector2> &uv_lines = r_geometry.uv_lines;
++	Vector<Vector2> &computed_vertices = r_geometry.computed_vertices;
++	Vector<Vector2> &computed_uv = r_geometry.computed_uv;
++	Vector<int> &computed_indices = r_geometry.computed_indices;
+ 
+ 	Size2 img_size = image->get_size();
+ 	for (int i = 0; i < lines.size(); i++) {
+ 		lines.write[i] = expand(lines[i], rect, epsilon);
+ 	}
+ 
+-	if (selected_menu_item == MENU_OPTION_CONVERT_TO_MESH_2D) {
++	if (p_menu == MENU_OPTION_CONVERT_TO_MESH_2D) {
+ 		for (int j = 0; j < lines.size(); j++) {
+ 			int index_ofs = computed_vertices.size();
+ 
+@@ -216,14 +226,14 @@ void Sprite2DEditor::_update_mesh_data() {
+ 				Vector2 vtx = lines[j][i];
+ 				computed_uv.push_back((vtx + rect.position) / img_size);
+ 
+-				if (node->is_flipped_h()) {
++				if (p_sprite->is_flipped_h()) {
+ 					vtx.x = rect.size.x - vtx.x;
+ 				}
+-				if (node->is_flipped_v()) {
++				if (p_sprite->is_flipped_v()) {
+ 					vtx.y = rect.size.y - vtx.y;
+ 				}
+-				vtx += node->get_offset();
+-				if (node->is_centered()) {
++				vtx += p_sprite->get_offset();
++				if (p_sprite->is_centered()) {
+ 					vtx -= rect.size / 2.0;
+ 				}
+ 
+@@ -245,10 +255,10 @@ void Sprite2DEditor::_update_mesh_data() {
+ 		}
+ 	}
+ 
+-	outline_lines.clear();
+-	computed_outline_lines.clear();
++	Vector<Vector<Vector2>> &outline_lines = r_geometry.outline_lines;
++	Vector<Vector<Vector2>> &computed_outline_lines = r_geometry.computed_outline_lines;
+ 
+-	if (selected_menu_item == MENU_OPTION_CONVERT_TO_POLYGON_2D || selected_menu_item == MENU_OPTION_CREATE_COLLISION_POLY_2D || selected_menu_item == MENU_OPTION_CREATE_LIGHT_OCCLUDER_2D) {
++	if (p_menu == MENU_OPTION_CONVERT_TO_POLYGON_2D || p_menu == MENU_OPTION_CREATE_COLLISION_POLY_2D || p_menu == MENU_OPTION_CREATE_LIGHT_OCCLUDER_2D) {
+ 		outline_lines.resize(lines.size());
+ 		computed_outline_lines.resize(lines.size());
+ 		for (int pi = 0; pi < lines.size(); pi++) {
+@@ -262,17 +272,17 @@ void Sprite2DEditor::_update_mesh_data() {
+ 				Vector2 vtx = lines[pi][i];
+ 				ol.write[i] = vtx + rect.position;
+ 
+-				if (node->is_flipped_h()) {
++				if (p_sprite->is_flipped_h()) {
+ 					vtx.x = rect.size.x - vtx.x;
+ 				}
+-				if (node->is_flipped_v()) {
++				if (p_sprite->is_flipped_v()) {
+ 					vtx.y = rect.size.y - vtx.y;
+ 				}
+ 				// Don't bake offset to Polygon2D which has offset property.
+-				if (selected_menu_item != MENU_OPTION_CONVERT_TO_POLYGON_2D) {
+-					vtx += node->get_offset();
++				if (p_menu != MENU_OPTION_CONVERT_TO_POLYGON_2D) {
++					vtx += p_sprite->get_offset();
+ 				}
+-				if (node->is_centered()) {
++				if (p_sprite->is_centered()) {
+ 					vtx -= rect.size / 2.0;
+ 				}
+ 
+@@ -284,31 +294,63 @@ void Sprite2DEditor::_update_mesh_data() {
+ 		}
+ 	}
+ 
++	return OK;
++}
++
++void Sprite2DEditor::_update_mesh_data() {
++	ERR_FAIL_NULL(node);
++	ArtGeometry geometry;
++	if (compute_art_geometry(node, selected_menu_item, simplification->get_value(), shrink_pixels->get_value(), grow_pixels->get_value(), geometry) != OK) {
++		return;
++	}
++
++	uv_lines = geometry.uv_lines;
++	outline_lines = geometry.outline_lines;
++	computed_outline_lines = geometry.computed_outline_lines;
++	computed_vertices = geometry.computed_vertices;
++	computed_uv = geometry.computed_uv;
++	computed_indices = geometry.computed_indices;
++
+ 	debug_uv->queue_redraw();
+ }
+ 
+ void Sprite2DEditor::_create_node() {
+-	switch (selected_menu_item) {
++	ArtGeometry geometry;
++	geometry.uv_lines = uv_lines;
++	geometry.outline_lines = outline_lines;
++	geometry.computed_outline_lines = computed_outline_lines;
++	geometry.computed_vertices = computed_vertices;
++	geometry.computed_uv = computed_uv;
++	geometry.computed_indices = computed_indices;
++
++	const String error = create_from_geometry(node, selected_menu_item, geometry);
++	if (!error.is_empty()) {
++		err_dialog->set_text(error);
++		err_dialog->popup_centered();
++	}
++}
++
++String Sprite2DEditor::create_from_geometry(Sprite2D *p_sprite, Menu p_menu, const ArtGeometry &p_geometry) {
++	switch (p_menu) {
+ 		case MENU_OPTION_CONVERT_TO_MESH_2D: {
+-			_convert_to_mesh_2d_node();
++			return _convert_to_mesh_2d_node(p_sprite, p_geometry);
+ 		} break;
+ 		case MENU_OPTION_CONVERT_TO_POLYGON_2D: {
+-			_convert_to_polygon_2d_node();
++			return _convert_to_polygon_2d_node(p_sprite, p_geometry);
+ 		} break;
+ 		case MENU_OPTION_CREATE_COLLISION_POLY_2D: {
+-			_create_collision_polygon_2d_node();
++			return _create_collision_polygon_2d_node(p_sprite, p_geometry);
+ 		} break;
+ 		case MENU_OPTION_CREATE_LIGHT_OCCLUDER_2D: {
+-			_create_light_occluder_2d_node();
++			return _create_light_occluder_2d_node(p_sprite, p_geometry);
+ 		} break;
+ 	}
++	return String();
+ }
+ 
+-void Sprite2DEditor::_convert_to_mesh_2d_node() {
+-	if (computed_vertices.size() < 3) {
+-		err_dialog->set_text(TTR("Invalid geometry, can't replace by mesh."));
+-		err_dialog->popup_centered();
+-		return;
++String Sprite2DEditor::_convert_to_mesh_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry) {
++	if (p_geometry.computed_vertices.size() < 3) {
++		return TTR("Invalid geometry, can't replace by mesh.");
+ 	}
+ 
+ 	Ref<ArrayMesh> mesh;
+@@ -316,9 +358,9 @@ void Sprite2DEditor::_convert_to_mesh_2d_node() {
+ 
+ 	Array a;
+ 	a.resize(Mesh::ARRAY_MAX);
+-	a[Mesh::ARRAY_VERTEX] = computed_vertices;
+-	a[Mesh::ARRAY_TEX_UV] = computed_uv;
+-	a[Mesh::ARRAY_INDEX] = computed_indices;
++	a[Mesh::ARRAY_VERTEX] = p_geometry.computed_vertices;
++	a[Mesh::ARRAY_TEX_UV] = p_geometry.computed_uv;
++	a[Mesh::ARRAY_INDEX] = p_geometry.computed_indices;
+ 
+ 	mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a, Array(), Dictionary(), Mesh::ARRAY_FLAG_USE_2D_VERTICES);
+ 
+@@ -326,23 +368,24 @@ void Sprite2DEditor::_convert_to_mesh_2d_node() {
+ 	mesh_instance->set_mesh(mesh);
+ 
+ 	EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+-	ur->create_action(TTR("Convert to MeshInstance2D"), UndoRedo::MERGE_DISABLE, node);
+-	SceneTreeDock::get_singleton()->replace_node(node, mesh_instance);
++	ur->create_action(TTR("Convert to MeshInstance2D"), UndoRedo::MERGE_DISABLE, p_sprite);
++	SceneTreeDock::get_singleton()->replace_node(p_sprite, mesh_instance);
+ 	ur->commit_action(false);
++	return String();
+ }
+ 
+-void Sprite2DEditor::_convert_to_polygon_2d_node() {
+-	if (computed_outline_lines.is_empty()) {
+-		err_dialog->set_text(TTR("Invalid geometry, can't create polygon."));
+-		err_dialog->popup_centered();
+-		return;
++String Sprite2DEditor::_convert_to_polygon_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry) {
++	const Vector<Vector<Vector2>> &outlines = p_geometry.computed_outline_lines;
++	const Vector<Vector<Vector2>> &uv_outlines = p_geometry.outline_lines;
++	if (outlines.is_empty()) {
++		return TTR("Invalid geometry, can't create polygon.");
+ 	}
+ 
+ 	Polygon2D *polygon_2d_instance = memnew(Polygon2D);
+ 
+ 	int total_point_count = 0;
+-	for (int i = 0; i < computed_outline_lines.size(); i++) {
+-		total_point_count += computed_outline_lines[i].size();
++	for (int i = 0; i < outlines.size(); i++) {
++		total_point_count += outlines[i].size();
+ 	}
+ 
+ 	PackedVector2Array polygon;
+@@ -356,11 +399,11 @@ void Sprite2DEditor::_convert_to_polygon_2d_node() {
+ 	int current_point_index = 0;
+ 
+ 	Array polys;
+-	polys.resize(computed_outline_lines.size());
++	polys.resize(outlines.size());
+ 
+-	for (int i = 0; i < computed_outline_lines.size(); i++) {
+-		Vector<Vector2> outline = computed_outline_lines[i];
+-		Vector<Vector2> uv_outline = outline_lines[i];
++	for (int i = 0; i < outlines.size(); i++) {
++		Vector<Vector2> outline = outlines[i];
++		Vector<Vector2> uv_outline = uv_outlines[i];
+ 
+ 		PackedInt32Array pia;
+ 		pia.resize(outline.size());
+@@ -381,42 +424,42 @@ void Sprite2DEditor::_convert_to_polygon_2d_node() {
+ 	polygon_2d_instance->set_polygons(polys);
+ 
+ 	EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+-	ur->create_action(TTR("Convert to Polygon2D"), UndoRedo::MERGE_DISABLE, node);
+-	SceneTreeDock::get_singleton()->replace_node(node, polygon_2d_instance);
++	ur->create_action(TTR("Convert to Polygon2D"), UndoRedo::MERGE_DISABLE, p_sprite);
++	SceneTreeDock::get_singleton()->replace_node(p_sprite, polygon_2d_instance);
+ 	ur->commit_action(false);
++	return String();
+ }
+ 
+-void Sprite2DEditor::_create_collision_polygon_2d_node() {
+-	if (computed_outline_lines.is_empty()) {
+-		err_dialog->set_text(TTR("Invalid geometry, can't create collision polygon."));
+-		err_dialog->popup_centered();
+-		return;
++String Sprite2DEditor::_create_collision_polygon_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry) {
++	const Vector<Vector<Vector2>> &outlines = p_geometry.computed_outline_lines;
++	if (outlines.is_empty()) {
++		return TTR("Invalid geometry, can't create collision polygon.");
+ 	}
+ 
+-	for (int i = 0; i < computed_outline_lines.size(); i++) {
+-		Vector<Vector2> outline = computed_outline_lines[i];
++	for (int i = 0; i < outlines.size(); i++) {
++		Vector<Vector2> outline = outlines[i];
+ 
+ 		CollisionPolygon2D *collision_polygon_2d_instance = memnew(CollisionPolygon2D);
+ 		collision_polygon_2d_instance->set_polygon(outline);
+ 
+ 		EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+-		ur->create_action(TTR("Create CollisionPolygon2D Sibling"), UndoRedo::MERGE_DISABLE, node);
+-		ur->add_do_method(this, "_add_as_sibling_or_child", node, collision_polygon_2d_instance);
++		ur->create_action(TTR("Create CollisionPolygon2D Sibling"), UndoRedo::MERGE_DISABLE, p_sprite);
++		ur->add_do_method(this, "_add_as_sibling_or_child", p_sprite, collision_polygon_2d_instance);
+ 		ur->add_do_reference(collision_polygon_2d_instance);
+-		ur->add_undo_method(node != get_tree()->get_edited_scene_root() ? node->get_parent() : get_tree()->get_edited_scene_root(), "remove_child", collision_polygon_2d_instance);
++		ur->add_undo_method(p_sprite != get_tree()->get_edited_scene_root() ? p_sprite->get_parent() : get_tree()->get_edited_scene_root(), "remove_child", collision_polygon_2d_instance);
+ 		ur->commit_action();
+ 	}
++	return String();
+ }
+ 
+-void Sprite2DEditor::_create_light_occluder_2d_node() {
+-	if (computed_outline_lines.is_empty()) {
+-		err_dialog->set_text(TTR("Invalid geometry, can't create light occluder."));
+-		err_dialog->popup_centered();
+-		return;
++String Sprite2DEditor::_create_light_occluder_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry) {
++	const Vector<Vector<Vector2>> &outlines = p_geometry.computed_outline_lines;
++	if (outlines.is_empty()) {
++		return TTR("Invalid geometry, can't create light occluder.");
+ 	}
+ 
+-	for (int i = 0; i < computed_outline_lines.size(); i++) {
+-		Vector<Vector2> outline = computed_outline_lines[i];
++	for (int i = 0; i < outlines.size(); i++) {
++		Vector<Vector2> outline = outlines[i];
+ 
+ 		Ref<OccluderPolygon2D> polygon;
+ 		polygon.instantiate();
+@@ -433,12 +476,13 @@ void Sprite2DEditor::_create_light_occluder_2d_node() {
+ 		light_occluder_2d_instance->set_occluder_polygon(polygon);
+ 
+ 		EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
+-		ur->create_action(TTR("Create LightOccluder2D Sibling"), UndoRedo::MERGE_DISABLE, node);
+-		ur->add_do_method(this, "_add_as_sibling_or_child", node, light_occluder_2d_instance);
++		ur->create_action(TTR("Create LightOccluder2D Sibling"), UndoRedo::MERGE_DISABLE, p_sprite);
++		ur->add_do_method(this, "_add_as_sibling_or_child", p_sprite, light_occluder_2d_instance);
+ 		ur->add_do_reference(light_occluder_2d_instance);
+-		ur->add_undo_method(node != get_tree()->get_edited_scene_root() ? node->get_parent() : get_tree()->get_edited_scene_root(), "remove_child", light_occluder_2d_instance);
++		ur->add_undo_method(p_sprite != get_tree()->get_edited_scene_root() ? p_sprite->get_parent() : get_tree()->get_edited_scene_root(), "remove_child", light_occluder_2d_instance);
+ 		ur->commit_action();
+ 	}
++	return String();
+ }
+ 
+ void Sprite2DEditor::_add_as_sibling_or_child(Node *p_own_node, Node *p_new_node) {
+diff --git a/editor/scene/2d/sprite_2d_editor_plugin.h b/editor/scene/2d/sprite_2d_editor_plugin.h
+--- a/editor/scene/2d/sprite_2d_editor_plugin.h
++++ b/editor/scene/2d/sprite_2d_editor_plugin.h
+@@ -54,6 +54,7 @@ class ViewPanner;
+ class Sprite2DEditor : public Control {
+ 	GDCLASS(Sprite2DEditor, Control);
+ 
++public:
+ 	enum Menu {
+ 		MENU_OPTION_CONVERT_TO_MESH_2D,
+ 		MENU_OPTION_CONVERT_TO_POLYGON_2D,
+@@ -61,6 +62,26 @@ class Sprite2DEditor : public Control {
+ 		MENU_OPTION_CREATE_LIGHT_OCCLUDER_2D
+ 	};
+ 
++	// What the preview dialog computes for a sprite and a menu command (the members below it fills).
++	struct ArtGeometry {
++		Rect2 rect; // The sprite's frame in texture pixels.
++		Vector<Vector2> uv_lines;
++		Vector<Vector<Vector2>> outline_lines;
++		Vector<Vector<Vector2>> computed_outline_lines;
++		Vector<Vector2> computed_vertices;
++		Vector<Vector2> computed_uv;
++		Vector<int> computed_indices;
++	};
++
++	// The preview dialog's computation with the sprite and the three settings passed in.
++	static Error compute_art_geometry(const Sprite2D *p_sprite, Menu p_menu, float p_simplification, int p_shrink, int p_grow, ArtGeometry &r_geometry);
++	// The two refusals the dialog shows before it opens; empty when the sprite can be converted. The scene root is
++	// the sprite's own scene's; left out, it is the edited scene's (the sprite must then be in the tree).
++	static String get_conversion_error(const Sprite2D *p_sprite, const Node *p_edited_scene_root = nullptr);
++	// The Create button with an explicit sprite and geometry. Returns the error text the dialog would show.
++	String create_from_geometry(Sprite2D *p_sprite, Menu p_menu, const ArtGeometry &p_geometry);
++
++private:
+ 	HBoxContainer *top_hb = nullptr;
+ 
+ 	Menu selected_menu_item;
+@@ -110,10 +131,10 @@ class Sprite2DEditor : public Control {
+ 	void _update_mesh_data();
+ 
+ 	void _create_node();
+-	void _convert_to_mesh_2d_node();
+-	void _convert_to_polygon_2d_node();
+-	void _create_collision_polygon_2d_node();
+-	void _create_light_occluder_2d_node();
++	String _convert_to_mesh_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry);
++	String _convert_to_polygon_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry);
++	String _create_collision_polygon_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry);
++	String _create_light_occluder_2d_node(Sprite2D *p_sprite, const ArtGeometry &p_geometry);
+ 
+ 	void _add_as_sibling_or_child(Node *p_own_node, Node *p_new_node);
+ 
+@@ -143,6 +164,7 @@ public:
+ 	virtual void edit(Object *p_object) override;
+ 	virtual bool handles(Object *p_object) const override;
+ 	virtual void make_visible(bool p_visible) override;
++	Sprite2DEditor *get_sprite_editor() const { return sprite_editor; }
+ 
+ 	Sprite2DEditorPlugin();
+ };

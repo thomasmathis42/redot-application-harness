@@ -1,0 +1,236 @@
+RAH patch: The editor remembers which add-on put each control and tool menu item into it
+
+Source: official redot-26.3-stable EditorPlugin, EditorNode and EditorInspector; additions.
+Defect log: RAH-X20.
+Scope: editor-only; nothing the editor saves changes. No ClassDB binding, property or signal is added or changed.
+Expected differences: none; the editor looks and behaves as stock does, and the extension API (api gate) is identical.
+Stock Redot lets an add-on put controls into the docks, the bottom panel and the editor's other containers, add items to the Tools menu and add controls to the inspector, and keeps no record of which add-on did it: once a control is in the tree, nothing says whose it is. RAH's adapter recorder (M6d, M6D-D20) has to attribute a button or a menu item to the add-on that owns it before it drives it.
+EditorPlugin now keeps four tables of object IDs (never pointers): control -> owning EditorPlugin (filled by add_control_to_dock, add_control_to_bottom_panel and add_control_to_container, emptied by their remove_ counterparts), tool menu item name -> owning EditorPlugin (add_tool_menu_item and add_tool_submenu_item, emptied by remove_tool_menu_item), tool submenu -> owning EditorPlugin (add_tool_submenu_item) and inspector control -> owning EditorInspectorPlugin (filled by EditorInspector::_parse_added_editors for every property editor and custom control a plugin added). Plain C++ getters read them: EditorPlugin::get_control_owner, get_tool_menu_item_owner, get_tool_submenu_owner and get_inspector_control_owner (static, unbound); the setter for the inspector table is static as well. A lookup resolves the stored owner ID through ObjectDB, so an owner that is gone is never dereferenced (the entry is dropped); the destructor removes the entries of its own plugin, and a table of controls is swept of dead entries when it has grown to 4096. EditorNode::get_tool_menu() is a plain inline getter for the Tools menu. An item name alone never proves ownership: an add-on's items are the ones EditorNode added with the id EditorNode::TOOLS_CUSTOM (public), whose metadata is the add-on's Callable or whose submenu the add-on registered, and RAH only ever considers those, so a stock Tools item with the same label is never attributed to an add-on.
+
+diff --git a/editor/plugins/editor_plugin.h b/editor/plugins/editor_plugin.h
+--- a/editor/plugins/editor_plugin.h
++++ b/editor/plugins/editor_plugin.h
+@@ -166,6 +166,14 @@
+ 	void add_tool_submenu_item(const String &p_name, PopupMenu *p_submenu);
+ 	void remove_tool_menu_item(const String &p_name);
+ 
++	// RAH-X20: unbound provenance of the controls and tool menu items that add-ons put into the editor.
++	// Nothing here is bound to ClassDB or changes what the editor shows or does.
++	static EditorPlugin *get_control_owner(const Control *p_control);
++	static EditorPlugin *get_tool_menu_item_owner(const String &p_name);
++	static EditorPlugin *get_tool_submenu_owner(const PopupMenu *p_submenu);
++	static Object *get_inspector_control_owner(const Control *p_control);
++	static void set_inspector_control_owner(const Control *p_control, const Object *p_owner);
++
+ 	PopupMenu *get_export_as_menu();
+ 
+ 	void set_input_event_forwarding_always_enabled();
+@@ -267,6 +275,8 @@
+ 	/// Last function called when the plugin gets disabled in project settings.
+ 	/// Implement it to cleanup things from the project, such as unregister autoloads.
+ 	void disable_plugin();
++
++	~EditorPlugin();
+ };
+ 
+ VARIANT_ENUM_CAST(EditorPlugin::CustomControlContainer);
+diff --git a/editor/plugins/editor_plugin.cpp b/editor/plugins/editor_plugin.cpp
+--- a/editor/plugins/editor_plugin.cpp
++++ b/editor/plugins/editor_plugin.cpp
+@@ -87,23 +87,130 @@
+ 	EditorNode::get_singleton()->get_project_settings()->get_autoload_settings()->autoload_remove(p_name);
+ }
+ 
++// RAH-X20: which add-on put which control or tool menu item into the editor. The maps hold object IDs, never pointers:
++// an entry whose control or owner is gone is dropped by the lookup that finds it.
++static HashMap<ObjectID, ObjectID> rah_control_owners;
++static HashMap<String, ObjectID> rah_tool_menu_item_owners;
++static HashMap<ObjectID, ObjectID> rah_inspector_control_owners;
++static HashMap<ObjectID, ObjectID> rah_tool_submenu_owners;
++
++static void _rah_prune_control_owners(HashMap<ObjectID, ObjectID> &r_owners) {
++	Vector<ObjectID> dead;
++	for (const KeyValue<ObjectID, ObjectID> &kv : r_owners) {
++		if (!ObjectDB::get_instance(kv.key) || !ObjectDB::get_instance(kv.value)) {
++			dead.push_back(kv.key);
++		}
++	}
++	for (const ObjectID &id : dead) {
++		r_owners.erase(id);
++	}
++}
++
++static void _rah_set_control_owner(HashMap<ObjectID, ObjectID> &r_owners, const Object *p_control, const Object *p_owner) {
++	ERR_FAIL_NULL(p_control);
++	ERR_FAIL_NULL(p_owner);
++	if (r_owners.size() >= 4096) {
++		// Stale entries (freed controls) are swept only when the map has grown large.
++		_rah_prune_control_owners(r_owners);
++	}
++	r_owners[p_control->get_instance_id()] = p_owner->get_instance_id();
++}
++
++static Object *_rah_get_control_owner(HashMap<ObjectID, ObjectID> &r_owners, const Object *p_control) {
++	if (!p_control) {
++		return nullptr;
++	}
++	HashMap<ObjectID, ObjectID>::Iterator it = r_owners.find(p_control->get_instance_id());
++	if (!it) {
++		return nullptr;
++	}
++	Object *owner = ObjectDB::get_instance(it->value);
++	if (!owner) {
++		r_owners.remove(it);
++	}
++	return owner;
++}
++
++EditorPlugin *EditorPlugin::get_control_owner(const Control *p_control) {
++	return Object::cast_to<EditorPlugin>(_rah_get_control_owner(rah_control_owners, p_control));
++}
++
++EditorPlugin *EditorPlugin::get_tool_menu_item_owner(const String &p_name) {
++	HashMap<String, ObjectID>::Iterator it = rah_tool_menu_item_owners.find(p_name);
++	if (!it) {
++		return nullptr;
++	}
++	EditorPlugin *owner = Object::cast_to<EditorPlugin>(ObjectDB::get_instance(it->value));
++	if (!owner) {
++		rah_tool_menu_item_owners.remove(it);
++	}
++	return owner;
++}
++
++EditorPlugin *EditorPlugin::get_tool_submenu_owner(const PopupMenu *p_submenu) {
++	return Object::cast_to<EditorPlugin>(_rah_get_control_owner(rah_tool_submenu_owners, p_submenu));
++}
++
++Object *EditorPlugin::get_inspector_control_owner(const Control *p_control) {
++	return _rah_get_control_owner(rah_inspector_control_owners, p_control);
++}
++
++void EditorPlugin::set_inspector_control_owner(const Control *p_control, const Object *p_owner) {
++	_rah_set_control_owner(rah_inspector_control_owners, p_control, p_owner);
++}
++
++EditorPlugin::~EditorPlugin() {
++	const ObjectID self = get_instance_id();
++	Vector<ObjectID> controls;
++	for (const KeyValue<ObjectID, ObjectID> &kv : rah_control_owners) {
++		if (kv.value == self) {
++			controls.push_back(kv.key);
++		}
++	}
++	for (const ObjectID &id : controls) {
++		rah_control_owners.erase(id);
++	}
++	Vector<ObjectID> submenus;
++	for (const KeyValue<ObjectID, ObjectID> &kv : rah_tool_submenu_owners) {
++		if (kv.value == self) {
++			submenus.push_back(kv.key);
++		}
++	}
++	for (const ObjectID &id : submenus) {
++		rah_tool_submenu_owners.erase(id);
++	}
++	Vector<String> items;
++	for (const KeyValue<String, ObjectID> &kv : rah_tool_menu_item_owners) {
++		if (kv.value == self) {
++			items.push_back(kv.key);
++		}
++	}
++	for (const String &name : items) {
++		rah_tool_menu_item_owners.erase(name);
++	}
++}
++
+ Button *EditorPlugin::add_control_to_bottom_panel(Control *p_control, const String &p_title, const Ref<Shortcut> &p_shortcut) {
+ 	ERR_FAIL_NULL_V(p_control, nullptr);
++	_rah_set_control_owner(rah_control_owners, p_control, this);
+ 	return EditorNode::get_bottom_panel()->add_item(p_title, p_control, p_shortcut);
+ }
+ 
+ void EditorPlugin::add_control_to_dock(DockSlot p_slot, Control *p_control, const Ref<Shortcut> &p_shortcut) {
+ 	ERR_FAIL_NULL(p_control);
++	_rah_set_control_owner(rah_control_owners, p_control, this);
+ 	EditorDockManager::get_singleton()->add_dock(p_control, String(), EditorDockManager::DockSlot(p_slot), p_shortcut);
+ }
+ 
+ void EditorPlugin::remove_control_from_docks(Control *p_control) {
+ 	ERR_FAIL_NULL(p_control);
++	rah_control_owners.erase(p_control->get_instance_id());
+ 	EditorDockManager::get_singleton()->remove_dock(p_control);
+ }
+ 
+ void EditorPlugin::remove_control_from_bottom_panel(Control *p_control) {
+ 	ERR_FAIL_NULL(p_control);
++	rah_control_owners.erase(p_control->get_instance_id());
+ 	EditorNode::get_bottom_panel()->remove_item(p_control);
+ }
+ 
+@@ -114,6 +221,7 @@
+ 
+ void EditorPlugin::add_control_to_container(CustomControlContainer p_location, Control *p_control) {
+ 	ERR_FAIL_NULL(p_control);
++	_rah_set_control_owner(rah_control_owners, p_control, this);
+ 
+ 	switch (p_location) {
+ 		case CONTAINER_TOOLBAR: {
+@@ -166,6 +274,7 @@
+ 
+ void EditorPlugin::remove_control_from_container(CustomControlContainer p_location, Control *p_control) {
+ 	ERR_FAIL_NULL(p_control);
++	rah_control_owners.erase(p_control->get_instance_id());
+ 
+ 	switch (p_location) {
+ 		case CONTAINER_TOOLBAR: {
+@@ -213,15 +322,19 @@
+ }
+ 
+ void EditorPlugin::add_tool_menu_item(const String &p_name, const Callable &p_callable) {
++	rah_tool_menu_item_owners[p_name] = get_instance_id();
+ 	EditorNode::get_singleton()->add_tool_menu_item(p_name, p_callable);
+ }
+ 
+ void EditorPlugin::add_tool_submenu_item(const String &p_name, PopupMenu *p_submenu) {
+ 	ERR_FAIL_NULL(p_submenu);
++	rah_tool_menu_item_owners[p_name] = get_instance_id();
++	_rah_set_control_owner(rah_tool_submenu_owners, p_submenu, this);
+ 	EditorNode::get_singleton()->add_tool_submenu_item(p_name, p_submenu);
+ }
+ 
+ void EditorPlugin::remove_tool_menu_item(const String &p_name) {
++	rah_tool_menu_item_owners.erase(p_name);
+ 	EditorNode::get_singleton()->remove_tool_menu_item(p_name);
+ }
+ 
+diff --git a/editor/editor_node.h b/editor/editor_node.h
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -1017,6 +1017,7 @@
+ 	void add_tool_menu_item(const String &p_name, const Callable &p_callback);
+ 	void add_tool_submenu_item(const String &p_name, PopupMenu *p_submenu);
+ 	void remove_tool_menu_item(const String &p_name);
++	PopupMenu *get_tool_menu() const { return tool_menu; } // RAH-X20, unbound.
+ 
+ 	PopupMenu *get_export_as_menu();
+ 
+diff --git a/editor/inspector/editor_inspector.cpp b/editor/inspector/editor_inspector.cpp
+--- a/editor/inspector/editor_inspector.cpp
++++ b/editor/inspector/editor_inspector.cpp
+@@ -53,6 +53,7 @@
+ #include "editor/inspector/editor_properties.h"
+ #include "editor/inspector/editor_property_name_processor.h"
+ #include "editor/inspector/multi_node_edit.h"
++#include "editor/plugins/editor_plugin.h"
+ #include "editor/script/script_editor_plugin.h"
+ #include "editor/settings/editor_feature_profile.h"
+ #include "editor/settings/editor_settings.h"
+@@ -3564,6 +3565,7 @@
+ 
+ void EditorInspector::_parse_added_editors(VBoxContainer *current_vbox, EditorInspectorSection *p_section, Ref<EditorInspectorPlugin> ped) {
+ 	for (const EditorInspectorPlugin::AddedEditor &F : ped->added_editors) {
++		EditorPlugin::set_inspector_control_owner(F.property_editor, ped.ptr()); // RAH-X20: unbound provenance.
+ 		EditorProperty *ep = Object::cast_to<EditorProperty>(F.property_editor);
+ 
+ 		if (ep && !F.properties.is_empty() && current_favorites.has(F.properties[0])) {

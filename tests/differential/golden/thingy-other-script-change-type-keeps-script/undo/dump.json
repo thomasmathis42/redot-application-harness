@@ -1,0 +1,49 @@
+{
+ "files": {
+  "res://thingy_other.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_script",
+     "path": "res://scripts/animated.gd",
+     "resource_uid": "uid://bn86xih33n66c",
+     "uid": "uid://bn86xih33n66c"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "ThingyOther",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "metadata/_custom_type_script": "\"uid://vg5jkiavvelx\"",
+      "script": {
+       "ext": "res://scripts/animated.gd"
+      }
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "ThingyOther",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://ont1cjddpl7g"
+  }
+ },
+ "schema_version": 1
+}

@@ -1,0 +1,149 @@
+RAH patch: Collect and perform file removal without showing the Remove dialog
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X11.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+DependencyRemoveDialog gets collect_removal() (what show() collects, returned as data) and remove_collected() (the body of ok_pressed(), with an option to delete permanently instead of using the system trash and with I/O errors returned instead of shown); show() and ok_pressed() delegate to them.
+
+diff --git a/editor/file_system/dependency_editor.cpp b/editor/file_system/dependency_editor.cpp
+--- a/editor/file_system/dependency_editor.cpp
++++ b/editor/file_system/dependency_editor.cpp
+@@ -39,6 +39,7 @@
+ #include "dependency_editor.h"
+ 
+ #include "core/config/project_settings.h"
++#include "core/io/dir_access.h"
+ #include "core/io/file_access.h"
+ #include "core/io/resource_loader.h"
+ #include "editor/editor_node.h"
+@@ -545,7 +546,7 @@ void DependencyRemoveDialog::_show_files_to_delete_list() {
+ 	}
+ }
+ 
+-void DependencyRemoveDialog::show(const Vector<String> &p_folders, const Vector<String> &p_files) {
++Vector<DependencyRemoveDialog::RemovedDependency> DependencyRemoveDialog::_collect_removal(const Vector<String> &p_folders, const Vector<String> &p_files) {
+ 	all_remove_files.clear();
+ 	dirs_to_delete.clear();
+ 	files_to_delete.clear();
+@@ -567,6 +568,24 @@ void DependencyRemoveDialog::show(const Vector<String> &p_folders, const Vector<
+ 	_find_all_removed_dependencies(EditorFileSystem::get_singleton()->get_filesystem(), removed_deps);
+ 	_find_localization_remaps_of_removed_files(removed_deps);
+ 	removed_deps.sort();
++	return removed_deps;
++}
++
++Array DependencyRemoveDialog::collect_removal(const Vector<String> &p_folders, const Vector<String> &p_files) {
++	Array result;
++	for (const RemovedDependency &dependency : _collect_removal(p_folders, p_files)) {
++		Dictionary item;
++		item["file"] = dependency.file;
++		item["file_type"] = dependency.file_type;
++		item["dependency"] = dependency.dependency;
++		item["dependency_folder"] = dependency.dependency_folder;
++		result.push_back(item);
++	}
++	return result;
++}
++
++void DependencyRemoveDialog::show(const Vector<String> &p_folders, const Vector<String> &p_files) {
++	Vector<RemovedDependency> removed_deps = _collect_removal(p_folders, p_files);
+ 	if (removed_deps.is_empty()) {
+ 		vb_owners->hide();
+ 		text->set_text(TTR("Remove the selected files from the project? (Cannot be undone.)\nDepending on your filesystem configuration, the files will either be moved to the system trash or deleted permanently."));
+@@ -583,6 +602,32 @@ void DependencyRemoveDialog::show(const Vector<String> &p_folders, const Vector<
+ }
+ 
+ void DependencyRemoveDialog::ok_pressed() {
++	remove_collected(true);
++}
++
++Error DependencyRemoveDialog::_remove_permanently(const String &p_path) {
++	if (DirAccess::dir_exists_absolute(p_path)) {
++		Ref<DirAccess> directory = DirAccess::open(p_path);
++		ERR_FAIL_COND_V(directory.is_null(), ERR_CANT_OPEN);
++		const Error err = directory->erase_contents_recursive();
++		if (err != OK) {
++			return err;
++		}
++	}
++	return DirAccess::remove_absolute(p_path);
++}
++
++Error DependencyRemoveDialog::remove_collected(bool p_use_trash, Vector<String> *r_errors) {
++	Error result = OK;
++	const auto report = [&](const String &p_message) {
++		result = FAILED;
++		if (r_errors) {
++			r_errors->push_back(p_message);
++		} else {
++			EditorNode::get_singleton()->add_io_error(p_message);
++		}
++	};
++
+ 	HashMap<String, StringName> setting_path_map;
+ 	for (const StringName &setting : path_project_settings) {
+ 		const String path = ResourceUID::ensure_path(GLOBAL_GET(setting));
+@@ -611,10 +656,10 @@ void DependencyRemoveDialog::ok_pressed() {
+ 
+ 	for (const String &file : files_to_delete) {
+ 		const String path = OS::get_singleton()->get_resource_dir() + file.replace_first("res://", "/");
+-		print_verbose("Moving to trash: " + path);
+-		Error err = OS::get_singleton()->move_to_trash(path);
++		print_verbose((p_use_trash ? "Moving to trash: " : "Deleting: ") + path);
++		Error err = p_use_trash ? OS::get_singleton()->move_to_trash(path) : _remove_permanently(path);
+ 		if (err != OK) {
+-			EditorNode::get_singleton()->add_io_error(TTR("Cannot remove:") + "\n" + file + "\n");
++			report(TTR("Cannot remove:") + "\n" + file + "\n");
+ 		} else {
+ 			emit_signal(SNAME("file_removed"), file);
+ 		}
+@@ -631,10 +676,10 @@ void DependencyRemoveDialog::ok_pressed() {
+ 	} else {
+ 		for (int i = 0; i < dirs_to_delete.size(); ++i) {
+ 			String path = OS::get_singleton()->get_resource_dir() + dirs_to_delete[i].replace_first("res://", "/");
+-			print_verbose("Moving to trash: " + path);
+-			Error err = OS::get_singleton()->move_to_trash(path);
++			print_verbose((p_use_trash ? "Moving to trash: " : "Deleting: ") + path);
++			Error err = p_use_trash ? OS::get_singleton()->move_to_trash(path) : _remove_permanently(path);
+ 			if (err != OK) {
+-				EditorNode::get_singleton()->add_io_error(TTR("Cannot remove:") + "\n" + dirs_to_delete[i] + "\n");
++				report(TTR("Cannot remove:") + "\n" + dirs_to_delete[i] + "\n");
+ 			} else {
+ 				emit_signal(SNAME("folder_removed"), dirs_to_delete[i]);
+ 			}
+@@ -662,6 +707,7 @@ void DependencyRemoveDialog::ok_pressed() {
+ 	if (new_favorites.size() < previous_favorites.size()) {
+ 		EditorSettings::get_singleton()->set_favorites(new_favorites);
+ 	}
++	return result;
+ }
+ 
+ void DependencyRemoveDialog::_bind_methods() {
+diff --git a/editor/file_system/dependency_editor.h b/editor/file_system/dependency_editor.h
+--- a/editor/file_system/dependency_editor.h
++++ b/editor/file_system/dependency_editor.h
+@@ -130,6 +130,8 @@ class DependencyRemoveDialog : public ConfirmationDialog {
+ 	void _find_localization_remaps_of_removed_files(Vector<RemovedDependency> &p_removed);
+ 	void _build_removed_dependency_tree(const Vector<RemovedDependency> &p_removed);
+ 	void _show_files_to_delete_list();
++	Vector<RemovedDependency> _collect_removal(const Vector<String> &p_folders, const Vector<String> &p_files);
++	static Error _remove_permanently(const String &p_path);
+ 
+ 	void ok_pressed() override;
+ 
+@@ -137,6 +139,14 @@ class DependencyRemoveDialog : public ConfirmationDialog {
+ 
+ public:
+ 	void show(const Vector<String> &p_folders, const Vector<String> &p_files);
++	// Collects what removing these folders and files affects, without showing the dialog. Returns the
++	// files that depend on them (and are not removed themselves) as dictionaries {file, file_type,
++	// dependency, dependency_folder}, in the order the dialog lists them.
++	Array collect_removal(const Vector<String> &p_folders, const Vector<String> &p_files);
++	// What the Remove button does to the collected folders and files. With p_use_trash false they are
++	// deleted permanently instead of sent to the system trash. The errors the dialog would show as
++	// I/O errors are appended to r_errors when it is given. Returns FAILED if any removal failed.
++	Error remove_collected(bool p_use_trash, Vector<String> *r_errors = nullptr);
+ 	DependencyRemoveDialog();
+ };
+ 

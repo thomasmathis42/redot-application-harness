@@ -1,0 +1,47 @@
+{
+  "case": "instanced-attach-noneditable-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://instanced.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "non_editable_instance",
+        "message": "RAH guard: the Scene dock does not list this node (non_editable_instance)",
+        "op": "attach_script",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "attach_script",
+  "problems": [],
+  "scene": "res://instanced.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "bb397c61801a278e7e732e416cfaacf846bc52f1f685fb587eb72e49ce327334"
+}

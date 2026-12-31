@@ -1,0 +1,98 @@
+{
+ "files": {
+  "res://inherited.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_base",
+     "path": "res://base.tscn",
+     "resource_uid": null,
+     "uid": null
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": "res://base.tscn",
+     "instance_placeholder": "",
+     "name": "Base",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": ""
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": 0,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Own",
+     "owner_path": ".",
+     "path": "./Inherited2/Deep/Own",
+     "properties": {
+      "position": "Vector2(32, 34)"
+     },
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Base",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Inherited1",
+     "owner_path": ".",
+     "path": "Inherited1",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Inherited2",
+     "owner_path": ".",
+     "path": "Inherited2",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Deep",
+     "owner_path": ".",
+     "path": "Inherited2/Deep",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Own",
+     "owner_path": ".",
+     "path": "Inherited2/Deep/Own",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://ofdlq8liyd35"
+  }
+ },
+ "schema_version": 1
+}

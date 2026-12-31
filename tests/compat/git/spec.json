@@ -1,0 +1,125 @@
+{
+  "id": "git",
+  "addon": "godot-git-plugin",
+  "group": "git",
+  "inputs": {
+    "addon": {
+      "files": [
+        "git_plugin.gdextension",
+        "rah_tools.cfg",
+        "windows/libgit_plugin.windows.editor.x86_64.dll"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Git compat editor quit",
+    "game_marker": "Git compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "Node2D",
+          "name": "Edited"
+        },
+        "expect": {
+          "type": "Node2D"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Edited"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Edited",
+              "type": "Node2D"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Edited",
+          "property": "visible",
+          "value": false
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Edited",
+          "property": "visible"
+        },
+        "expect": {
+          "value": false
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Edited"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Edited",
+              "type": "Node2D",
+              "properties": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "The Git provider is editor-only and defines no scene or Resource data types. These tier-0 edits verify coexistence while the version-control plugin is enabled."
+  },
+  "tools": {
+    "calls": [],
+    "no_operations_reason": "RAH version-control tools are deferred to a later bridge-side read path. The sandbox agent must not access or modify the person's repository, so this port exposes no repository operations. RAH discovers the extension from its add-on folder through rah_tools.cfg; the add-on has no editor plugin."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "game_tools": []
+    },
+    "no_runtime_surface": "The Git plugin is an editor version-control integration with no game-time API; the game level checks that games run cleanly with it installed and that no repository is created."
+  },
+  "adapters": {
+    "no_recordings_reason": "The add-on is a native version control interface without an editor plugin, dock, menu item or button of its own. The stock editor's version control UI drives it against a person's repository, which the sandbox must not touch.",
+    "not_recordable": [
+      {
+        "control": "Add-on editor controls (none; EditorVCSInterface only)",
+        "reason": "no_editor_ui"
+      },
+      {
+        "control": "Stock version control dock and Project > Version Control menu (act on a person's repository)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "The fixture checks that no project-local .git directory is created. No version-control call is exposed or made by the sandbox agent."
+}

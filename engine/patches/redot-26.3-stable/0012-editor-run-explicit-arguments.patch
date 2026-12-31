@@ -1,0 +1,66 @@
+RAH patch: Explicit single-instance editor runs without UI launch settings
+
+Source: official redot-26.3-stable editor run path; extraction.
+Scope: editor-only; no bound API or virtual changes.
+Expected differences: the additive run_with_arguments entry point runs one instance,
+using explicit arguments without project launch overrides or embedding callbacks.
+Existing run() delegates to the same implementation with all UI behavior preserved.
+The module calls this lower-level run path after explicit save validation, avoiding
+Run Bar autosave, movie settings, build hooks and interactive error dialogs.
+
+diff --git a/editor/run/editor_run.h b/editor/run/editor_run.h
+--- a/editor/run/editor_run.h
++++ b/editor/run/editor_run.h
+@@ -62,6 +62,7 @@
+ 	};
+ 
+ private:
++	Error _run(const String &p_scene, const String &p_write_movie, const Vector<String> &p_run_args, bool p_use_instance_settings);
+ 	Status status;
+ 	String running_scene;
+ 
+@@ -73,6 +74,7 @@
+ 	String get_running_scene() const;
+ 
+ 	Error run(const String &p_scene, const String &p_write_movie = "", const Vector<String> &p_run_args = Vector<String>());
++	Error run_with_arguments(const String &p_scene, const Vector<String> &p_run_args);
+ 	void run_native_notify() { status = STATUS_PLAY; }
+ 	void stop();
+ 
+diff --git a/editor/run/editor_run.cpp b/editor/run/editor_run.cpp
+--- a/editor/run/editor_run.cpp
++++ b/editor/run/editor_run.cpp
+@@ -55,6 +55,14 @@
+ }
+ 
+ Error EditorRun::run(const String &p_scene, const String &p_write_movie, const Vector<String> &p_run_args) {
++	return _run(p_scene, p_write_movie, p_run_args, true);
++}
++
++Error EditorRun::run_with_arguments(const String &p_scene, const Vector<String> &p_run_args) {
++	return _run(p_scene, String(), p_run_args, false);
++}
++
++Error EditorRun::_run(const String &p_scene, const String &p_write_movie, const Vector<String> &p_run_args, bool p_use_instance_settings) {
+ 	List<String> args;
+ 
+ 	for (const String &a : Main::get_forwardable_cli_arguments(Main::CLI_SCOPE_PROJECT)) {
+@@ -169,12 +177,14 @@
+ 	OS::get_singleton()->set_environment("__GODOT_EDITOR_STOP_SHORTCUT__", shortcut);
+ 
+ 	String exec = OS::get_singleton()->get_executable_path();
+-	int instance_count = RunInstancesDialog::get_singleton()->get_instance_count();
++	int instance_count = p_use_instance_settings ? RunInstancesDialog::get_singleton()->get_instance_count() : 1;
+ 	for (int i = 0; i < instance_count; i++) {
+ 		List<String> instance_args(args);
+-		RunInstancesDialog::get_singleton()->get_argument_list_for_instance(i, instance_args);
+-		RunInstancesDialog::get_singleton()->apply_custom_features(i);
+-		if (instance_starting_callback) {
++		if (p_use_instance_settings) {
++			RunInstancesDialog::get_singleton()->get_argument_list_for_instance(i, instance_args);
++			RunInstancesDialog::get_singleton()->apply_custom_features(i);
++		}
++		if (p_use_instance_settings && instance_starting_callback) {
+ 			instance_starting_callback(i, instance_args);
+ 		}
+ 

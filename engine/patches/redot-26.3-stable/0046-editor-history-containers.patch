@@ -1,0 +1,53 @@
+RAH-X32 - Track container identities for editor property history
+
+Keep the recorded container and its repaired counterpart with the action
+that owns the property operation. Leave UndoRedo operations and bindings
+unchanged. Only nonmerging property actions participate.
+
+diff --git a/editor/editor_undo_redo_manager.h b/editor/editor_undo_redo_manager.h
+--- a/editor/editor_undo_redo_manager.h
++++ b/editor/editor_undo_redo_manager.h
+@@ -63,2 +63,8 @@
+ 		ObjectID inspector_resource;
++		struct Container {
++			Variant recorded;
++			Variant current;
++		};
++		Vector<Container> containers;
++		void track_container(const Variant &p_value);
+ 	};
+diff --git a/editor/editor_undo_redo_manager.cpp b/editor/editor_undo_redo_manager.cpp
+--- a/editor/editor_undo_redo_manager.cpp
++++ b/editor/editor_undo_redo_manager.cpp
+@@ -237,5 +237,12 @@
+ 
++void EditorUndoRedoManager::Action::track_container(const Variant &p_value) {
++	if (merge_mode == UndoRedo::MERGE_DISABLE && (p_value.get_type() == Variant::ARRAY || p_value.get_type() == Variant::DICTIONARY)) {
++		containers.push_back(Container{ p_value, p_value });
++	}
++}
++
+ void EditorUndoRedoManager::add_do_property(Object *p_object, const StringName &p_property, const Variant &p_value) {
+ 	UndoRedo *undo_redo = get_history_for_object(p_object).undo_redo;
+ 	undo_redo->add_do_property(p_object, p_property, p_value);
++	pending_action.track_container(p_value);
+ }
+@@ -245,2 +252,3 @@
+ 	undo_redo->add_undo_property(p_object, p_property, p_value);
++	pending_action.track_container(p_value);
+ }
+@@ -282,2 +290,3 @@
+ 		merged.inspector_resource = ObjectID();
++		merged.containers.clear();
+ 		merged.mark_unsaved = merged.mark_unsaved || pending_action.mark_unsaved;
+@@ -483,3 +492,9 @@
+-	for (const KeyValue<int, History> &E : history_map) {
++	for (KeyValue<int, History> &E : history_map) {
+ 		E.value.undo_redo->clear_history(p_increase_version);
++		for (Action &action : E.value.undo_stack) {
++			action.containers.clear();
++		}
++		for (Action &action : E.value.redo_stack) {
++			action.containers.clear();
++		}
+ 		set_history_as_saved(E.key);

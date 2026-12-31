@@ -1,0 +1,79 @@
+{
+  "id": "rapier",
+  "addon": "godot-rapier2d",
+  "group": "rapier",
+  "inputs": {
+    "addon": {
+      "files": [
+        "rah_tools.cfg",
+        "godot-rapier2d.gdextension",
+        "bin/libgodot_rapier.windows.editor.x86_64-pc-windows-msvc.dll",
+        "bin/libgodot_rapier.windows.debug.x86_64-pc-windows-msvc.dll"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Rapier compat editor quit",
+    "game_marker": "Rapier compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "StateManager2D",
+          "name": "Manager"
+        },
+        "expect": {
+          "type": "StateManager2D"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Manager"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Manager",
+              "type": "StateManager2D"
+            }
+          ]
+        }
+      }
+    ],
+    "files": [
+      "data.tscn"
+    ],
+    "coverage": "Native state manager node creation."
+  },
+  "tools": {
+    "calls": [],
+    "no_operations_reason": "Rapier has no editor authoring UI; generic node, resource and project settings tools cover editor operations. Runtime physics controls are outside this editor port."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "adapters": {
+    "no_recordings_reason": "The add-on is a physics server extension with no editor plugin and no editor control of its own; its settings are stock Project Settings entries.",
+    "not_recordable": [
+      {
+        "control": "Add-on editor controls (none; physics server extension only)",
+        "reason": "no_editor_ui"
+      }
+    ]
+  },
+  "coverage": "Offline native extension load and node creation; physics simulation is not certified. Only the Rapier2D add-on (bin2d/addons/godot-rapier2d) is in the program: Rapier3D is not part of this port's release and ships no RAH manifest. RAH discovers the 2D extension from its add-on folder without an editor plugin."
+}

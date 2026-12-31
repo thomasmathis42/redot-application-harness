@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://tiles.png" id="1_3ywu6"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f4pn5"]
+texture = ExtResource("1_3ywu6")
+0:0/next_alternative_id = 2
+0:0/0 = 0
+0:0/1 = 1
+1:0/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_47ttq"]
+sources/0 = SubResource("TileSetAtlasSource_f4pn5")
+
+[node name="Unit" type="Node2D"]
+
+[node name="Inner" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+tile_set = SubResource("TileSet_47ttq")

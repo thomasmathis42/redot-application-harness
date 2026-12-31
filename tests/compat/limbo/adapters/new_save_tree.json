@@ -1,0 +1,83 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "limbo",
+  "op": "new_save_tree",
+  "description": "Creates a behavior tree with the LimboAI editor's New button and saves it with Save and the Save Behavior Tree dialog, in a project that has LimboAI's default user task folder res://ai/tasks. Without that folder, showing the task tree makes LimboAI log that it failed to list the folder, which the method never does.",
+  "mode": "differential",
+  "binding": "limbo_create_tree",
+  "route": "method",
+  "isolation": "restart",
+  "timeout_s": 120,
+  "inputs": {
+    "path": {
+      "type": "string",
+      "description": "res:// path of the new .tres file."
+    }
+  },
+  "arg_kinds": {
+    "path": "res_path"
+  },
+  "method_args": {
+    "path": "@arg:path"
+  },
+  "requires": [],
+  "roots": {
+    "$editor": {
+      "kind": "main",
+      "class": "LimboAIEditor"
+    }
+  },
+  "editor_state": {
+    "main_screen": "LimboAI"
+  },
+  "steps": [
+    {
+      "action": "press",
+      "target": {
+        "root": "$editor",
+        "class": "Button",
+        "text": "New",
+        "path": "VBoxContainer#0/HSplitContainer#0/VBoxContainer#1/HBoxContainer#0/Button#0"
+      }
+    },
+    {
+      "action": "press",
+      "target": {
+        "root": "$editor",
+        "class": "Button",
+        "text": "Save",
+        "path": "VBoxContainer#0/HSplitContainer#0/VBoxContainer#1/HBoxContainer#0/Button#2"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "class": "FileDialog",
+      "title": "Save Behavior Tree",
+      "owner": "addon",
+      "path": "@arg:path",
+      "button": "ok"
+    },
+    {
+      "class": "ConfirmationDialog",
+      "text_contains": "overwrite",
+      "owner": "addon",
+      "button": "ok"
+    }
+  ],
+  "samples": [
+    {
+      "name": "default",
+      "args": {
+        "path": "res://adapter_tree.tres"
+      },
+      "fixtures": [
+        {
+          "path": "res://ai/tasks/.gdignore",
+          "text": ""
+        }
+      ]
+    }
+  ]
+}

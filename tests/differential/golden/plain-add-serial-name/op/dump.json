@@ -1,0 +1,259 @@
+{
+ "files": {
+  "res://plain.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Plain",
+     "owner_path": "",
+     "path": ".",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [
+      "actors",
+      "visible_fixture"
+     ],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite2D",
+     "owner_path": ".",
+     "path": "./Sprite2D",
+     "properties": {
+      "position": "Vector2(17, 23)",
+      "rotation": "0.2"
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Area2D",
+     "owner_path": ".",
+     "path": "./Area2D",
+     "properties": {
+      "position": "Vector2(50, 60)",
+      "rotation": "0.4"
+     },
+     "type": "Area2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "CollisionShape2D",
+     "owner_path": ".",
+     "path": "./Area2D/CollisionShape2D",
+     "properties": {
+      "shape": {
+       "properties": {
+        "custom_solver_bias": "0.0",
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null",
+        "size": "Vector2(24, 16)"
+       },
+       "sub": "RectangleShape2D"
+      }
+     },
+     "type": "CollisionShape2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Label",
+     "owner_path": ".",
+     "path": "./Label",
+     "properties": {
+      "offset_bottom": "32.0",
+      "offset_right": "120.0",
+      "text": "\"Fixture\""
+     },
+     "type": "Label"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Node3D",
+     "owner_path": ".",
+     "path": "./Node3D",
+     "properties": {},
+     "type": "Node3D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "MeshInstance3D",
+     "owner_path": ".",
+     "path": "./Node3D/MeshInstance3D",
+     "properties": {
+      "mesh": {
+       "properties": {
+        "add_uv2": "false",
+        "custom_aabb": "AABB(0, 0, 0, 0, 0, 0)",
+        "flip_faces": "false",
+        "lightmap_size_hint": "Vector2i(0, 0)",
+        "material": "null",
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null",
+        "size": "Vector3(1, 2, 3)",
+        "subdivide_depth": "0",
+        "subdivide_height": "0",
+        "subdivide_width": "0",
+        "uv2_padding": "2.0"
+       },
+       "sub": "BoxMesh"
+      }
+     },
+     "type": "MeshInstance3D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Node2D",
+     "owner_path": ".",
+     "path": "./Node2D",
+     "properties": {},
+     "type": "Node"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Node2D2",
+     "owner_path": ".",
+     "path": "./Node2D2",
+     "properties": {},
+     "type": "Node2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Plain",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [
+      "visible_fixture",
+      "actors"
+     ],
+     "index": 0,
+     "name": "Sprite2D",
+     "owner_path": ".",
+     "path": "Sprite2D",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Area2D",
+     "owner_path": ".",
+     "path": "Area2D",
+     "type": "Area2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "CollisionShape2D",
+     "owner_path": ".",
+     "path": "Area2D/CollisionShape2D",
+     "type": "CollisionShape2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "Label",
+     "owner_path": ".",
+     "path": "Label",
+     "type": "Label",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 3,
+     "name": "Node3D",
+     "owner_path": ".",
+     "path": "Node3D",
+     "type": "Node3D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "MeshInstance3D",
+     "owner_path": ".",
+     "path": "Node3D/MeshInstance3D",
+     "type": "MeshInstance3D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 4,
+     "name": "Node2D",
+     "owner_path": ".",
+     "path": "Node2D",
+     "type": "Node",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 5,
+     "name": "Node2D2",
+     "owner_path": ".",
+     "path": "Node2D2",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://bein88ea4xbks"
+  }
+ },
+ "schema_version": 1
+}

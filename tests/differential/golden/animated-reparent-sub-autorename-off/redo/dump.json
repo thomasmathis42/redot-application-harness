@@ -1,0 +1,450 @@
+{
+ "files": {
+  "res://animated.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_library",
+     "path": "res://resources/external_animations.tres",
+     "resource_uid": "uid://bqudw3v68v1qw",
+     "uid": "uid://bqudw3v68v1qw"
+    },
+    {
+     "id": "2_script",
+     "path": "res://scripts/animated.gd",
+     "resource_uid": "uid://bn86xih33n66c",
+     "uid": "uid://bn86xih33n66c"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Animated",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "script": {
+       "ext": "res://scripts/animated.gd"
+      }
+     },
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sprite",
+     "owner_path": ".",
+     "path": "./Sprite",
+     "properties": {},
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Group",
+     "owner_path": ".",
+     "path": "./Group",
+     "properties": {},
+     "type": "Node2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "AnimationPlayer",
+     "owner_path": ".",
+     "path": "./AnimationPlayer",
+     "properties": {
+      "libraries/": {
+       "properties": {
+        "_data": {
+         "dictionary": [
+          [
+           "&\"move\"",
+           {
+            "animation_tracks": [
+             {
+              "path": "Sprite:position",
+              "type": 0
+             },
+             {
+              "path": "Group/Sub:modulate",
+              "type": 0
+             },
+             {
+              "path": ".",
+              "type": 5
+             }
+            ],
+            "properties": {
+             "capture_included": "false",
+             "length": "1.0",
+             "loop_mode": "0",
+             "markers": {
+              "array": [],
+              "element_class": "",
+              "element_script": "null",
+              "element_type": 0
+             },
+             "resource_local_to_scene": "false",
+             "resource_name": "\"move\"",
+             "script": "null",
+             "step": "0.033333335",
+             "tracks/0/enabled": "true",
+             "tracks/0/imported": "false",
+             "tracks/0/interp": "1",
+             "tracks/0/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0, 1)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1, 1)"
+               ],
+               [
+                "\"update\"",
+                "0"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  "Vector2(0, 0)",
+                  "Vector2(20, 30)"
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/0/loop_wrap": "true",
+             "tracks/0/path": "NodePath(\"Sprite:position\")",
+             "tracks/0/type": "\"value\"",
+             "tracks/1/enabled": "true",
+             "tracks/1/imported": "false",
+             "tracks/1/interp": "1",
+             "tracks/1/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0, 1)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1, 1)"
+               ],
+               [
+                "\"update\"",
+                "0"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  "Color(1, 1, 1, 1)",
+                  "Color(0.5, 0.5, 1, 1)"
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/1/loop_wrap": "true",
+             "tracks/1/path": "NodePath(\"Group/Sub:modulate\")",
+             "tracks/1/type": "\"value\"",
+             "tracks/2/enabled": "true",
+             "tracks/2/imported": "false",
+             "tracks/2/interp": "1",
+             "tracks/2/keys": {
+              "dictionary": [
+               [
+                "\"times\"",
+                "PackedFloat32Array(0.5)"
+               ],
+               [
+                "\"transitions\"",
+                "PackedFloat32Array(1)"
+               ],
+               [
+                "\"values\"",
+                {
+                 "array": [
+                  {
+                   "dictionary": [
+                    [
+                     "\"args\"",
+                     {
+                      "array": [
+                       "\"tick\""
+                      ],
+                      "element_class": "",
+                      "element_script": "null",
+                      "element_type": 0
+                     }
+                    ],
+                    [
+                     "\"method\"",
+                     "&\"mark\""
+                    ]
+                   ],
+                   "key_class": "",
+                   "key_script": "null",
+                   "key_type": 0,
+                   "value_class": "",
+                   "value_script": "null",
+                   "value_type": 0
+                  }
+                 ],
+                 "element_class": "",
+                 "element_script": "null",
+                 "element_type": 0
+                }
+               ]
+              ],
+              "key_class": "",
+              "key_script": "null",
+              "key_type": 0,
+              "value_class": "",
+              "value_script": "null",
+              "value_type": 0
+             },
+             "tracks/2/loop_wrap": "true",
+             "tracks/2/path": "NodePath(\".\")",
+             "tracks/2/type": "\"method\""
+            },
+            "sub": "Animation"
+           }
+          ]
+         ],
+         "key_class": "",
+         "key_script": "null",
+         "key_type": 0,
+         "value_class": "",
+         "value_script": "null",
+         "value_type": 0
+        },
+        "resource_local_to_scene": "false",
+        "resource_name": "\"\"",
+        "script": "null"
+       },
+       "sub": "AnimationLibrary"
+      },
+      "libraries/external": {
+       "ext": "res://resources/external_animations.tres"
+      }
+     },
+     "type": "AnimationPlayer"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "AnimationTree",
+     "owner_path": ".",
+     "path": "./AnimationTree",
+     "properties": {
+      "active": "false",
+      "anim_player": "NodePath(\"../AnimationPlayer\")"
+     },
+     "type": "AnimationTree"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Sub",
+     "owner_path": ".",
+     "path": "./Sub",
+     "properties": {},
+     "type": "Sprite2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Animated",
+     "owner_path": "",
+     "path": ".",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "Sprite",
+     "owner_path": ".",
+     "path": "Sprite",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 1,
+     "name": "Group",
+     "owner_path": ".",
+     "path": "Group",
+     "type": "Node2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 2,
+     "name": "AnimationPlayer",
+     "owner_path": ".",
+     "path": "AnimationPlayer",
+     "type": "AnimationPlayer",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 3,
+     "name": "AnimationTree",
+     "owner_path": ".",
+     "path": "AnimationTree",
+     "type": "AnimationTree",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 4,
+     "name": "Sub",
+     "owner_path": ".",
+     "path": "Sub",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://c2awdvppnqrak"
+  },
+  "res://resources/external_animations.tres": {
+   "ext_resources": [],
+   "properties": {
+    "_data": {
+     "dictionary": [
+      [
+       "&\"external_move\"",
+       {
+        "animation_tracks": [
+         {
+          "path": "Sprite:position",
+          "type": 0
+         }
+        ],
+        "properties": {
+         "capture_included": "false",
+         "length": "1.0",
+         "loop_mode": "0",
+         "markers": {
+          "array": [],
+          "element_class": "",
+          "element_script": "null",
+          "element_type": 0
+         },
+         "resource_local_to_scene": "false",
+         "resource_name": "\"external_move\"",
+         "script": "null",
+         "step": "0.033333335",
+         "tracks/0/enabled": "true",
+         "tracks/0/imported": "false",
+         "tracks/0/interp": "1",
+         "tracks/0/keys": {
+          "dictionary": [
+           [
+            "\"times\"",
+            "PackedFloat32Array(0, 1)"
+           ],
+           [
+            "\"transitions\"",
+            "PackedFloat32Array(1, 1)"
+           ],
+           [
+            "\"update\"",
+            "0"
+           ],
+           [
+            "\"values\"",
+            {
+             "array": [
+              "Vector2(5, 6)",
+              "Vector2(7, 8)"
+             ],
+             "element_class": "",
+             "element_script": "null",
+             "element_type": 0
+            }
+           ]
+          ],
+          "key_class": "",
+          "key_script": "null",
+          "key_type": 0,
+          "value_class": "",
+          "value_script": "null",
+          "value_type": 0
+         },
+         "tracks/0/loop_wrap": "true",
+         "tracks/0/path": "NodePath(\"Sprite:position\")",
+         "tracks/0/type": "\"value\""
+        },
+        "sub": "Animation"
+       }
+      ]
+     ],
+     "key_class": "",
+     "key_script": "null",
+     "key_type": 0,
+     "value_class": "",
+     "value_script": "null",
+     "value_type": 0
+    },
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": "null"
+   },
+   "sub": "AnimationLibrary",
+   "uid": "uid://bqudw3v68v1qw"
+  }
+ },
+ "schema_version": 1
+}

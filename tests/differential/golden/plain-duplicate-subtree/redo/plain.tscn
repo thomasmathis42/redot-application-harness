@@ -1,0 +1,39 @@
+[gd_scene load_steps=3 format=3 uid="uid://bein88ea4xbks"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fixture"]
+size = Vector2(24, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixture"]
+size = Vector3(1, 2, 3)
+
+[node name="Plain" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="." groups=["actors", "visible_fixture"]]
+position = Vector2(17, 23)
+rotation = 0.2
+
+[node name="Area2D" type="Area2D" parent="."]
+position = Vector2(50, 60)
+rotation = 0.4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_fixture")
+
+[node name="Area2D2" type="Area2D" parent="."]
+position = Vector2(50, 60)
+rotation = 0.4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D2"]
+shape = SubResource("RectangleShape2D_fixture")
+
+[node name="Label" type="Label" parent="."]
+offset_right = 120.0
+offset_bottom = 32.0
+text = "Fixture"
+
+[node name="Node3D" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3D"]
+mesh = SubResource("BoxMesh_fixture")
+
+[node name="Node2D" type="Node" parent="."]

@@ -1,0 +1,23 @@
+Subject: Reference-only access to the Animation panel for animation key operations
+Defect: none (test-only friend lines). Expected differences: none.
+
+--- a/editor/animation/animation_player_editor_plugin.h
++++ b/editor/animation/animation_player_editor_plugin.h
+@@ -55,6 +55,7 @@
+ 	GDCLASS(AnimationPlayerEditor, VBoxContainer);
+ 
+ 	friend AnimationPlayerEditorPlugin;
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	AnimationPlayerEditorPlugin *plugin = nullptr;
+ 	AnimationMixer *original_node = nullptr; // For pinned mark in SceneTree.
+--- a/editor/animation/animation_track_editor.h
++++ b/editor/animation/animation_track_editor.h
+@@ -599,6 +599,7 @@
+ 	friend class AnimationTimelineEdit;
+ 	friend class AnimationBezierTrackEdit;
+ 	friend class AnimationMarkerKeyEditEditor;
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	Ref<Animation> animation;
+ 	bool read_only = false;

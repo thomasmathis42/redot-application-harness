@@ -1,0 +1,17 @@
+[remap]
+
+importer="rah.fixture"
+type="Resource"
+uid="uid://dwc5424ao6q5p"
+path="res://.godot/imported/sample.rahdata-106a161a7e401b7da328fb83d0040fbf.tres"
+
+[deps]
+
+source_file="res://sample.rahdata"
+dest_files=["res://.godot/imported/sample.rahdata-106a161a7e401b7da328fb83d0040fbf.tres"]
+
+[params]
+
+title="imported"
+count=4
+fail=false

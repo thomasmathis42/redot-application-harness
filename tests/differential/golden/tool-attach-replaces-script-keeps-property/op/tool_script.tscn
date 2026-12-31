@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3 uid="uid://cncfbrmowkl0r"]
+
+[ext_resource type="Script" uid="uid://bn86xih33n66c" path="res://scripts/animated.gd" id="1_lmpsb"]
+
+[node name="ToolScript" type="Node2D"]
+
+[node name="ToolNode" type="Node2D" parent="."]
+position = Vector2(12, 34)
+script = ExtResource("1_lmpsb")
+
+[node name="Neighbor" type="Node2D" parent="."]

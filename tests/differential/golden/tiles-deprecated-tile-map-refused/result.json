@@ -1,0 +1,58 @@
+{
+  "case": "tiles-deprecated-tile-map-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "deprecated_tile_map",
+        "message": "RAH guard: the deprecated TileMap is not supported",
+        "op": "tilemap_open",
+        "status": "refused"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_brush",
+        "status": "skipped"
+      },
+      {
+        "message": "an earlier step was refused",
+        "op": "tilemap_stroke",
+        "status": "skipped"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 7,
+    "steps_total": 7,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "unsupported",
+  "labels": {},
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "d8fb7150c3fd5856d9dad0ff9a6264bdf96b22f04bceb8e3fecb371317f7c892"
+}

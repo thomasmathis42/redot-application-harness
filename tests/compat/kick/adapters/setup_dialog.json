@@ -1,0 +1,55 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "kick",
+  "op": "setup_dialog",
+  "description": "Opens the Cuedot Kick Setup guide from Project > Tools and closes it again.",
+  "mode": "golden",
+  "declared_read_only": true,
+  "requires": [],
+  "steps": [
+    {
+      "action": "menu",
+      "target": {
+        "root": "tool_menu",
+        "path": "Cuedot Kick Setup",
+        "class": "PopupMenu",
+        "text": "Cuedot Kick Setup"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "class": "AcceptDialog",
+      "title": "Cuedot Kick Setup",
+      "owner": "addon",
+      "button": "ok"
+    }
+  ],
+  "samples": [
+    {
+      "name": "default"
+    }
+  ],
+  "expect": {
+    "files": {
+      "added": [],
+      "changed": [],
+      "deleted": []
+    },
+    "history": {},
+    "settings": [],
+    "log": {
+      "errors": []
+    },
+    "dialogs_seen": [
+      {
+        "class": "AcceptDialog",
+        "title": "Cuedot Kick Setup",
+        "handler": 0
+      }
+    ],
+    "undo_check": "n/a",
+    "idempotent": true
+  }
+}

@@ -1,0 +1,37 @@
+RAH patch: Share the Scene dock configuration warning rule
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X6.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+
+diff --git a/editor/scene/scene_tree_editor.cpp b/editor/scene/scene_tree_editor.cpp
+index fe7ac414f8..73643796c3 100644
+--- a/editor/scene/scene_tree_editor.cpp
++++ b/editor/scene/scene_tree_editor.cpp
+@@ -65,8 +65,12 @@ Node *SceneTreeEditor::get_scene_node() const {
+ }
+ 
+ PackedStringArray SceneTreeEditor::_get_node_configuration_warnings(Node *p_node) {
++	return get_node_configuration_warnings(p_node, p_node == get_scene_node());
++}
++
++PackedStringArray SceneTreeEditor::get_node_configuration_warnings(Node *p_node, bool p_is_scene_root) {
+ 	PackedStringArray warnings = p_node->get_configuration_warnings();
+-	if (p_node == get_scene_node()) {
++	if (p_is_scene_root) {
+ 		Node2D *node_2d = Object::cast_to<Node2D>(p_node);
+ 		if (node_2d) {
+ 			/// @note Warn for Node2D but not all CanvasItems, don't warn for Control nodes.
+diff --git a/editor/scene/scene_tree_editor.h b/editor/scene/scene_tree_editor.h
+index 2541f7d6a0..fddd21e8ec 100644
+--- a/editor/scene/scene_tree_editor.h
++++ b/editor/scene/scene_tree_editor.h
+@@ -280,6 +280,7 @@ public:
+ 	Tree *get_scene_tree() { return tree; }
+ 
+ 	void update_warning();
++	static PackedStringArray get_node_configuration_warnings(Node *p_node, bool p_is_scene_root);
+ 
+ 	SceneTreeEditor(bool p_label = true, bool p_can_rename = false, bool p_can_open_instance = false);
+ 	~SceneTreeEditor();

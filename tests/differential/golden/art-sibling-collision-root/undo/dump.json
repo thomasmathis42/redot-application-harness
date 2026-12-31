@@ -1,0 +1,49 @@
+{
+ "files": {
+  "res://art_root.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_blob",
+     "path": "res://blob.png",
+     "resource_uid": "uid://dlpguoitugkoy",
+     "uid": "uid://dlpguoitugkoy"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Root",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "position": "Vector2(12, 8)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Root",
+     "owner_path": "",
+     "path": ".",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://c4penpmbrcpo1"
+  }
+ },
+ "schema_version": 1
+}

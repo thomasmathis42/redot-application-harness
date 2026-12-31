@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3 uid="uid://bjqqbdo3t6sy8"]
+
+[ext_resource type="Script" uid="uid://bktxqxx8mocvr" path="res://scripts/unique_target.gd" id="1_script"]
+
+[node name="UniqueNames" type="Node2D"]
+script = ExtResource("1_script")
+target = NodePath("Player")
+
+[node name="Player" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Player2" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Other" type="Node2D" parent="."]
+
+[node name="Remote" type="RemoteTransform2D" parent="."]
+remote_path = NodePath("%Player")

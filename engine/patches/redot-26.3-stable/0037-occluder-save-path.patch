@@ -1,0 +1,15 @@
+RAH patch 0037 (RAH-X23) - Handle unsaved occluders without an owner
+
+Let the existing save-path warning handle an unsaved scene root or
+an ownerless occluder when no explicit output path was provided.
+
+diff --git a/editor/scene/3d/occluder_instance_3d_editor_plugin.cpp b/editor/scene/3d/occluder_instance_3d_editor_plugin.cpp
+--- a/editor/scene/3d/occluder_instance_3d_editor_plugin.cpp
++++ b/editor/scene/3d/occluder_instance_3d_editor_plugin.cpp
+@@ -55,5 +55,5 @@
+ 			case OccluderInstance3D::BAKE_ERROR_NO_SAVE_PATH: {
+ 				String scene_path = occluder_instance->get_scene_file_path();
+-				if (scene_path.is_empty()) {
++				if (scene_path.is_empty() && occluder_instance->get_owner()) {
+ 					scene_path = occluder_instance->get_owner()->get_scene_file_path();
+ 				}

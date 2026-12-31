@@ -1,0 +1,144 @@
+{
+  "id": "p2p",
+  "addon": "redot_p2p_network",
+  "group": "p2p",
+  "inputs": {
+    "addon": {
+      "files": [
+        "plugin.cfg",
+        "plugin.gd",
+        "rah_tools.cfg",
+        "rah_queries.gd",
+        "compat/p2p_network.gd",
+        "compat/p2p_node.gd"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "P2P compat editor quit",
+    "game_marker": "P2P compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "node_add",
+        "arguments": {"scene": "res://data.tscn", "type": "P2PNode", "name": "Entity"},
+        "expect": {"type": "Node"}
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {"path": "res://data.tscn", "node": "Entity"},
+        "expect": {"nodes": [{"path": "Entity", "type": "Node", "script": "res://addons/redot_p2p_network/compat/p2p_node.gd"}]}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "entity_id", "value": "player_one"},
+        "expect": {"value": "player_one"}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "entity_id"},
+        "expect": {"value": "player_one"}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "sync_priority", "value": 2},
+        "expect": {"value": 2}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "sync_priority"},
+        "expect": {"value": 2}
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "destroy_on_disconnect", "value": false},
+        "expect": {"value": false}
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {"scene": "res://data.tscn", "node": "Entity", "property": "destroy_on_disconnect"},
+        "expect": {"value": false}
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {"path": "res://data.tscn", "node": "Entity"},
+        "expect": {
+          "nodes": [
+            {
+              "path": "Entity",
+              "type": "Node",
+              "properties": {"entity_id": "player_one", "sync_priority": 2, "destroy_on_disconnect": false},
+              "script": "res://addons/redot_p2p_network/compat/p2p_node.gd"
+            }
+          ]
+        }
+      }
+    ],
+    "files": ["data.tscn"],
+    "coverage": "P2PNode script class and its exported replication properties. The add-on defines no Resource class or importer; services and transports are runtime-only."
+  },
+  "tools": {
+    "calls": [
+      {
+        "tool": "p2p_normalize_address",
+        "arguments": {"address": "::FFFF:192.168.0.10"},
+        "expect": {"value": "192.168.0.10"}
+      },
+      {
+        "tool": "p2p_encode_envelope",
+        "arguments": {"message_type": "chat.say", "payload_hex": "6869", "channel": 1, "sequence": 7, "delivery": 2},
+        "expect": {"value": {"status_code": "OK", "frame_hex": "525032500102010007000000080002000000636861742e7361796869"}}
+      },
+      {
+        "tool": "p2p_decode_envelope",
+        "arguments": {"frame_hex": "525032500102010007000000080002000000636861742e7361796869"},
+        "expect": {"value": {"status_code": "OK", "message_type": "chat.say", "payload_hex": "6869", "channel": 1, "sequence": 7, "delivery": 2}}
+      },
+      {
+        "tool": "p2p_transport_capabilities",
+        "arguments": {"transport": "enet"},
+        "expect": {"value": {"transport_name": "enet", "available": true, "supports_web": false, "reason_code": "OK"}}
+      }
+    ]
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 0.2,
+      "timeout": 10,
+      "timeline": [
+        {"t": 0, "call": "p2p_status", "args": {}},
+        {"t": 0.05, "call": "p2p_host_enet", "args": {"port": 47999, "max_peers": 2, "bind_address": "127.0.0.1"}}
+      ]
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": [],
+      "calls": [
+        {
+          "tool": "p2p_status",
+          "result": {
+            "server": false,
+            "network_id": 0,
+            "transport_state": 0,
+            "capabilities": {"transport_name": "unavailable", "available": false, "reason_code": "TRANSPORT_UNAVAILABLE"},
+            "last_status_code": "OK"
+          }
+        },
+        {"tool": "p2p_host_enet", "error": {"code": "denied"}}
+      ]
+    }
+  },
+  "adapters": {
+    "no_recordings_reason": "The editor plugin only registers the add-on's autoloads; it adds no dock, menu item, dialog or inspector control.",
+    "not_recordable": [
+      {
+        "control": "Add-on editor controls (none; autoload registration only)",
+        "reason": "no_editor_ui"
+      }
+    ]
+  },
+  "coverage": "Offline only. No session is hosted or joined, no Steam, WebRTC signaling or ICE provider is contacted; p2p_host_enet (loopback-only bind_address enum) is checked for denial; game_run refuses a timeline call whose arguments fail the schema, so the enum refusal is not exercised here, and the range checks run only when network is allowed. Live multiplayer remains covered by the add-on's own loopback suites."
+}

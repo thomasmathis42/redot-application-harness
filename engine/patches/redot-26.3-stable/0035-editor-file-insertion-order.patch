@@ -1,0 +1,17 @@
+RAH patch 0035 (RAH-X21) - Keep incremental editor file order consistent with a cold scan
+
+In Redot 26.3, update_file compares a resource path with each bare filename.
+Use the same filename comparison as ACTION_FILE_ADD and the initial scan.
+The export traversal then writes payloads in the same order after live edits
+and a cold import. This change is editor-only and adds no bindings.
+
+diff --git a/editor/file_system/editor_file_system.cpp b/editor/file_system/editor_file_system.cpp
+--- a/editor/file_system/editor_file_system.cpp
++++ b/editor/file_system/editor_file_system.cpp
+@@ -2440,5 +2440,5 @@
+ 				for (int i = 0; i < fs->files.size(); i++) {
+-					if (file.filenocasecmp_to(fs->files[i]->file) < 0) {
++					if (file_name.filenocasecmp_to(fs->files[i]->file) < 0) {
+ 						break;
+ 					}
+ 					idx++;

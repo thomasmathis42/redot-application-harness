@@ -1,0 +1,184 @@
+RAH patch: Extract node duplication with explicit nodes
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X7.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+Duplicate Node(s) moves out of the TOOL_DUPLICATE handler into duplicate_nodes(); the handler keeps its profile, root and empty-selection checks.
+
+diff --git a/editor/docks/scene_tree_dock.cpp b/editor/docks/scene_tree_dock.cpp
+--- a/editor/docks/scene_tree_dock.cpp
++++ b/editor/docks/scene_tree_dock.cpp
+@@ -930,75 +930,7 @@ void SceneTreeDock::_tool_selected(int p_tool, bool p_confirm_override) {
+ 				break;
+ 			}
+ 
+-			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-			undo_redo->create_action(TTR("Duplicate Node(s)"), UndoRedo::MERGE_DISABLE, selection.front()->get());
+-			undo_redo->add_do_method(editor_selection, "clear");
+-
+-			Node *dupsingle = nullptr;
+-
+-			selection.sort_custom<Node::Comparator>();
+-
+-			HashMap<const Node *, Node *> add_below_map;
+-
+-			for (List<Node *>::Element *E = selection.back(); E; E = E->prev()) {
+-				Node *node = E->get();
+-				if (!add_below_map.has(node->get_parent())) {
+-					add_below_map.insert(node->get_parent(), node);
+-				}
+-			}
+-
+-			for (Node *node : selection) {
+-				Node *parent = node->get_parent();
+-
+-				List<Node *> owned;
+-				Node *owner = node;
+-				while (owner) {
+-					List<Node *> cur_owned;
+-					node->get_owned_by(owner, &cur_owned);
+-					owner = owner->get_owner();
+-					for (Node *F : cur_owned) {
+-						owned.push_back(F);
+-					}
+-				}
+-
+-				HashMap<const Node *, Node *> duplimap;
+-				Node *dup = node->duplicate_from_editor(duplimap);
+-
+-				ERR_CONTINUE(!dup);
+-
+-				if (selection.size() == 1) {
+-					dupsingle = dup;
+-				}
+-
+-				dup->set_name(parent->validate_child_name(dup));
+-
+-				undo_redo->add_do_method(add_below_map[parent], "add_sibling", dup, true);
+-
+-				for (Node *F : owned) {
+-					if (!duplimap.has(F)) {
+-						continue;
+-					}
+-					Node *d = duplimap[F];
+-					undo_redo->add_do_method(d, "set_owner", edited_scene);
+-				}
+-				undo_redo->add_do_method(editor_selection, "add_node", dup);
+-				undo_redo->add_do_method(dup, "set_owner", edited_scene);
+-				undo_redo->add_undo_method(parent, "remove_child", dup);
+-				undo_redo->add_do_reference(dup);
+-
+-				EditorDebuggerNode *ed = EditorDebuggerNode::get_singleton();
+-
+-				undo_redo->add_do_method(ed, "live_debug_duplicate_node", edited_scene->get_path_to(node), dup->get_name());
+-				undo_redo->add_undo_method(ed, "live_debug_remove_node", NodePath(String(edited_scene->get_path_to(parent)).path_join(dup->get_name())));
+-
+-				add_below_map[parent] = dup;
+-			}
+-
+-			undo_redo->commit_action();
+-
+-			if (dupsingle) {
+-				_push_item(dupsingle);
+-			}
++			duplicate_nodes(selection);
+ 		} break;
+ 		case TOOL_REPARENT: {
+ 			if (!profile_allow_editing) {
+@@ -2805,6 +2737,84 @@ void SceneTreeDock::_toggle_editable_children(Node *p_node) {
+ 	undo_redo->commit_action();
+ }
+ 
++void SceneTreeDock::duplicate_nodes(const List<Node *> &p_nodes, Vector<Node *> *r_duplicates) {
++	List<Node *> selection = p_nodes;
++
++	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++	undo_redo->create_action(TTR("Duplicate Node(s)"), UndoRedo::MERGE_DISABLE, selection.front()->get());
++	undo_redo->add_do_method(editor_selection, "clear");
++
++	Node *dupsingle = nullptr;
++
++	selection.sort_custom<Node::Comparator>();
++
++	HashMap<const Node *, Node *> add_below_map;
++
++	for (List<Node *>::Element *E = selection.back(); E; E = E->prev()) {
++		Node *node = E->get();
++		if (!add_below_map.has(node->get_parent())) {
++			add_below_map.insert(node->get_parent(), node);
++		}
++	}
++
++	for (Node *node : selection) {
++		Node *parent = node->get_parent();
++
++		List<Node *> owned;
++		Node *owner = node;
++		while (owner) {
++			List<Node *> cur_owned;
++			node->get_owned_by(owner, &cur_owned);
++			owner = owner->get_owner();
++			for (Node *F : cur_owned) {
++				owned.push_back(F);
++			}
++		}
++
++		HashMap<const Node *, Node *> duplimap;
++		Node *dup = node->duplicate_from_editor(duplimap);
++
++		ERR_CONTINUE(!dup);
++
++		if (selection.size() == 1) {
++			dupsingle = dup;
++		}
++
++		dup->set_name(parent->validate_child_name(dup));
++
++		if (r_duplicates) {
++			r_duplicates->push_back(dup);
++		}
++
++		undo_redo->add_do_method(add_below_map[parent], "add_sibling", dup, true);
++
++		for (Node *F : owned) {
++			if (!duplimap.has(F)) {
++				continue;
++			}
++			Node *d = duplimap[F];
++			undo_redo->add_do_method(d, "set_owner", edited_scene);
++		}
++		undo_redo->add_do_method(editor_selection, "add_node", dup);
++		undo_redo->add_do_method(dup, "set_owner", edited_scene);
++		undo_redo->add_undo_method(parent, "remove_child", dup);
++		undo_redo->add_do_reference(dup);
++
++		EditorDebuggerNode *ed = EditorDebuggerNode::get_singleton();
++
++		undo_redo->add_do_method(ed, "live_debug_duplicate_node", edited_scene->get_path_to(node), dup->get_name());
++		undo_redo->add_undo_method(ed, "live_debug_remove_node", NodePath(String(edited_scene->get_path_to(parent)).path_join(dup->get_name())));
++
++		add_below_map[parent] = dup;
++	}
++
++	undo_redo->commit_action();
++
++	if (dupsingle) {
++		_push_item(dupsingle);
++	}
++}
++
+ void SceneTreeDock::_delete_confirm(bool p_cut) {
+ 	delete_nodes(editor_selection->get_top_selected_node_list(), delete_tracks_checkbox->is_pressed(), p_cut);
+ }
+diff --git a/editor/docks/scene_tree_dock.h b/editor/docks/scene_tree_dock.h
+--- a/editor/docks/scene_tree_dock.h
++++ b/editor/docks/scene_tree_dock.h
+@@ -336,6 +336,7 @@ public:
+ 	Error instantiate_scenes_checked(const Vector<String> &p_files, Node *p_parent, int p_pos, String &r_error, Vector<Node *> *r_instances = nullptr, bool p_show_error = false);
+ 	void add_child_node(Node *p_parent, Node *p_child);
+ 	void delete_nodes(const List<Node *> &p_nodes, bool p_delete_tracks, bool p_cut = false);
++	void duplicate_nodes(const List<Node *> &p_nodes, Vector<Node *> *r_duplicates = nullptr);
+ 	void reparent_nodes(Node *p_new_parent, int p_position_in_parent, const Vector<Node *> &p_nodes, bool p_keep_global_xform) {
+ 		_do_reparent(p_new_parent, p_position_in_parent, p_nodes, p_keep_global_xform);
+ 	}

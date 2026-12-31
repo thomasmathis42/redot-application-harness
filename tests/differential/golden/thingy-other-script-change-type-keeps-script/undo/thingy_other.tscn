@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://ont1cjddpl7g"]
+
+[ext_resource type="Script" uid="uid://bn86xih33n66c" path="res://scripts/animated.gd" id="1_script"]
+
+[node name="ThingyOther" type="Node2D"]
+script = ExtResource("1_script")
+metadata/_custom_type_script = "uid://vg5jkiavvelx"

@@ -1,0 +1,15 @@
+RAH-X29 - Retain fallback paths when reading indexed dependencies
+
+Expose the stored dependency strings to C++ callers without running a
+resource loader. Leave the resolved getter and script API unchanged.
+
+diff --git a/editor/file_system/editor_file_system.h b/editor/file_system/editor_file_system.h
+--- a/editor/file_system/editor_file_system.h
++++ b/editor/file_system/editor_file_system.h
+@@ -105,2 +105,6 @@
+ 	Vector<String> get_file_deps(int p_idx) const;
++	Vector<String> get_file_raw_deps(int p_idx) const {
++		ERR_FAIL_INDEX_V(p_idx, files.size(), Vector<String>());
++		return files[p_idx]->deps;
++	}
+ 	bool get_file_import_is_valid(int p_idx) const;

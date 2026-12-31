@@ -1,0 +1,46 @@
+{
+  "case": "instanced-save-branch-foreign-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://instanced.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Can't save a branch which is a child of an already instantiated scene.\nTo save this branch into its own scene, open the original scene, right click on this branch, and select \"Save Branch as Scene\".",
+        "op": "save_branch",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "save_branch",
+  "problems": [],
+  "scene": "res://instanced.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "72723fc4648fd20a97396e172520dd1e94af0b8000847c88073cd5b83f943529"
+}

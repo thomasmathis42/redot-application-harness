@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3 uid="uid://bein88ea4xbks"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fixture"]
+size = Vector3(1, 2, 3)
+
+[node name="Plain" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="." groups=["actors", "visible_fixture"]]
+position = Vector2(17, 23)
+rotation = 0.2
+
+[node name="Label" type="Label" parent="."]
+offset_right = 120.0
+offset_bottom = 32.0
+text = "Fixture"
+
+[node name="Node3D" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3D"]
+mesh = SubResource("BoxMesh_fixture")
+
+[node name="Node2D" type="Node" parent="."]

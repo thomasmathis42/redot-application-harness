@@ -1,0 +1,76 @@
+{
+  "format": "rah.compat.adapter",
+  "api": 1,
+  "group": "cubism",
+  "op": "import_model",
+  "description": "Imports a project model3.json to a resource through Project > Tools > Import Cubism Model and its source and destination file dialogs, with the dialog's default options.",
+  "mode": "differential",
+  "binding": "cubism_import_model",
+  "route": "method",
+  "isolation": "restart",
+  "timeout_s": 120,
+  "inputs": {
+    "source": {
+      "type": "string",
+      "description": "res:// path of the model3.json."
+    },
+    "destination": {
+      "type": "string",
+      "description": "res:// path of the new .res file."
+    }
+  },
+  "arg_kinds": {
+    "source": "res_path",
+    "destination": "res_path"
+  },
+  "method_args": {
+    "path": "@arg:source",
+    "destination": "@arg:destination"
+  },
+  "requires": [],
+  "compare": {
+    "*.res": "exists"
+  },
+  "steps": [
+    {
+      "action": "menu",
+      "target": {
+        "root": "tool_menu",
+        "path": "Import Cubism Model",
+        "class": "PopupMenu",
+        "text": "Import Cubism Model"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "class": "EditorFileDialog",
+      "title": "Import Cubism Model",
+      "owner": "stock_picker",
+      "path": "@arg:source",
+      "button": "ok"
+    },
+    {
+      "class": "EditorFileDialog",
+      "title": "Save Imported Cubism Resource",
+      "owner": "stock_picker",
+      "path": "@arg:destination",
+      "button": "ok"
+    },
+    {
+      "class": "ConfirmationDialog",
+      "text_contains": "overwrite",
+      "owner": "addon",
+      "button": "ok"
+    }
+  ],
+  "samples": [
+    {
+      "name": "default",
+      "args": {
+        "source": "$model",
+        "destination": "res://adapter-import.res"
+      }
+    }
+  ]
+}

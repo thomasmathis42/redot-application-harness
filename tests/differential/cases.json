@@ -1,0 +1,7439 @@
+{
+  "schema_version": 1,
+  "fixture": "tests/fixtures/differential",
+  "editor_settings": {
+    "editors/animation/autorename_animation_tracks": true,
+    "docks/scene_tree/ask_before_deleting_related_animation_tracks": false,
+    "interface/editor/editor_language": "en",
+    "filesystem/on_save/compress_binary_resources": false
+  },
+  "project_settings": {
+    "editor/naming/node_name_casing": 0,
+    "editor/naming/node_name_num_separator": 0
+  },
+  "cases": [
+    {
+      "id": "plain-add-node",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Node",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-add-serial-name",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Node2D",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-add-control-under-label",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": "Label",
+        "type": "Control",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-add-node3d",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": "Node3D",
+        "type": "Node3D",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-add-path2d-resource",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Path2D",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-add-explicit-name",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Node",
+        "name": "Named",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "reference_undo_steps": 2
+    },
+    {
+      "id": "plain-instance-end",
+      "scene": "res://plain.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://child.tscn"
+        ],
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-instance-index-one",
+      "scene": "res://plain.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://child.tscn"
+        ],
+        "index": 1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-rename-sprite",
+      "scene": "res://plain.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Sprite2D",
+        "name": "Hero",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-rename-sibling-collision",
+      "scene": "res://plain.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Sprite2D",
+        "name": "Label",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-reparent-keep",
+      "scene": "res://plain.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_parent": "Area2D",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-reparent-local",
+      "scene": "res://plain.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_parent": "Area2D",
+        "keep_global_transform": false,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-reorder-first",
+      "scene": "res://plain.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Label"
+        ],
+        "new_parent": ".",
+        "keep_global_transform": true,
+        "index": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-delete-subtree",
+      "scene": "res://plain.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Area2D"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-add-under-editable-child",
+      "scene": "res://instanced.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": "Child2/Sprite2D",
+        "type": "Node",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-rename-foreign-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Child2/Sprite2D",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "foreign"
+    },
+    {
+      "id": "instanced-delete-instance-root",
+      "scene": "res://instanced.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Child"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-reparent-own-out",
+      "scene": "res://instanced.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Child2/Extra"
+        ],
+        "new_parent": ".",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-reparent-instance-under-instance",
+      "scene": "res://instanced.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Child"
+        ],
+        "new_parent": "Child2",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-rename-own",
+      "scene": "res://inherited.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Inherited1/Own",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-rename-base-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Inherited1",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "inherited-delete-base-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Inherited2"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "inherited-reparent-own-deep",
+      "scene": "res://inherited.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Inherited1/Own"
+        ],
+        "new_parent": "Inherited2/Deep",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-add-under-base",
+      "scene": "res://inherited.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": "Inherited2",
+        "type": "Node",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-delete-root-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "unique-rename-player",
+      "scene": "res://unique_names.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Player",
+        "name": "%Hero",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "unique-name-collision-normalized",
+      "scene": "res://unique_names.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Other",
+        "name": "%Player",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "unique-same-name-noop",
+      "scene": "res://unique_names.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Player",
+        "name": "%Player",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "unique-delete-remove-tracks",
+      "scene": "res://unique_names.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Player"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "unique-delete-keep-tracks",
+      "scene": "res://unique_names.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Player"
+        ],
+        "delete_animation_tracks": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-rename-source",
+      "scene": "res://signals.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Source",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-reparent-target",
+      "scene": "res://signals.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Target"
+        ],
+        "new_parent": "Group",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-delete-target",
+      "scene": "res://signals.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Target"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "animated-rename-sprite",
+      "scene": "res://animated.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Sprite",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": true
+      }
+    },
+    {
+      "id": "animated-reparent-sub",
+      "scene": "res://animated.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Group/Sub"
+        ],
+        "new_parent": ".",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": true
+      }
+    },
+    {
+      "id": "animated-delete-remove-tracks",
+      "scene": "res://animated.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Sprite"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": true
+      }
+    },
+    {
+      "id": "animated-delete-keep-tracks",
+      "scene": "res://animated.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Sprite"
+        ],
+        "delete_animation_tracks": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": true
+      }
+    },
+    {
+      "id": "animated-rename-sprite-autorename-off",
+      "scene": "res://animated.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Sprite",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": false
+      }
+    },
+    {
+      "id": "animated-reparent-sub-autorename-off",
+      "scene": "res://animated.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Group/Sub"
+        ],
+        "new_parent": ".",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": false
+      }
+    },
+    {
+      "id": "animated-delete-remove-tracks-autorename-off",
+      "scene": "res://animated.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Sprite"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": false
+      }
+    },
+    {
+      "id": "animated-delete-keep-tracks-autorename-off",
+      "scene": "res://animated.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Sprite"
+        ],
+        "delete_animation_tracks": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/autorename_animation_tracks": false
+      }
+    },
+    {
+      "id": "nodepaths-rename-target",
+      "scene": "res://nodepaths.tscn",
+      "operation": "rename",
+      "arguments": {
+        "node": "Target",
+        "name": "Renamed",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "nodepaths-reparent-target",
+      "scene": "res://nodepaths.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Target"
+        ],
+        "new_parent": "Group",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "nodepaths-delete-target",
+      "scene": "res://nodepaths.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Target"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-2d-keep",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Source2D/Moving2D"
+        ],
+        "new_parent": "Target2D",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-2d-local",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Source2D/Moving2D"
+        ],
+        "new_parent": "Target2D",
+        "keep_global_transform": false,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-3d-keep",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Source3D/Moving3D"
+        ],
+        "new_parent": "Target3D",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-3d-local",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Source3D/Moving3D"
+        ],
+        "new_parent": "Target3D",
+        "keep_global_transform": false,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-control-keep",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "SourceControl/MovingControl"
+        ],
+        "new_parent": "TargetControl",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-control-local",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "SourceControl/MovingControl"
+        ],
+        "new_parent": "TargetControl",
+        "keep_global_transform": false,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "transforms-control-into-container",
+      "scene": "res://transforms.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "SourceControl/MovingControl"
+        ],
+        "new_parent": "VBoxContainer",
+        "keep_global_transform": true,
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tool-add-neighbor",
+      "scene": "res://tool_script.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Node",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tool-delete-neighbor",
+      "scene": "res://tool_script.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Neighbor"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "types-add-script-class",
+      "scene": "res://types.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Hero",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "types-add-plugin-type",
+      "scene": "res://types.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Thingy",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "types-add-abstract-refused",
+      "scene": "res://types.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Viewport",
+        "name": "",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "abstract"
+    },
+    {
+      "id": "cyclic-instance-ancestor-refused",
+      "scene": "res://cyclic/b.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://cyclic/a.tscn"
+        ],
+        "index": -1,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "cyclic"
+    },
+    {
+      "id": "cyclic-instance-self-refused",
+      "scene": "res://cyclic/b.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://cyclic/b.tscn"
+        ],
+        "index": -1,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "cyclic"
+    },
+    {
+      "id": "casing-add-node2d-snake",
+      "scene": "res://plain.tscn",
+      "operation": "add",
+      "arguments": {
+        "parent": ".",
+        "type": "Node2D",
+        "name": "",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "project_settings": {
+        "editor/naming/node_name_casing": 2
+      }
+    },
+    {
+      "id": "casing-instance-snake",
+      "scene": "res://plain.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://child.tscn"
+        ],
+        "index": -1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "project_settings": {
+        "editor/naming/node_name_casing": 2
+      }
+    },
+    {
+      "id": "plain-reparent-two-siblings",
+      "scene": "res://plain.tscn",
+      "operation": "reparent",
+      "arguments": {
+        "nodes": [
+          "Label",
+          "Sprite2D"
+        ],
+        "new_parent": "Area2D",
+        "index": 0,
+        "keep_global_transform": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "nodepaths-delete-two-referenced",
+      "scene": "res://nodepaths.tscn",
+      "operation": "delete",
+      "arguments": {
+        "nodes": [
+          "Group",
+          "Target"
+        ],
+        "delete_animation_tracks": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-instance-two-scenes",
+      "scene": "res://plain.tscn",
+      "operation": "instance",
+      "arguments": {
+        "parent": ".",
+        "paths": [
+          "res://child.tscn",
+          "res://base.tscn"
+        ],
+        "index": 1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "resource-node-load",
+      "scene": "res://resources.tscn",
+      "operation": "set_property",
+      "arguments": {
+        "node": ".",
+        "property": "data",
+        "value": {
+          "resource": "res://data.tres"
+        }
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-node-new-script",
+      "scene": "res://resources.tscn",
+      "operation": "set_property",
+      "arguments": {
+        "node": ".",
+        "property": "data",
+        "value": {
+          "new": "RAHFixtureData"
+        }
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-node-new-native",
+      "scene": "res://resources.tscn",
+      "operation": "set_property",
+      "arguments": {
+        "node": ".",
+        "property": "any_resource",
+        "value": {
+          "new": "Gradient"
+        }
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-node-clear",
+      "scene": "res://resources.tscn",
+      "operation": "set_property",
+      "arguments": {
+        "node": ".",
+        "property": "data",
+        "value": null
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-script-edit",
+      "scene": "res://resources.tscn",
+      "operation": "resource_set_property",
+      "arguments": {
+        "path": "res://data.tres",
+        "property": "title",
+        "value": "edited"
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-dynamic-edit",
+      "scene": "res://resources.tscn",
+      "operation": "resource_set_property",
+      "arguments": {
+        "path": "res://data.tres",
+        "property": "dynamic_score",
+        "value": 12
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-scene-sub-edit",
+      "scene": "res://resources.tscn",
+      "operation": "resource_set_property",
+      "arguments": {
+        "path": "res://resources.tscn",
+        "sub_resource": "Resource_data",
+        "property": "title",
+        "value": "scene edit"
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "tier0": true
+    },
+    {
+      "id": "resource-create-script",
+      "scene": "res://resources.tscn",
+      "operation": "resource_create",
+      "arguments": {
+        "path": "res://created.tres",
+        "class": "RAHFixtureData"
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "tier0": true
+    },
+    {
+      "id": "resource-import-options",
+      "scene": "res://resources.tscn",
+      "operation": "import_set_options",
+      "arguments": {
+        "path": "res://sample.rahdata",
+        "options": {
+          "title": "changed",
+          "count": 11
+        }
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "tier0": true
+    },
+    {
+      "id": "resource-import-as",
+      "scene": "res://resources.tscn",
+      "operation": "import_set_options",
+      "arguments": {
+        "path": "res://sample.rahdata",
+        "options": {
+          "title": "alternate"
+        },
+        "importer": "rah.fixture.alt"
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "tier0": true
+    },
+    {
+      "id": "plain-duplicate-single",
+      "scene": "res://plain.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-duplicate-siblings",
+      "scene": "res://plain.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Sprite2D",
+          "Label"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-duplicate-subtree",
+      "scene": "res://plain.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Area2D"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-duplicate-nested-3d",
+      "scene": "res://plain.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Node3D"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-duplicate-instance-root",
+      "scene": "res://instanced.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-duplicate-editable-instance",
+      "scene": "res://instanced.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child2"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-duplicate-own-node-in-instance",
+      "scene": "res://instanced.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child2/Extra"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-duplicate-foreign-node-in-instance",
+      "scene": "res://instanced.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child2/Sprite2D"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "unique-duplicate-player",
+      "scene": "res://unique_names.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Player"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-duplicate-source",
+      "scene": "res://signals.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Source"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-duplicate-target",
+      "scene": "res://signals.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Target"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "animated-duplicate-sprite",
+      "scene": "res://animated.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Sprite"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "animated-duplicate-group",
+      "scene": "res://animated.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Group"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-duplicate-inherited-node",
+      "scene": "res://inherited.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Inherited2"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-duplicate-root-refused",
+      "scene": "res://plain.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "instanced-duplicate-noneditable-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D"
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "plain-change-type-sprite-to-node2d",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "type": "Node2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-change-type-area-keeps-children",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Area2D"
+        ],
+        "type": "Node2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-change-type-label-to-button",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Label"
+        ],
+        "type": "Button",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-change-type-two-nodes",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Sprite2D",
+          "Area2D"
+        ],
+        "type": "Node2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-change-type-to-script-class",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Area2D"
+        ],
+        "type": "Hero",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-change-type-root",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "animated-change-type-root-keeps-script",
+      "scene": "res://animated.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Sprite2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tool-change-type-incompatible-script-refused",
+      "scene": "res://tool_script.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "ToolNode"
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "script_incompatible"
+    },
+    {
+      "id": "signals-change-type-keeps-connections",
+      "scene": "res://signals.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Source"
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-change-type-instance-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Child"
+        ],
+        "type": "Node2D",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "instance"
+    },
+    {
+      "id": "instanced-change-type-foreign-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Child2/Sprite2D"
+        ],
+        "type": "Node2D",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "foreign"
+    },
+    {
+      "id": "inherited-change-type-base-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Inherited1"
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "inherited-change-type-root-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "types-change-type-abstract-refused",
+      "scene": "res://plain.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "type": "CanvasItem",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "abstract"
+    },
+    {
+      "id": "branches-save-holder",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Holder",
+        "path": "res://holder_branch.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "branches-save-holder-options",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Holder",
+        "path": "res://holder_options.tscn",
+        "reset_position": false,
+        "reset_rotation": true,
+        "reset_scale": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "branches-save-control",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Panel",
+        "path": "res://panel_branch.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-save-branch-area",
+      "scene": "res://plain.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Area2D",
+        "path": "res://area_branch.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-save-branch-node3d",
+      "scene": "res://plain.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Node3D",
+        "path": "res://node3d_branch.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "branches-save-overwrite",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://overwrite_me.tscn",
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "branches-save-exists-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://overwrite_me.tscn",
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "branches-save-cyclic-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Holder",
+        "path": "res://child.tscn",
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "cyclic"
+    },
+    {
+      "id": "branches-save-open-scene-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://branches.tscn",
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "scene_open"
+    },
+    {
+      "id": "branches-save-outside-project-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "user://escaped.tscn",
+        "save": true
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "branches-save-bad-extension-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://sibling.txt",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "branches-save-missing-folder-refused",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://no_such_folder/sibling.tscn",
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "plain-save-branch-root-refused",
+      "scene": "res://plain.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": ".",
+        "path": "res://root_branch.tscn",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "instanced-save-branch-instance-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Child",
+        "path": "res://instance_branch.tscn",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "instance"
+    },
+    {
+      "id": "instanced-save-branch-foreign-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Child2/Sprite2D",
+        "path": "res://foreign_branch.tscn",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "foreign"
+    },
+    {
+      "id": "inherited-save-branch-inherited-refused",
+      "scene": "res://inherited.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Inherited1",
+        "path": "res://inherited_branch.tscn",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "plain-attach-existing-script",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Node2D"
+        ],
+        "script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-script-on-sprite",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "script": "res://scripts/nodepaths.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-script-to-two-nodes",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D",
+          "Label"
+        ],
+        "script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tool-attach-replaces-script-keeps-property",
+      "scene": "res://tool_script.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "ToolNode"
+        ],
+        "script": "res://scripts/animated.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-new-script-default-template",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_script": "res://scripts/sprite_new.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-new-script-empty-template",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Label"
+        ],
+        "new_script": "res://label_new.gd",
+        "template": "Empty",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-new-script-parent-class",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Area2D"
+        ],
+        "new_script": "res://scripts/area_new.gd",
+        "inherits": "Node2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-new-script-on-root",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "new_script": "res://scripts/plain_root.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "instanced-attach-script-foreign-node",
+      "scene": "res://instanced.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Child2/Sprite2D"
+        ],
+        "script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-incompatible-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Label"
+        ],
+        "script": "res://scripts/nodepaths.gd",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "incompatible_base"
+    },
+    {
+      "id": "plain-attach-new-incompatible-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Label"
+        ],
+        "new_script": "res://scripts/label_wrong.gd",
+        "inherits": "Node2D",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "incompatible_base"
+    },
+    {
+      "id": "plain-attach-new-exists-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "plain-attach-template-unknown-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_script": "res://scripts/sprite_template.gd",
+        "template": "NoSuchTemplate",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "template_not_found"
+    },
+    {
+      "id": "plain-attach-missing-script-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "script": "res://scripts/missing.gd",
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "instanced-attach-noneditable-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D"
+        ],
+        "script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "animated-detach-root-script",
+      "scene": "res://animated.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-detach-source",
+      "scene": "res://signals.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "Source"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "signals-detach-two-nodes",
+      "scene": "res://signals.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "Source",
+          "Target"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tool-detach-tool-node",
+      "scene": "res://tool_script.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "ToolNode"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-detach-no-script-refused",
+      "scene": "res://plain.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "no_script"
+    },
+    {
+      "id": "thingy-detach-custom-type-base-refused",
+      "scene": "res://thingy.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "no_script"
+    },
+    {
+      "id": "instanced-detach-noneditable-refused",
+      "scene": "res://instanced.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D"
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "thingy-change-type-to-node",
+      "scene": "res://thingy.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "thingy-other-script-change-type-keeps-script",
+      "scene": "res://thingy_other.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Sprite2D",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "thingy-other-script-change-type-refused",
+      "scene": "res://thingy_other.tscn",
+      "operation": "change_type",
+      "arguments": {
+        "nodes": [
+          "."
+        ],
+        "type": "Node",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "script_incompatible"
+    },
+    {
+      "id": "hidden-duplicate-below-foreign-refused",
+      "scene": "res://hidden_ancestor.tscn",
+      "operation": "duplicate",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D/Extra"
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "hidden-attach-below-foreign-refused",
+      "scene": "res://hidden_ancestor.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D/Extra"
+        ],
+        "script": "res://scripts/signals.gd",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "hidden-detach-below-foreign-refused",
+      "scene": "res://hidden_ancestor.tscn",
+      "operation": "detach_script",
+      "arguments": {
+        "nodes": [
+          "Child/Sprite2D/Extra"
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "plain-attach-new-script-templates-off-default",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_script": "res://scripts/sprite_off.gd",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "_script_setup_use_script_templates": false
+      }
+    },
+    {
+      "id": "plain-attach-new-script-explicit-template-templates-off",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "new_script": "res://scripts/sprite_explicit.gd",
+        "template": "Default",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "_script_setup_use_script_templates": false
+      }
+    },
+    {
+      "id": "editable-save-branch-with-editable-instance",
+      "scene": "res://editable_branch.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Holder",
+        "path": "res://editable_holder.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "inherited-save-branch-local-node",
+      "scene": "res://inherited.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Inherited1/Own",
+        "path": "res://inherited_own.tscn",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "uid-save-branch-overwrite-existing-uid",
+      "scene": "res://branches.tscn",
+      "operation": "save_branch",
+      "arguments": {
+        "node": "Sibling",
+        "path": "res://overwrite_uid.tscn",
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "plain-attach-builtin-script-refused",
+      "scene": "res://plain.tscn",
+      "operation": "attach_script",
+      "arguments": {
+        "nodes": [
+          "Sprite2D"
+        ],
+        "script": "res://plain.tscn::GDScript_abcde",
+        "save": true
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-rename-scene-instanced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "blade.tscn"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-scene-instanced-open-dependent",
+      "fixture": "tests/fixtures/files",
+      "scene": "res://entities/player.tscn",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "blade.tscn"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-open-scene",
+      "fixture": "tests/fixtures/files",
+      "scene": "res://main.tscn",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://main.tscn",
+        "name": "game.tscn"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-script-referenced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://scripts/player.gd",
+        "name": "hero.gd"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-texture-with-import",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://art/hero.png",
+        "name": "knight.png"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-folder",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities",
+        "name": "actors"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-autoload-script",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://scripts/globals.gd",
+        "name": "state.gd"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-icon-updates-setting",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://art/icon.png",
+        "name": "logo.png"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-rename-resource-with-script-class",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://data/stats.tres",
+        "name": "player_stats.tres"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-script-referenced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/player.gd"
+        ],
+        "to": "res://entities"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-texture-with-import",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://art/hero.png"
+        ],
+        "to": "res://entities"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-folder-nested-dependents",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://entities"
+        ],
+        "to": "res://game",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-two-items-new-folder",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd",
+          "res://ui/hud.tscn"
+        ],
+        "to": "res://hud",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-overwrite-file",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://legacy",
+        "overwrite": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-resource-used-by-script",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://data/stats.tres"
+        ],
+        "to": "res://resources",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-main-scene-open",
+      "fixture": "tests/fixtures/files",
+      "scene": "res://main.tscn",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://main.tscn"
+        ],
+        "to": "res://scenes",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-autoload-script",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/globals.gd"
+        ],
+        "to": "res://autoload",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-move-nested-selection",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://entities",
+          "res://entities/weapon.tscn"
+        ],
+        "to": "res://game",
+        "create_folder": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-scene",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://entities/player2.tscn"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-resource",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://data/stats.tres",
+        "to": "res://data/stats_copy.tres"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-texture-with-import",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://art/hero.png",
+        "to": "res://art/hero_copy.png"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-script",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://scripts/hud.gd",
+        "to": "res://scripts/hud_copy.gd"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-folder",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities",
+        "to": "res://actors"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-duplicate-into-new-subfolder",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://ui/hud.tscn",
+        "to": "res://ui/variants/hud_wide.tscn"
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-unreferenced-file",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://unreferenced/notes.txt"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-unreferenced-folder",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://unreferenced"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-unreferenced-scene",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://lonely.tscn"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-folder-with-scripts",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://legacy"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-referenced-forced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://art/sword.png"
+        ],
+        "force": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-script-forced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/enemy.gd"
+        ],
+        "force": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-icon-clears-setting",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://art/icon.png"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-autoload-script-forced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/globals.gd"
+        ],
+        "force": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-folder-forced",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://entities"
+        ],
+        "force": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-nested-selection",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://unreferenced",
+          "res://unreferenced/notes.txt"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "files-delete-referenced-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://art/sword.png"
+        ]
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "dependents"
+    },
+    {
+      "id": "files-delete-script-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/player.gd"
+        ]
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "dependents"
+    },
+    {
+      "id": "files-delete-autoload-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/globals.gd"
+        ]
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "dependents"
+    },
+    {
+      "id": "files-delete-open-scene-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "res://main.tscn",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://main.tscn"
+        ]
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "open_scene"
+    },
+    {
+      "id": "files-delete-project-settings-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://project.godot"
+        ]
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected"
+    },
+    {
+      "id": "files-delete-cache-folder-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://.godot"
+        ]
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-delete-root-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://"
+        ]
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "files-delete-escape-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://../outside.txt"
+        ]
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-delete-missing-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://missing.txt"
+        ]
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-delete-listed-twice-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd",
+          "res://scripts/hud.gd"
+        ]
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "duplicate"
+    },
+    {
+      "id": "files-delete-sidecar-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd.uid"
+        ]
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar"
+    },
+    {
+      "id": "files-rename-root-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://",
+        "name": "game"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "files-rename-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "enemy.tscn"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "files-rename-invalid-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "a/b.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_name"
+    },
+    {
+      "id": "files-rename-leading-dot-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": ".weapon.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "leading_dot"
+    },
+    {
+      "id": "files-rename-extension-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "weapon.xyz"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "extension"
+    },
+    {
+      "id": "files-rename-empty-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "  "
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "empty_name"
+    },
+    {
+      "id": "files-rename-same-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "weapon.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "same_name"
+    },
+    {
+      "id": "files-rename-case-only-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "Weapon.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "case_only"
+    },
+    {
+      "id": "files-rename-bad-characters-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://entities/weapon.tscn",
+        "name": "w*.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_name"
+    },
+    {
+      "id": "files-rename-project-settings-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://project.godot",
+        "name": "settings.godot"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected"
+    },
+    {
+      "id": "files-rename-sidecar-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://scripts/enemy.gd",
+        "name": "orphan.gd"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "sidecar_exists"
+    },
+    {
+      "id": "files-rename-missing-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://missing.tscn",
+        "name": "found.tscn"
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-move-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://legacy"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "files-move-folder-overwrite-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://entities"
+        ],
+        "to": "res://legacy",
+        "overwrite": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "files-move-into-itself-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://entities"
+        ],
+        "to": "res://entities/props"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "into_itself"
+    },
+    {
+      "id": "files-move-same-path-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://scripts"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "same_path"
+    },
+    {
+      "id": "files-move-missing-target-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://nowhere"
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "target_folder"
+    },
+    {
+      "id": "files-move-target-is-file-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://main.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "target_not_folder"
+    },
+    {
+      "id": "files-move-root-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://"
+        ],
+        "to": "res://entities"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "files-move-project-settings-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://project.godot"
+        ],
+        "to": "res://entities"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected"
+    },
+    {
+      "id": "files-move-escape-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://../outside"
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-move-listed-twice-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd",
+          "res://scripts/hud.gd"
+        ],
+        "to": "res://legacy2",
+        "create_folder": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "duplicate"
+    },
+    {
+      "id": "files-move-sidecar-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/enemy.gd"
+        ],
+        "to": "res://orphans"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "sidecar_exists"
+    },
+    {
+      "id": "files-move-same-name-twice-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://scripts/hud.gd",
+          "res://legacy/hud.gd"
+        ],
+        "to": "res://entities"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "duplicate_target"
+    },
+    {
+      "id": "files-duplicate-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://entities/enemy.tscn"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "exists"
+    },
+    {
+      "id": "files-duplicate-into-itself-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities",
+        "to": "res://entities/props/copy"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "into_itself"
+    },
+    {
+      "id": "files-duplicate-invalid-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://entities/bad|name.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_name"
+    },
+    {
+      "id": "files-duplicate-bad-characters-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://entities/what?.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_name"
+    },
+    {
+      "id": "files-duplicate-leading-dot-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://entities/.hidden.tscn"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "leading_dot"
+    },
+    {
+      "id": "files-duplicate-root-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://",
+        "to": "res://copy"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "root"
+    },
+    {
+      "id": "files-duplicate-escape-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://entities/player.tscn",
+        "to": "res://../copy.tscn"
+      },
+      "expected": "bad_path",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-duplicate-sidecar-exists-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://scripts/hud.gd",
+        "to": "res://scripts/orphan.gd"
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "sidecar_exists"
+    },
+    {
+      "id": "files-duplicate-missing-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://missing.tscn",
+        "to": "res://copy.tscn"
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "files-delete-addons-folder-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://addons"
+        ],
+        "force": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected_descendant",
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-rename-addons-folder-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://addons",
+        "name": "plugins"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected_descendant",
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-move-addons-folder-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://addons"
+        ],
+        "to": "res://legacy"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "protected_descendant",
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-rename-sibling-addon-with-bridge",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://addons/rah_extra",
+        "name": "rah_extra_renamed"
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-move-sibling-addon-with-bridge",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_move",
+      "arguments": {
+        "paths": [
+          "res://addons/rah_extra"
+        ],
+        "to": "res://legacy"
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-delete-sibling-addon-with-bridge",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_delete",
+      "arguments": {
+        "paths": [
+          "res://addons/rah_extra"
+        ]
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "overlay": {
+        "bridge/addons/rah_bridge": "addons/rah_bridge"
+      }
+    },
+    {
+      "id": "files-duplicate-uid-target-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://scripts/hud.gd",
+        "to": "res://scripts/hud_copy.gd.uid"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar_target"
+    },
+    {
+      "id": "files-duplicate-import-target-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://data/config.json",
+        "to": "res://main.tscn.import"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar_target"
+    },
+    {
+      "id": "files-duplicate-existing-sidecar-target-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_duplicate",
+      "arguments": {
+        "path": "res://data/config.json",
+        "to": "res://scripts/loader.gd.uid"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar_target"
+    },
+    {
+      "id": "files-rename-uid-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://scripts/hud.gd",
+        "name": "hud.uid"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar_target"
+    },
+    {
+      "id": "files-rename-import-name-refused",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://data/config.json",
+        "name": "config.json.import"
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "sidecar_target"
+    },
+    {
+      "id": "files-rename-resource-relative-reference",
+      "fixture": "tests/fixtures/files",
+      "scene": "",
+      "operation": "file_rename",
+      "arguments": {
+        "path": "res://data/stats.tres",
+        "name": "stats_v2.tres"
+      },
+      "expected": "ok",
+      "undo_redo": false,
+      "assert_result": {
+        "unrewritten_references": {
+          "contains": [
+            {
+              "file": "res://scripts/loader.gd",
+              "path": "res://data/stats.tres",
+              "spelling": "../data/stats.tres"
+            },
+            {
+              "file": "res://scripts/player.gd",
+              "path": "res://data/stats.tres"
+            }
+          ]
+        },
+        "unrewritten_references_scan.incomplete": false,
+        "unrewritten_references_scan.skipped_total": 0
+      }
+    },
+    {
+      "id": "keys-insert-existing-track-default-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.25,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-existing-track-no-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.25,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-existing-track-end-time",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "modulate",
+        "time": 1.0,
+        "overwrite": true,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-existing-bezier-track",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "rotation",
+        "time": 0.5,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-overwrite-existing-key",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "overwrite": true,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-builtin-move-animation",
+      "scene": "res://animated.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "AnimationPlayer",
+        "animation": "move",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-new-track-text-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.5,
+        "reset": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-track-text-default-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-track-text-no-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.5,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-track-vector-continuous",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "scale",
+        "time": 0.5,
+        "reset": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-track-bool",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "visible",
+        "time": 0.0,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-bezier-tracks",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "scale",
+        "time": 0.5,
+        "bezier": true,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-new-bezier-tracks-with-reset",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "scale",
+        "time": 0.5,
+        "bezier": true,
+        "reset": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-two-nodes",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite",
+          "Group/Sub"
+        ],
+        "property": "position",
+        "time": 0.25,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-reset-insert-existing-track",
+      "scene": "res://keys_reset.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-reset-insert-new-track-adds-reset-track",
+      "scene": "res://keys_reset.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-reset-insert-into-reset-animation",
+      "scene": "res://keys_reset.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "RESET",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.0,
+        "reset": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-insert-key-exists-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "reset": false,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "key_exists",
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-near-key-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "reset": false,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap",
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-near-key-overwrite-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "reset": false,
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap",
+      "editor_settings": {
+        "editors/animation/default_create_reset_tracks": false
+      }
+    },
+    {
+      "id": "keys-insert-reset-unavailable-refused",
+      "scene": "res://keys_reset.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "RESET",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.0,
+        "reset": true,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "reset_unavailable"
+    },
+    {
+      "id": "keys-insert-bezier-unavailable-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Label"
+        ],
+        "property": "text",
+        "time": 0.5,
+        "bezier": true,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "bezier_unavailable"
+    },
+    {
+      "id": "keys-insert-time-past-length-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 1.5,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "time_out_of_range"
+    },
+    {
+      "id": "keys-insert-negative-time-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": -0.25,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "time_out_of_range"
+    },
+    {
+      "id": "keys-insert-unknown-property-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "no_such_property",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "property"
+    },
+    {
+      "id": "keys-insert-property-path-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position:x",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "property_path"
+    },
+    {
+      "id": "keys-target-external-insert-refused",
+      "scene": "res://animated.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "AnimationPlayer",
+        "animation": "external/external_move",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "external_animation"
+    },
+    {
+      "id": "keys-target-external-delete-refused",
+      "scene": "res://animated.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "AnimationPlayer",
+        "animation": "external/external_move",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "external_animation"
+    },
+    {
+      "id": "keys-target-external-move-refused",
+      "scene": "res://animated.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "AnimationPlayer",
+        "animation": "external/external_move",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.0
+          }
+        ],
+        "offset": 0.25,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "external_animation"
+    },
+    {
+      "id": "keys-target-not-player-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Group",
+        "animation": "walk",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "not_animation_player"
+    },
+    {
+      "id": "keys-target-unknown-animation-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_insert",
+      "arguments": {
+        "player": "Player",
+        "animation": "no_such_animation",
+        "nodes": [
+          "Sprite"
+        ],
+        "property": "position",
+        "time": 0.5,
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "animation"
+    },
+    {
+      "id": "keys-delete-one-key",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-delete-keys-on-two-tracks",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          },
+          {
+            "track": 1,
+            "time": 1.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-delete-every-key-of-track",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 1,
+            "time": 0.0
+          },
+          {
+            "track": 1,
+            "time": 1.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-delete-bezier-key",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 2,
+            "time": 1.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-delete-builtin-move-animation",
+      "scene": "res://animated.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "AnimationPlayer",
+        "animation": "move",
+        "keys": [
+          {
+            "track": 0,
+            "time": 1.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-delete-missing-key-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.25
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "key"
+    },
+    {
+      "id": "keys-delete-missing-track-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_delete",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 9,
+            "time": 0.0
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "track"
+    },
+    {
+      "id": "keys-move-one-key-later",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.25,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-one-key-earlier",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": -0.25,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-two-keys-one-track",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          },
+          {
+            "track": 0,
+            "time": 1.0
+          }
+        ],
+        "offset": -0.25,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-keys-across-tracks",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          },
+          {
+            "track": 1,
+            "time": 1.0
+          }
+        ],
+        "offset": -0.25,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-onto-selected-neighbour",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          },
+          {
+            "track": 0,
+            "time": 1.0
+          }
+        ],
+        "offset": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-replaces-key",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.5,
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-to-time-zero",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 1,
+            "time": 1.0
+          }
+        ],
+        "offset": -1.0,
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-past-length",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 1.0
+          }
+        ],
+        "offset": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-bezier-key",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 2,
+            "time": 0.0
+          }
+        ],
+        "offset": 0.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "keys-move-onto-key-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.5,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "key_exists"
+    },
+    {
+      "id": "keys-move-near-key-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0
+          }
+        ],
+        "offset": 0.5,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap"
+    },
+    {
+      "id": "keys-move-near-key-overwrite-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0
+          }
+        ],
+        "offset": 0.5,
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap"
+    },
+    {
+      "id": "keys-move-shadowed-near-key-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "shadow",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0
+          },
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.5000075,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap"
+    },
+    {
+      "id": "keys-move-shadowed-near-key-overwrite-refused",
+      "scene": "res://keys_near.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "shadow",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0
+          },
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.5000075,
+        "overwrite": true,
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "inexact_overlap"
+    },
+    {
+      "id": "keys-move-before-zero-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": -0.75,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "time_out_of_range"
+    },
+    {
+      "id": "keys-move-zero-offset-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.5
+          }
+        ],
+        "offset": 0.0,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "zero_offset"
+    },
+    {
+      "id": "keys-keys-missing-move-key-refused",
+      "scene": "res://keys.tscn",
+      "operation": "animation_key_move",
+      "arguments": {
+        "player": "Player",
+        "animation": "walk",
+        "keys": [
+          {
+            "track": 0,
+            "time": 0.75
+          }
+        ],
+        "offset": 0.1,
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "key"
+    },
+    {
+      "id": "art-sibling-collision-centered",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-occluder-centered",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "light_occluder",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-offset",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Offset",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-flipped",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Flipped",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-frame",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Frames",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-region",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Region",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-atlas",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Atlas",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-islands",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Islands",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "reference_undo_steps": 2
+    },
+    {
+      "id": "art-sibling-occluder-islands",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Islands",
+        "kind": "light_occluder",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "reference_undo_steps": 2
+    },
+    {
+      "id": "art-sibling-collision-parameters",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "simplification": 4.5,
+        "shrink": 1,
+        "grow": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-soft-alpha",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Soft",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-root",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art_root.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": ".",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-collision-inherited",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art_inherited.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Hero",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-sibling-empty-texture-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Empty",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "empty_texture"
+    },
+    {
+      "id": "art-sibling-placeholder-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Placeholder",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "image_unavailable"
+    },
+    {
+      "id": "art-sibling-clear-art-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "ClearArt",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_geometry"
+    },
+    {
+      "id": "art-sibling-shrink-away-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "shrink": 10,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_geometry"
+    },
+    {
+      "id": "art-sibling-foreign-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "HolderEditable/Inner",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "foreign"
+    },
+    {
+      "id": "art-sibling-noneditable-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Holder/Inner",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "art-sibling-not-sprite-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Marker",
+        "kind": "collision_polygon",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "not_sprite_2d"
+    },
+    {
+      "id": "art-sibling-simplification-range-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "simplification": 0.001,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "range"
+    },
+    {
+      "id": "art-sibling-simplification-step-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "simplification": 2.355,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "step"
+    },
+    {
+      "id": "art-sibling-shrink-range-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_create_sibling",
+      "arguments": {
+        "node": "Centered",
+        "kind": "collision_polygon",
+        "shrink": 11,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "range"
+    },
+    {
+      "id": "art-convert-polygon-centered",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Centered",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-polygon-offset",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Offset",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-polygon-islands",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Islands",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-polygon-root",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art_root.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": ".",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-mesh-centered",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Centered",
+        "kind": "mesh_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-mesh-frame",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Frames",
+        "kind": "mesh_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-mesh-flipped",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Flipped",
+        "kind": "mesh_2d",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-convert-instance-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Unit",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "instance"
+    },
+    {
+      "id": "art-convert-inherited-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art_inherited.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "Hero",
+        "kind": "polygon_2d",
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "inherited"
+    },
+    {
+      "id": "art-convert-clear-art-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_art_convert",
+      "arguments": {
+        "node": "ClearArt",
+        "kind": "mesh_2d",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "invalid_geometry"
+    },
+    {
+      "id": "art-frames-add-all-cells",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-cells-in-selection-order",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          5,
+          1,
+          6
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-order-lr-bt",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          6,
+          0,
+          5,
+          3,
+          1
+        ],
+        "order": "lr_bt",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-order-rl-tb",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          6,
+          0,
+          5,
+          3,
+          1
+        ],
+        "order": "rl_tb",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-order-tb-rl",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          6,
+          0,
+          5,
+          3,
+          1
+        ],
+        "order": "tb_rl",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-order-bt-lr",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          6,
+          0,
+          5,
+          3,
+          1
+        ],
+        "order": "bt_lr",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-offset-separation",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet_offset.png",
+        "h": 4,
+        "v": 2,
+        "offset": [
+          4,
+          2
+        ],
+        "separation": [
+          2,
+          2
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-frame-size",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet_offset.png",
+        "h": 4,
+        "v": 2,
+        "frame_size": [
+          14,
+          16
+        ],
+        "offset": [
+          4,
+          2
+        ],
+        "separation": [
+          2,
+          2
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-add-other-animation",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "idle",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          2,
+          3
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": false
+    },
+    {
+      "id": "art-frames-add-3d",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art3d.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker3D",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          1,
+          4
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-animation-add",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_add",
+      "arguments": {
+        "node": "Walker",
+        "name": "run",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true,
+      "reference_undo_steps": 2
+    },
+    {
+      "id": "art-frames-animation-set-fps",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_set",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "fps": 12.5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-animation-set-loop",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_set",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "loop": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "art-frames-external-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "External",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "external_resource"
+    },
+    {
+      "id": "art-frames-no-frames-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Bare",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "no_sprite_frames"
+    },
+    {
+      "id": "art-frames-instanced-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "InstancedFrames",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "external_resource"
+    },
+    {
+      "id": "art-frames-missing-animation-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "nope",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": "animation"
+    },
+    {
+      "id": "art-frames-missing-sheet-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://no_such_sheet.png",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "not_found",
+      "undo_redo": false,
+      "expected_reason": null
+    },
+    {
+      "id": "art-frames-sheet-not-texture-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://frames.tres",
+        "h": 4,
+        "v": 2,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "not_texture"
+    },
+    {
+      "id": "art-frames-grid-out-of-bounds-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "frame_size": [
+          30,
+          16
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "grid_out_of_bounds"
+    },
+    {
+      "id": "art-frames-cell-out-of-range-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          8
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "cell_out_of_range"
+    },
+    {
+      "id": "art-frames-duplicate-cell-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [
+          1,
+          1
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "duplicate_cell"
+    },
+    {
+      "id": "art-frames-no-cells-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_add_from_sheet",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "sheet": "res://sheet.png",
+        "h": 4,
+        "v": 2,
+        "cells": [],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "no_cells"
+    },
+    {
+      "id": "art-frames-bad-name-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_add",
+      "arguments": {
+        "node": "Walker",
+        "name": "a/b",
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "bad_name"
+    },
+    {
+      "id": "art-frames-animation-exists-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_add",
+      "arguments": {
+        "node": "Walker",
+        "name": "walk",
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "animation_exists"
+    },
+    {
+      "id": "art-frames-fps-range-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_set",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "fps": 121,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "range"
+    },
+    {
+      "id": "art-frames-fps-step-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_set",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "fps": 12.345,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "step"
+    },
+    {
+      "id": "art-frames-fps-no-change-refused",
+      "fixture": "tests/fixtures/art2d",
+      "scene": "res://art.tscn",
+      "operation": "sprite_frames_animation_set",
+      "arguments": {
+        "node": "Walker",
+        "animation": "walk",
+        "fps": 5,
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "no_change"
+    },
+    {
+      "id": "tiles-atlas-add-file",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_add",
+      "arguments": {
+        "path": "res://ground.tres",
+        "texture": "res://blank.png",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-add-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_add",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "texture": "res://extra.png",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-margins",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 3,
+        "property": "margins",
+        "value": [
+          0,
+          0
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-separation",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 3,
+        "property": "separation",
+        "value": [
+          0,
+          0
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-region-size",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 3,
+        "property": "texture_region_size",
+        "value": [
+          14,
+          14
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-name",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 1,
+        "property": "name",
+        "value": "Terrain tiles",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-padding",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "property": "use_texture_padding",
+        "value": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-atlas-prop-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_atlas_set_property",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "property": "name",
+        "value": "Built tiles",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-auto-create-opaque",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_auto",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "mode": "create_opaque",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-auto-create-opaque-extra",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_auto",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 2,
+        "mode": "create_opaque",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-auto-remove-transparent",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_auto",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "mode": "remove_transparent",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-auto-create-opaque-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_auto",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "mode": "create_opaque",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-auto-remove-transparent-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_auto",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "mode": "remove_transparent",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-create-one",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_create",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              1,
+              1
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-create-several",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_create",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              3,
+              0
+            ]
+          },
+          {
+            "atlas_coords": [
+              0,
+              1
+            ]
+          },
+          {
+            "atlas_coords": [
+              2,
+              1
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-create-big-tile",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_create",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              0,
+              1
+            ],
+            "size": [
+              2,
+              1
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-create-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_create",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              2,
+              0
+            ]
+          },
+          {
+            "atlas_coords": [
+              3,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-remove-tile",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_remove",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-remove-tile-with-alternative",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_remove",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-remove-alternative",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_remove",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              1,
+              0
+            ],
+            "alternative": 1
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-remove-several",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_remove",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              2,
+              0
+            ]
+          },
+          {
+            "atlas_coords": [
+              3,
+              1
+            ]
+          },
+          {
+            "atlas_coords": [
+              1,
+              0
+            ],
+            "alternative": 1
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-remove-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_tiles_remove",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "tiles": [
+          {
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-alternative-create",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_alternative_create",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "atlas_coords": [
+          0,
+          0
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-alternative-create-second",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_alternative_create",
+      "arguments": {
+        "path": "res://ground.tres",
+        "source": 0,
+        "atlas_coords": [
+          1,
+          0
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-alternative-create-built-in",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tileset_alternative_create",
+      "arguments": {
+        "path": "res://tiles.tscn",
+        "sub_resource": "TileSet_7osof",
+        "source": 0,
+        "atlas_coords": [
+          1,
+          0
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-single",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            2,
+            2
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-stroke",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-stroke-over",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              2,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-multi-tile-brush",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-alternative",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            3,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ],
+            "alternative": 1
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-pattern",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "pattern": 1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-pattern-flip",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            5,
+            5
+          ]
+        ],
+        "pattern": 0,
+        "transform": [
+          "flip_h"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-pattern-rotate",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            5,
+            5
+          ]
+        ],
+        "pattern": 1,
+        "transform": [
+          "rotate_left",
+          "flip_v"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-erase",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-paint-negative-cells",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            -3,
+            -2
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-line-tile",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "line",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-line-pattern",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "line",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "pattern": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-line-erase",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "line",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-rect-tile",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-rect-reversed",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-rect-pattern",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "pattern": 1,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-rect-erase",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-bucket-tile",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "bucket",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              2,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-bucket-not-contiguous",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "bucket",
+        "points": [
+          [
+            2,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "contiguous": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-bucket-erase",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "bucket",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-bucket-empty-fill",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Ground",
+        "tool": "bucket",
+        "points": [
+          [
+            2,
+            1
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-random-seed",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              2,
+              0
+            ]
+          }
+        ],
+        "random": true,
+        "seed": 7,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-random-scattering",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              2,
+              0
+            ]
+          }
+        ],
+        "random": true,
+        "scattering": 1.5,
+        "seed": 11,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-random-paint",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            7,
+            4
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          },
+          {
+            "source": 0,
+            "atlas_coords": [
+              2,
+              0
+            ]
+          }
+        ],
+        "random": true,
+        "seed": 3,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-built-in-tile-set",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Built",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-half-offset-line",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Half",
+        "tool": "line",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-half-offset-pattern-flip",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Half",
+        "tool": "paint",
+        "points": [
+          [
+            1,
+            1
+          ]
+        ],
+        "pattern": 0,
+        "transform": [
+          "flip_h"
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-editable-instance",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "HolderEditable/Inner",
+        "tool": "paint",
+        "points": [
+          [
+            4,
+            4
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-second-layer-pair",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            1,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              1,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-half-offset-rotate-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Half",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "pattern": 0,
+        "transform": [
+          "rotate_left"
+        ],
+        "save": true
+      },
+      "expected": "bad_argument",
+      "undo_redo": false,
+      "expected_reason": "transform_unavailable"
+    },
+    {
+      "id": "tiles-deprecated-tile-map-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Legacy",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "unsupported",
+      "undo_redo": false,
+      "expected_reason": "deprecated_tile_map"
+    },
+    {
+      "id": "tiles-hidden-layer-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Hidden",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "layer_hidden"
+    },
+    {
+      "id": "tiles-disabled-layer-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Disabled",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "layer_disabled"
+    },
+    {
+      "id": "tiles-no-tile-set-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "NoSet",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "no_tile_set"
+    },
+    {
+      "id": "tiles-non-editable-instance-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Holder/Inner",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "non_editable_instance"
+    },
+    {
+      "id": "tiles-bucket-nothing-painted-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint",
+      "arguments": {
+        "node": "Empty",
+        "tool": "bucket",
+        "points": [
+          [
+            2,
+            2
+          ]
+        ],
+        "tiles": [
+          {
+            "source": 0,
+            "atlas_coords": [
+              0,
+              0
+            ]
+          }
+        ],
+        "save": true
+      },
+      "expected": "conflict",
+      "undo_redo": false,
+      "expected_reason": "nothing_painted"
+    },
+    {
+      "id": "tiles-terrain-connect-line",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "line",
+        "points": [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-connect-paint",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Terrain",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-connect-rect",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-connect-bucket",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Terrain",
+        "tool": "bucket",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 1,
+        "seed": 3,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-path-paint",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            6
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "mode": "path",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-path-rect",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "mode": "path",
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-pattern-rect",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "mode": "pattern",
+        "tile": {
+          "source": 1,
+          "atlas_coords": [
+            0,
+            1
+          ]
+        },
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-pattern-paint",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "mode": "pattern",
+        "tile": {
+          "source": 1,
+          "atlas_coords": [
+            2,
+            0
+          ]
+        },
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-dirt-seed",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 1,
+        "seed": 3,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-dirt-other-seed",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Empty",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 1,
+        "seed": 5,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-erase",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Terrain",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-erase-rect",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Terrain",
+        "tool": "rect",
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "erase": true,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-bucket-not-contiguous",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Terrain",
+        "tool": "bucket",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "contiguous": false,
+        "save": true
+      },
+      "expected": "ok",
+      "undo_redo": true
+    },
+    {
+      "id": "tiles-terrain-hidden-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Hidden",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "save": true
+      },
+      "expected": "not_editable",
+      "undo_redo": false,
+      "expected_reason": "layer_hidden"
+    },
+    {
+      "id": "tiles-terrain-deprecated-refused",
+      "fixture": "tests/fixtures/tiles",
+      "scene": "res://tiles.tscn",
+      "operation": "tilemap_paint_terrain",
+      "arguments": {
+        "node": "Legacy",
+        "tool": "paint",
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "terrain_set": 0,
+        "terrain": 0,
+        "save": true
+      },
+      "expected": "unsupported",
+      "undo_redo": false,
+      "expected_reason": "deprecated_tile_map"
+    }
+  ]
+}

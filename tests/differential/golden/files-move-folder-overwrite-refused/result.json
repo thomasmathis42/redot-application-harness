@@ -1,0 +1,40 @@
+{
+  "case": "files-move-folder-overwrite-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "Error moving:\nres://entities/",
+        "messages": "Error moving:\nres://entities/",
+        "op": "file_move",
+        "side_effects": true,
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "c39205705f3a1d186e72a73a42a1862669eaf26954c550edf51ca192c2485dd3"
+}

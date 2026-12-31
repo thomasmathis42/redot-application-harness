@@ -1,0 +1,47 @@
+{
+  "case": "keys-move-onto-key-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://keys.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "guard": "key_exists",
+        "message": "RAH guard: a moved key would replace another key",
+        "op": "animation_key_move",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_move",
+  "problems": [],
+  "scene": "res://keys.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "5d4fa10856579ae40e673600fc6ef47e9f39ceded4e06191751ab80b414b88f1"
+}

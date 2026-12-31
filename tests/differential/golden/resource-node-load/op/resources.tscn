@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://ba3sxmo3cf40o"]
+
+[ext_resource type="Script" uid="uid://d1wjsulfi8ev" path="res://custom_types/resource_node.gd" id="1_node"]
+[ext_resource type="Resource" path="res://data.tres" id="2_ry70w"]
+
+[node name="ResourceNode" type="Node"]
+script = ExtResource("1_node")
+data = ExtResource("2_ry70w")

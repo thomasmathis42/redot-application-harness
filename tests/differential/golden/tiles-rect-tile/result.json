@@ -1,0 +1,135 @@
+{
+  "case": "tiles-rect-tile",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "tilemap_open",
+        "status": "done"
+      },
+      {
+        "brush_cells": 1,
+        "op": "tilemap_brush",
+        "status": "done"
+      },
+      {
+        "mouse_error": 0.0,
+        "op": "tilemap_stroke",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Paint tiles"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Empty"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Paint tiles"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Paint tiles"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Empty"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Paint tiles"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Paint tiles"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Empty"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 11,
+    "steps_total": 11,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://ground.tres",
+        "res://half.tres",
+        "res://tile_hook.gd.uid",
+        "res://tiles.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://ground.tres",
+        "res://half.tres",
+        "res://tile_hook.gd.uid",
+        "res://tiles.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://ground.tres",
+        "res://half.tres",
+        "res://tile_hook.gd.uid",
+        "res://tiles.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "tilemap_paint",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "5c74d9bfe12bcc4c0c210135db1439ccf5db8f8e10c8c70480064cb4a0e759e0"
+}

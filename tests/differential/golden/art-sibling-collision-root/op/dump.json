@@ -1,0 +1,73 @@
+{
+ "files": {
+  "res://art_root.tscn": {
+   "connections": [],
+   "editable_instances": [],
+   "ext_resources": [
+    {
+     "id": "1_blob",
+     "path": "res://blob.png",
+     "resource_uid": "uid://dlpguoitugkoy",
+     "uid": "uid://dlpguoitugkoy"
+    }
+   ],
+   "nodes": [
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "Root",
+     "owner_path": "",
+     "path": ".",
+     "properties": {
+      "position": "Vector2(12, 8)",
+      "texture": {
+       "ext": "res://blob.png"
+      }
+     },
+     "type": "Sprite2D"
+    },
+    {
+     "deferred_nodepath_properties": [],
+     "groups": [],
+     "index": -1,
+     "instance": null,
+     "instance_placeholder": "",
+     "name": "CollisionPolygon2D",
+     "owner_path": ".",
+     "path": "./CollisionPolygon2D",
+     "properties": {
+      "polygon": "PackedVector2Array(-5, -14, -5, -12.3, -5.5, -12, -8.2, -12, -12.1, -5, -14.6, -5, -12, 5, -12, 8, -3.6000004, 14, 3.8999996, 14, 11.9, 5, 14.6, 5, 12, -5, 12, -8.2, 5, -12.2, 5, -14)"
+     },
+     "type": "CollisionPolygon2D"
+    }
+   ],
+   "tree": [
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": -1,
+     "name": "Root",
+     "owner_path": "",
+     "path": ".",
+     "type": "Sprite2D",
+     "unique_name_in_owner": false
+    },
+    {
+     "editable_instance": false,
+     "groups": [],
+     "index": 0,
+     "name": "CollisionPolygon2D",
+     "owner_path": ".",
+     "path": "CollisionPolygon2D",
+     "type": "CollisionPolygon2D",
+     "unique_name_in_owner": false
+    }
+   ],
+   "uid": "uid://c4penpmbrcpo1"
+  }
+ },
+ "schema_version": 1
+}

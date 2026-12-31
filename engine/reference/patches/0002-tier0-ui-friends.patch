@@ -1,0 +1,53 @@
+Subject: Reference-only access to tier-0 stock UI handlers
+Defect: none (test-only forwarders). Expected differences: none.
+
+--- a/editor/inspector/editor_inspector.h
++++ b/editor/inspector/editor_inspector.h
+@@ -644,6 +644,7 @@
+ 
+ class EditorInspector : public ScrollContainer {
+ 	GDCLASS(EditorInspector, ScrollContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	friend class EditorPropertyResource;
+ 
+--- a/editor/inspector/editor_resource_picker.h
++++ b/editor/inspector/editor_resource_picker.h
+@@ -50,6 +50,7 @@
+ 
+ class EditorResourcePicker : public HBoxContainer {
+ 	GDCLASS(EditorResourcePicker, HBoxContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	String base_type;
+ 	Ref<Resource> edited_resource;
+--- a/editor/docks/import_dock.h
++++ b/editor/docks/import_dock.h
+@@ -51,6 +51,7 @@
+ class ImportDockParameters;
+ class ImportDock : public VBoxContainer {
+ 	GDCLASS(ImportDock, VBoxContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	Label *imported = nullptr;
+ 	OptionButton *import_as = nullptr;
+--- a/editor/docks/filesystem_dock.h
++++ b/editor/docks/filesystem_dock.h
+@@ -89,6 +89,7 @@
+ 
+ class FileSystemDock : public VBoxContainer {
+ 	GDCLASS(FileSystemDock, VBoxContainer);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	enum FileListDisplayMode {
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -125,6 +125,7 @@
+ 
+ class EditorNode : public Node {
+ 	GDCLASS(EditorNode, Node);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	enum SceneNameCasing {

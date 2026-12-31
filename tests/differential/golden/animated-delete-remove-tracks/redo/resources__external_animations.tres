@@ -1,0 +1,9 @@
+[gd_resource type="AnimationLibrary" load_steps=2 format=3 uid="uid://bqudw3v68v1qw"]
+
+[sub_resource type="Animation" id="Animation_external"]
+resource_name = "external_move"
+
+[resource]
+_data = {
+&"external_move": SubResource("Animation_external")
+}

@@ -1,0 +1,363 @@
+{
+  "id": "voxel",
+  "addon": "zylann.voxel",
+  "group": "zylann_voxel",
+  "inputs": {
+    "addon": {
+      "files": [
+        "voxel.gdextension",
+        "voxel.gdextension.uid",
+        "LICENSE.md",
+        "bin/libvoxel.windows.editor.x86_64.dll",
+        "bin/libvoxel.windows.template_release.x86_64.dll"
+      ],
+      "directories": [
+        "editor/icons"
+      ]
+    }
+  },
+  "loads": {
+    "editor_marker": "Voxel compat editor quit",
+    "game_marker": "Voxel compat game quit"
+  },
+  "data": {
+    "operations": [
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://generator.tres",
+          "class": "VoxelGeneratorFlat",
+          "properties": {
+            "height": 3.5
+          }
+        },
+        "expect": {
+          "path": "res://generator.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://generator.tres"
+        },
+        "expect": {
+          "class": "VoxelGeneratorFlat",
+          "properties": {
+            "height": 3.5
+          }
+        }
+      },
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://mesher.tres",
+          "class": "VoxelMesherTransvoxel",
+          "properties": {
+            "transitions_enabled": false
+          }
+        },
+        "expect": {
+          "path": "res://mesher.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://mesher.tres"
+        },
+        "expect": {
+          "class": "VoxelMesherTransvoxel",
+          "properties": {
+            "transitions_enabled": false
+          }
+        }
+      },
+      {
+        "tool": "resource_create",
+        "arguments": {
+          "path": "res://library.tres",
+          "class": "VoxelBlockyLibrary",
+          "properties": {
+            "bake_tangents": false
+          }
+        },
+        "expect": {
+          "path": "res://library.tres"
+        }
+      },
+      {
+        "tool": "resource_read",
+        "arguments": {
+          "path": "res://library.tres"
+        },
+        "expect": {
+          "class": "VoxelBlockyLibrary",
+          "properties": {
+            "bake_tangents": false
+          }
+        }
+      },
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "VoxelTerrain",
+          "name": "Terrain"
+        },
+        "expect": {
+          "type": "VoxelTerrain"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "Terrain"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "Terrain",
+              "type": "VoxelTerrain"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Terrain",
+          "property": "generator",
+          "value": {
+            "resource": "res://generator.tres"
+          }
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelGeneratorFlat",
+            "path": "res://generator.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Terrain",
+          "property": "generator"
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelGeneratorFlat",
+            "path": "res://generator.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Terrain",
+          "property": "mesher",
+          "value": {
+            "resource": "res://mesher.tres"
+          }
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelMesherTransvoxel",
+            "path": "res://mesher.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "Terrain",
+          "property": "mesher"
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelMesherTransvoxel",
+            "path": "res://mesher.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_add",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "type": "VoxelLodTerrain",
+          "name": "LodTerrain"
+        },
+        "expect": {
+          "type": "VoxelLodTerrain"
+        }
+      },
+      {
+        "tool": "scene_read",
+        "arguments": {
+          "path": "res://data.tscn",
+          "node": "LodTerrain"
+        },
+        "expect": {
+          "nodes": [
+            {
+              "path": "LodTerrain",
+              "type": "VoxelLodTerrain"
+            }
+          ]
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "LodTerrain",
+          "property": "generator",
+          "value": {
+            "resource": "res://generator.tres"
+          }
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelGeneratorFlat",
+            "path": "res://generator.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "LodTerrain",
+          "property": "generator"
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelGeneratorFlat",
+            "path": "res://generator.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_set_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "LodTerrain",
+          "property": "mesher",
+          "value": {
+            "resource": "res://mesher.tres"
+          }
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelMesherTransvoxel",
+            "path": "res://mesher.tres"
+          }
+        }
+      },
+      {
+        "tool": "node_get_property",
+        "arguments": {
+          "scene": "res://data.tscn",
+          "node": "LodTerrain",
+          "property": "mesher"
+        },
+        "expect": {
+          "value": {
+            "type": "Resource",
+            "class": "VoxelMesherTransvoxel",
+            "path": "res://mesher.tres"
+          }
+        }
+      }
+    ],
+    "files": [
+      "data.tscn",
+      "generator.tres",
+      "mesher.tres",
+      "library.tres"
+    ],
+    "coverage": "Tier-0 creation and readback of two terrain types, generator/mesher resource assignments and a block library with tangent baking disabled; full saved structures compared in stock and RAH."
+  },
+  "tools": {
+    "overlay": {
+      "manifest": "overlay.cfg",
+      "inventory": [
+        {
+          "class": "VoxelGeneratorFlat",
+          "method": "get_height"
+        },
+        {
+          "class": "VoxelBlockyLibrary",
+          "method": "get_model_index_from_resource_name"
+        }
+      ],
+      "refused_manifest": "refused.cfg",
+      "refused_count": 4
+    },
+    "calls": [
+      {
+        "tool": "zylann_voxel_height",
+        "arguments": {},
+        "expect": {
+          "value": 3.5
+        },
+        "requires": []
+      },
+      {
+        "tool": "zylann_voxel_find_model",
+        "arguments": {
+          "name": "missing"
+        },
+        "expect": {
+          "value": -1
+        },
+        "requires": []
+      }
+    ],
+    "coverage": "First-load notice, paged extension inventory, overlay save and pin, pinned generated calls on native extension resources. Calls the method, not the button; no UI equivalence claim."
+  },
+  "game": {
+    "arguments": {
+      "scene": "res://main.tscn",
+      "duration": 8.0,
+      "timeout": 25
+    },
+    "expect": {
+      "exit_code": 0,
+      "errors": [],
+      "warnings": []
+    },
+    "prints": [
+      "Voxel buffer mesh: surfaces=1 vertices_positive=true",
+      "Voxel terrain: loaded=true solid=true air=true",
+      "Voxel library: saved=true class=VoxelBlockyLibrary",
+      "Voxel compat game quit"
+    ]
+  },
+  "adapters": {
+    "no_recordings_reason": "Unmodified upstream binary extension. Its editor controls are compiled into the library and work through viewport gestures and native menus that the compat inputs give no source for, so no control name can be confirmed from text.",
+    "not_recordable": [
+      {
+        "control": "Voxel terrain and graph editor controls (compiled into the upstream library)",
+        "reason": "binary_only"
+      },
+      {
+        "control": "Voxel terrain sculpting and painting (viewport gestures)",
+        "reason": "person"
+      }
+    ]
+  },
+  "coverage": "Unmodified upstream Godot Voxel Tools 1.7 GDExtension (v1.7x), no plugin.cfg or RAH support. No add-on modifications or shipped manifest. CPU meshing, generated flat terrain sampling and resource persistence; no GPU rendering or button equivalence certification."
+}

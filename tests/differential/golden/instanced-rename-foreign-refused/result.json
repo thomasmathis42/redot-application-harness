@@ -1,0 +1,46 @@
+{
+  "case": "instanced-rename-foreign-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://instanced.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "Can't operate on nodes from a foreign scene!",
+        "op": "rename",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "rename",
+  "problems": [],
+  "scene": "res://instanced.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "65862c991392f1c00c5f34557ee6529e3ca7b872dd2720f5363e1fcda7c54cf3"
+}

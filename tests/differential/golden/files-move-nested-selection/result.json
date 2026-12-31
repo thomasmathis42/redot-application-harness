@@ -1,0 +1,66 @@
+{
+  "case": "files-move-nested-selection",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://entities/enemy.tscn",
+        "res://entities/player.tscn",
+        "res://entities/props/crate.tscn",
+        "res://entities/weapon.tscn"
+      ],
+      "files": [
+        "res://game/entities/enemy.tscn",
+        "res://game/entities/player.tscn",
+        "res://game/entities/props/crate.tscn",
+        "res://game/entities/weapon.tscn",
+        "res://main.tscn",
+        "res://project.godot"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "7720a893c2c567ca5790611132400ff0176ef4b54f1b385f9c88306b82d3f70c"
+}

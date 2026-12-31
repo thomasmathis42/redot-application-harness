@@ -1,0 +1,270 @@
+RAH patch: Explicit-argument forms of the animation key commands
+
+Source: official redot-26.3-stable Animation editor handlers; extraction.
+Defect log: RAH-X14.
+Scope: editor-only; the Animation editor's own handlers call the same code with the same dialogs, text and undo.
+Expected differences: none in successful editor operations.
+commit_insert_queue splits the "organize insert data" computation into get_insert_options (what the insert confirmation offers: RESET and Bezier tracks, new tracks, the entries) and gains commit_insert_queue_with (the confirmation's Create button with explicit answers) and cancel_insert_queue; insert_node_value_key takes an optional key time (default: the timeline cursor); Delete Selection moves into delete_selected_keys; select_keys and move_selected_keys run the click and drag commands on explicit keys.
+
+diff --git a/editor/animation/animation_track_editor.cpp b/editor/animation/animation_track_editor.cpp
+--- a/editor/animation/animation_track_editor.cpp
++++ b/editor/animation/animation_track_editor.cpp
+@@ -4254,12 +4254,13 @@ void AnimationTrackEditor::make_insert_queue() {
+ 	insert_queue = true;
+ }
+ 
+-void AnimationTrackEditor::commit_insert_queue() {
+-	bool reset_allowed = true;
++AnimationTrackEditor::InsertOptions AnimationTrackEditor::get_insert_options() const {
++	InsertOptions options;
++	options.reset_allowed = true;
+ 	AnimationPlayer *player = AnimationPlayerEditor::get_singleton()->get_player();
+ 	if (is_global_library_read_only() || (player->has_animation(SceneStringName(RESET)) && player->get_animation(SceneStringName(RESET)) == animation)) {
+ 		// Avoid messing with the reset animation itself.
+-		reset_allowed = false;
++		options.reset_allowed = false;
+ 	} else {
+ 		bool some_resettable = false;
+ 		for (const AnimationTrackEditor::InsertData &E : insert_data) {
+@@ -4269,22 +4270,26 @@ void AnimationTrackEditor::commit_insert_queue() {
+ 			}
+ 		}
+ 		if (!some_resettable) {
+-			reset_allowed = false;
++			options.reset_allowed = false;
+ 		}
+ 	}
+ 
+ 	// Organize insert data.
+-	int num_tracks = 0;
+-	String last_track_query;
+-	bool all_bezier = true;
++	options.bezier_allowed = true;
+ 	for (const AnimationTrackEditor::InsertData &E : insert_data) {
++		InsertPlan plan;
++		plan.path = E.path;
++		plan.type = E.type;
++		plan.track_idx = E.track_idx;
++		options.plans.push_back(plan);
++
+ 		if (E.type != Animation::TYPE_VALUE && E.type != Animation::TYPE_BEZIER) {
+-			all_bezier = false;
++			options.bezier_allowed = false;
+ 		}
+ 
+ 		if (E.track_idx == -1) {
+-			++num_tracks;
+-			last_track_query = E.query;
++			++options.new_tracks;
++			options.last_query = E.query;
+ 		}
+ 
+ 		if (E.type != Animation::TYPE_VALUE) {
+@@ -4302,10 +4307,29 @@ void AnimationTrackEditor::commit_insert_queue() {
+ 				// Valid.
+ 			} break;
+ 			default: {
+-				all_bezier = false;
++				options.bezier_allowed = false;
+ 			}
+ 		}
+ 	}
++	return options;
++}
++
++void AnimationTrackEditor::commit_insert_queue_with(bool p_reset, bool p_bezier) {
++	_insert_track(p_reset, p_bezier);
++	insert_queue = false;
++}
++
++void AnimationTrackEditor::cancel_insert_queue() {
++	insert_data.clear();
++	insert_queue = false;
++}
++
++void AnimationTrackEditor::commit_insert_queue() {
++	const InsertOptions options = get_insert_options();
++	const bool reset_allowed = options.reset_allowed;
++	const bool all_bezier = options.bezier_allowed;
++	const int num_tracks = options.new_tracks;
++	const String last_track_query = options.last_query;
+ 
+ 	// Skip the confirmation dialog if the user holds Shift while clicking the key icon.
+ 	// If `confirm_insert_track` editor setting is disabled, the behavior is reversed.
+@@ -4456,7 +4480,7 @@ bool AnimationTrackEditor::has_track(Node3D *p_node, const String &p_sub, const
+ 	return false;
+ }
+ 
+-void AnimationTrackEditor::_insert_animation_key(NodePath p_path, const Variant &p_value) {
++void AnimationTrackEditor::_insert_animation_key(NodePath p_path, const Variant &p_value, float p_time) {
+ 	if (is_read_only()) {
+ 		popup_read_only_dialog();
+ 		return;
+@@ -4478,6 +4502,7 @@ void AnimationTrackEditor::_insert_animation_key(NodePath p_path, const Variant
+ 			// TRANSLATORS: This describes the target of new animation track, will be inserted into another string.
+ 			id.query = TTR("animation");
+ 			id.advance = false;
++			id.time = p_time;
+ 			// Dialog insert.
+ 			_query_insert(id);
+ 			return;
+@@ -4491,11 +4516,12 @@ void AnimationTrackEditor::_insert_animation_key(NodePath p_path, const Variant
+ 	id.type = Animation::TYPE_ANIMATION;
+ 	id.query = TTR("animation");
+ 	id.advance = false;
++	id.time = p_time;
+ 	// Dialog insert.
+ 	_query_insert(id);
+ }
+ 
+-void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_property, bool p_only_if_exists, bool p_advance) {
++void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_property, bool p_only_if_exists, bool p_advance, float p_time) {
+ 	if (is_read_only()) {
+ 		popup_read_only_dialog();
+ 		return;
+@@ -4515,7 +4541,7 @@ void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_p
+ 			EditorNode::get_singleton()->show_warning(TTR("AnimationPlayer can't animate itself, only other players."));
+ 			return;
+ 		}
+-		_insert_animation_key(path, value);
++		_insert_animation_key(path, value, p_time);
+ 		return;
+ 	}
+ 
+@@ -4548,6 +4574,7 @@ void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_p
+ 			// TRANSLATORS: This describes the target of new animation track, will be inserted into another string.
+ 			id.query = vformat(TTR("property '%s'"), p_property);
+ 			id.advance = p_advance;
++			id.time = p_time;
+ 			// Dialog insert.
+ 			_query_insert(id);
+ 			inserted = true;
+@@ -4578,6 +4605,7 @@ void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_p
+ 			id.type = Animation::TYPE_BEZIER;
+ 			id.query = vformat(TTR("property '%s'"), p_property);
+ 			id.advance = p_advance;
++			id.time = p_time;
+ 			// Dialog insert.
+ 			_query_insert(id);
+ 			inserted = true;
+@@ -4594,6 +4622,7 @@ void AnimationTrackEditor::insert_node_value_key(Node *p_node, const String &p_p
+ 	id.type = Animation::TYPE_VALUE;
+ 	id.query = vformat(TTR("property '%s'"), p_property);
+ 	id.advance = p_advance;
++	id.time = p_time;
+ 	// Dialog insert.
+ 	_query_insert(id);
+ }
+@@ -6762,6 +6791,39 @@ void AnimationTrackEditor::goto_next_step(bool p_from_mouse_event, bool p_timeli
+ 	_timeline_changed(pos, p_timeline_only);
+ }
+ 
++void AnimationTrackEditor::delete_selected_keys() {
++	if (selection.size()) {
++		EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
++		undo_redo->create_action(TTR("Animation Delete Keys"));
++
++		for (RBMap<SelectedKey, KeyInfo>::Element *E = selection.back(); E; E = E->prev()) {
++			undo_redo->add_do_method(animation.ptr(), "track_remove_key", E->key().track, E->key().key);
++			undo_redo->add_undo_method(animation.ptr(), "track_insert_key", E->key().track, E->get().pos, animation->track_get_key_value(E->key().track, E->key().key), animation->track_get_key_transition(E->key().track, E->key().key));
++		}
++		undo_redo->add_do_method(this, "_clear_selection_for_anim", animation);
++		undo_redo->add_undo_method(this, "_clear_selection_for_anim", animation);
++		undo_redo->add_do_method(this, "_redraw_tracks");
++		undo_redo->add_undo_method(this, "_redraw_tracks");
++		undo_redo->commit_action();
++		_update_key_edit();
++	}
++}
++
++void AnimationTrackEditor::select_keys(const Vector<Vector2i> &p_keys) {
++	// The clicks that select keys one by one: the first replaces the selection, the others add to it.
++	_clear_selection();
++	for (const Vector2i &key : p_keys) {
++		_key_selected(key.y, false, key.x);
++	}
++}
++
++void AnimationTrackEditor::move_selected_keys(float p_offset) {
++	// A completed drag of the selection by p_offset seconds.
++	_move_selection_begin();
++	_move_selection(p_offset);
++	_move_selection_commit();
++}
++
+ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
+ 	switch (p_option) {
+ 		case EDIT_COPY_TRACKS: {
+@@ -7320,21 +7382,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
+ 				break;
+ 			}
+ 
+-			if (selection.size()) {
+-				EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
+-				undo_redo->create_action(TTR("Animation Delete Keys"));
+-
+-				for (RBMap<SelectedKey, KeyInfo>::Element *E = selection.back(); E; E = E->prev()) {
+-					undo_redo->add_do_method(animation.ptr(), "track_remove_key", E->key().track, E->key().key);
+-					undo_redo->add_undo_method(animation.ptr(), "track_insert_key", E->key().track, E->get().pos, animation->track_get_key_value(E->key().track, E->key().key), animation->track_get_key_transition(E->key().track, E->key().key));
+-				}
+-				undo_redo->add_do_method(this, "_clear_selection_for_anim", animation);
+-				undo_redo->add_undo_method(this, "_clear_selection_for_anim", animation);
+-				undo_redo->add_do_method(this, "_redraw_tracks");
+-				undo_redo->add_undo_method(this, "_redraw_tracks");
+-				undo_redo->commit_action();
+-				_update_key_edit();
+-			}
++			delete_selected_keys();
+ 		} break;
+ 		case EDIT_GOTO_NEXT_STEP_TIMELINE_ONLY:
+ 		case EDIT_GOTO_NEXT_STEP: {
+diff --git a/editor/animation/animation_track_editor.h b/editor/animation/animation_track_editor.h
+--- a/editor/animation/animation_track_editor.h
++++ b/editor/animation/animation_track_editor.h
+@@ -879,7 +879,7 @@ class AnimationTrackEditor : public VBoxContainer {
+ 	KeyClipboard key_clipboard;
+ 
+ 	void _set_key_clipboard(int p_top_track, float p_top_time, RBMap<SelectedKey, KeyInfo> &p_keymap);
+-	void _insert_animation_key(NodePath p_path, const Variant &p_value);
++	void _insert_animation_key(NodePath p_path, const Variant &p_value, float p_time = FLT_MAX);
+ 
+ 	void _pick_track_filter_text_changed(const String &p_newtext);
+ 	void _pick_track_select_recursive(TreeItem *p_item, const String &p_filter, Vector<Node *> &p_select_candidates);
+@@ -951,13 +951,36 @@ public:
+ 	void cleanup();
+ 
+ 	void set_anim_pos(float p_pos);
+-	void insert_node_value_key(Node *p_node, const String &p_property, bool p_only_if_exists = false, bool p_advance = false);
++	void insert_node_value_key(Node *p_node, const String &p_property, bool p_only_if_exists = false, bool p_advance = false, float p_time = FLT_MAX);
+ 	void insert_value_key(const String &p_property, bool p_advance);
+ 	void insert_transform_key(Node3D *p_node, const String &p_sub, const Animation::TrackType p_type, const Variant &p_value);
+ 	bool has_track(Node3D *p_node, const String &p_sub, const Animation::TrackType p_type);
+ 	void make_insert_queue();
+ 	void commit_insert_queue();
+ 
++	// What the insert confirmation asks about the queued entries, and the commands that answer it without
++	// the dialog. The queued entries are those added since make_insert_queue().
++	struct InsertPlan {
++		NodePath path;
++		Animation::TrackType type = Animation::TYPE_VALUE;
++		int track_idx = -1; // -1: a new track would be created.
++	};
++	struct InsertOptions {
++		bool reset_allowed = false; // The dialog offers "Create RESET Track(s)".
++		bool bezier_allowed = false; // The dialog offers "Use Bezier Curves".
++		int new_tracks = 0;
++		String last_query;
++		Vector<InsertPlan> plans;
++	};
++	InsertOptions get_insert_options() const;
++	void commit_insert_queue_with(bool p_reset, bool p_bezier); // The dialog's Create button with these answers.
++	void cancel_insert_queue();
++
++	// The Delete Selection and drag commands on explicit keys (Vector2i: track, key index).
++	void select_keys(const Vector<Vector2i> &p_keys);
++	void delete_selected_keys();
++	void move_selected_keys(float p_offset);
++
+ 	void show_select_node_warning(bool p_show);
+ 	void show_dummy_player_warning(bool p_show);
+ 	void show_inactive_player_warning(bool p_show);

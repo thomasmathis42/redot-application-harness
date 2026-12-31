@@ -1,0 +1,46 @@
+{
+  "case": "plain-duplicate-root-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "message": "This operation can't be done on the tree root.",
+        "op": "duplicate",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "duplicate",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "375c6eab821a8d9ac9fa474698af30eddb694c3f0b6228ae16200390b3bd722a"
+}

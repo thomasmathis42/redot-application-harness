@@ -1,0 +1,63 @@
+{
+  "case": "files-move-main-scene-open",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://main.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "file_move",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "snapshot",
+        "scenes": [
+          {
+            "current": true,
+            "path": "res://scenes/main.tscn",
+            "unsaved": false
+          }
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 4,
+    "steps_total": 4
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "deleted": [
+        "res://main.tscn"
+      ],
+      "files": [
+        "res://project.godot",
+        "res://scenes/main.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "file_move",
+  "problems": [],
+  "scene": "res://main.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "47ef58d625055a8e753dc52444a1793a9a1c31380aac75dcd40d7c08aabec719"
+}

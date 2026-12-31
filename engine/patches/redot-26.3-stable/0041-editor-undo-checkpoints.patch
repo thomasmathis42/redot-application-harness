@@ -1,0 +1,75 @@
+RAH-X27 - Keep discarded undo checkpoints from reading as saved
+
+An undo version can refer to different actions. Invalidate a
+saved position when branching or merging replaces it, including when a
+commit discards another history's redo. Carry the single-resource target
+of a checked Inspector edit with the action across undo and redo. The
+identifier is non-owning and has no script binding.
+
+diff --git a/editor/editor_undo_redo_manager.h b/editor/editor_undo_redo_manager.h
+--- a/editor/editor_undo_redo_manager.h
++++ b/editor/editor_undo_redo_manager.h
+@@ -62,2 +62,3 @@
+ 		bool mark_unsaved = true;
++		ObjectID inspector_resource;
+ 	};
+@@ -95,2 +96,7 @@
+ 	History &get_history_for_object(Object *p_object);
++	void set_inspector_resource(ObjectID p_id) {
++		if (pending_action.history_id == GLOBAL_HISTORY && get_history_undo_redo(GLOBAL_HISTORY)->get_action_level() == 1) {
++			pending_action.inspector_resource = p_id;
++		}
++	}
+ 	void force_fixed_history();
+diff --git a/editor/inspector/editor_inspector.cpp b/editor/inspector/editor_inspector.cpp
+--- a/editor/inspector/editor_inspector.cpp
++++ b/editor/inspector/editor_inspector.cpp
+@@ -5012,2 +5012,5 @@
+ 		undo_redo->add_do_property(p_object, p_name, p_value);
++		if (Object::cast_to<Resource>(p_object)) {
++			undo_redo->set_inspector_resource(p_object->get_instance_id());
++		}
+ 		bool valid = false;
+diff --git a/editor/editor_undo_redo_manager.cpp b/editor/editor_undo_redo_manager.cpp
+--- a/editor/editor_undo_redo_manager.cpp
++++ b/editor/editor_undo_redo_manager.cpp
+@@ -47,2 +47,3 @@
+ #include "editor/editor_node.h"
++#include "editor/inspector/editor_inspector.h"
+ #include "scene/main/node.h"
+@@ -123,2 +124,7 @@
+ 	History &history = get_or_create_history(history_id);
++	// Inspector refreshes are part of the edit. Other hook targets make it mixed.
++	if (pending_action.inspector_resource.is_valid() && !Object::cast_to<EditorInspector>(p_object) &&
++			(!p_object || p_object->get_instance_id() != pending_action.inspector_resource)) {
++		pending_action.inspector_resource = ObjectID();
++	}
+ 	if (pending_action.history_id == INVALID_HISTORY) {
+@@ -262,2 +268,19 @@
+ 	bool merging = history.undo_redo->is_merging();
++	// RAH-X27. Once redo is discarded, a future action at the same
++	// position cannot restore the saved state. Preserve clean UI-only steps.
++	auto discard_checkpoint = [this](History &p_history) {
++		const uint64_t version = p_history.undo_redo->get_version();
++		if (p_history.saved_version > version) {
++			p_history.saved_version = is_history_unsaved(p_history.id) ? 0 : version;
++		}
++	};
++	discard_checkpoint(history);
++	if (merging && history.saved_version == history.undo_redo->get_version() && pending_action.mark_unsaved) {
++		history.saved_version = 0;
++	}
++	if (merging && !history.undo_stack.is_empty()) {
++		Action &merged = history.undo_stack.back()->get();
++		merged.inspector_resource = ObjectID();
++		merged.mark_unsaved = merged.mark_unsaved || pending_action.mark_unsaved;
++	}
+ 	history.undo_redo->commit_action(p_execute);
+@@ -278,2 +301,3 @@
+ 		History &global = get_or_create_history(GLOBAL_HISTORY);
++		discard_checkpoint(global);
+ 		global.redo_stack.clear();
+@@ -287,2 +311,3 @@
++			discard_checkpoint(E.value);
+ 			E.value.redo_stack.clear();
+ 			E.value.undo_redo->discard_redo();

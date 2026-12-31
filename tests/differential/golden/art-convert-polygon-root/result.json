@@ -1,0 +1,119 @@
+{
+  "case": "art-convert-polygon-root",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art_root.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_confirm",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "."
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to Polygon2D"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "."
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Convert to Polygon2D"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Convert to Polygon2D"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "."
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art_root.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://art_root.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://art_root.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "sprite_art_convert",
+  "problems": [],
+  "scene": "res://art_root.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "4a998e96d67df2f202539f8453c9fe588b1c8ef7d7ee56e0ccaa94f3c077623f"
+}

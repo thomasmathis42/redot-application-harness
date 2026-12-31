@@ -1,0 +1,47 @@
+{
+  "case": "keys-target-external-delete-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://animated.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "guard": "external_animation",
+        "message": "RAH guard: the animation is not stored in this scene",
+        "op": "animation_key_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_delete",
+  "problems": [],
+  "scene": "res://animated.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "9df1e85bf58d5037688a37eef7b7e85a3cec3edc4c8b7fc7ede5329c68522b36"
+}

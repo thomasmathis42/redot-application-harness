@@ -1,0 +1,117 @@
+{
+  "case": "tiles-auto-remove-transparent",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://tiles.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_open",
+        "status": "done"
+      },
+      {
+        "op": "tileset_source_pick",
+        "status": "done"
+      },
+      {
+        "op": "tileset_tiles_auto",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tiles in fully transparent texture regions"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Remove tiles in fully transparent texture regions"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tiles in fully transparent texture regions"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Remove tiles in fully transparent texture regions"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Remove tiles in fully transparent texture regions"
+          ],
+          "position": 0,
+          "unsaved": true
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10,
+    "stock_exit_bypassed": true
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://ground.tres",
+        "res://tile_hook.gd.uid"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "tileset_tiles_auto",
+  "problems": [],
+  "scene": "res://tiles.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "086baa01262867909ead01291d9d41af9d279a6a7abaf84f275239224130d2d6"
+}

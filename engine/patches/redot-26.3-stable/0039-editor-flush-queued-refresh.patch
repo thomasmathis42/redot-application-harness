@@ -1,0 +1,31 @@
+RAH patch 0039 (RAH-X25) - Finish a queued editor filesystem refresh before scanning
+
+Copying an item queues a one-shot refresh for the next editor frame.
+A synchronous scan can open a progress dialog that processes that frame
+while the scan is already consuming the same actions. Let the caller
+finish the queued refresh first, using the editor's own callback.
+Editor-only C++ entry point, no script binding or change to the UI path.
+
+diff --git a/editor/file_system/editor_file_system.cpp b/editor/file_system/editor_file_system.cpp
+--- a/editor/file_system/editor_file_system.cpp
++++ b/editor/file_system/editor_file_system.cpp
+@@ -3211 +3211,12 @@
++void EditorFileSystem::flush_queued_refresh() {
++	if (!refresh_queued) {
++		return;
++	}
++	const Callable refresh = callable_mp(this, &EditorFileSystem::_refresh_filesystem);
++	if (get_tree()->is_connected(SNAME("process_frame"), refresh)) {
++		get_tree()->disconnect(SNAME("process_frame"), refresh);
++		_refresh_filesystem();
++	}
++}
++
+ void EditorFileSystem::_refresh_filesystem() {
+diff --git a/editor/file_system/editor_file_system.h b/editor/file_system/editor_file_system.h
+--- a/editor/file_system/editor_file_system.h
++++ b/editor/file_system/editor_file_system.h
+@@ -431 +431,3 @@ public:
++
++	void flush_queued_refresh();
+ };

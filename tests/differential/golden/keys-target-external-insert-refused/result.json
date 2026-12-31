@@ -1,0 +1,51 @@
+{
+  "case": "keys-target-external-insert-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://animated.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "animation_edit",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "external_animation",
+        "message": "RAH guard: the animation is not stored in this scene",
+        "op": "animation_key_insert",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 6,
+    "steps_total": 6
+  },
+  "exit_code": 0,
+  "expected": "not_editable",
+  "labels": {},
+  "log": [],
+  "operation": "animation_key_insert",
+  "problems": [],
+  "scene": "res://animated.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "586b74f358caf89c50a8b4f5ba41ddaa287b322cba054a50b401873e3e4b2218"
+}

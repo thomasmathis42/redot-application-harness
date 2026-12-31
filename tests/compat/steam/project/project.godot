@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+config/name="Steam compat"
+run/main_scene="res://main.tscn"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/godotsteam/plugin.cfg", "res://addons/compat_driver/plugin.cfg")
+
+[autoload]
+GodotSteamRAHTools="*res://addons/godotsteam/rah_game_tools.gd"

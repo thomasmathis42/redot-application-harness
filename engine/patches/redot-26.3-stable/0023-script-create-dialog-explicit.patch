@@ -1,0 +1,159 @@
+RAH patch: Create a script from a template without showing the Script Create dialog
+
+Source: official redot-26.3-stable editor handlers; extraction.
+Defect log: RAH-X10.
+Scope: editor-only; existing UI handlers delegate to the same operation.
+Expected differences: none in successful editor operations.
+ScriptCreateDialog gets create_script(), which sets the language, path and template as the dialog fields would and creates the script as the Create button does; _create_new() delegates to the shared _create_new_script(). Template use follows the editor setting; naming a template turns it on for that creation only, as the Use Template checkbox would, without writing the setting.
+
+diff --git a/editor/script/script_create_dialog.cpp b/editor/script/script_create_dialog.cpp
+--- a/editor/script/script_create_dialog.cpp
++++ b/editor/script/script_create_dialog.cpp
+@@ -370,7 +370,7 @@ void ScriptCreateDialog::ok_pressed() {
+ 	validation_panel->update();
+ }
+ 
+-void ScriptCreateDialog::_create_new() {
++Error ScriptCreateDialog::_create_new_script(Ref<Script> &r_script) {
+ 	Ref<Script> scr;
+ 
+ 	const ScriptLanguage::ScriptTemplate sinfo = _get_current_template();
+@@ -379,7 +379,7 @@ void ScriptCreateDialog::_create_new() {
+ 	if (!parent_name->get_text().is_quoted() && !ClassDB::class_exists(parent_class) && !ScriptServer::is_global_class(parent_class)) {
+ 		// If base is a custom type, replace with script path instead.
+ 		const EditorData::CustomType *type = EditorNode::get_editor_data().get_custom_type_by_name(parent_class);
+-		ERR_FAIL_NULL(type);
++		ERR_FAIL_NULL_V(type, ERR_DOES_NOT_EXIST);
+ 		parent_class = "\"" + type->script->get_path() + "\"";
+ 	}
+ 
+@@ -395,16 +395,108 @@ void ScriptCreateDialog::_create_new() {
+ 		scr->set_path(lpath);
+ 		Error err = ResourceSaver::save(scr, lpath, ResourceSaver::FLAG_CHANGE_PATH);
+ 		if (err != OK) {
+-			alert->set_text(TTR("Error - Could not create script in filesystem."));
+-			alert->popup_centered();
+-			return;
++			return ERR_CANT_CREATE;
+ 		}
+ 	}
+ 
++	r_script = scr;
++	return OK;
++}
++
++void ScriptCreateDialog::_create_new() {
++	Ref<Script> scr;
++	const Error err = _create_new_script(scr);
++	if (err == ERR_CANT_CREATE) {
++		alert->set_text(TTR("Error - Could not create script in filesystem."));
++		alert->popup_centered();
++		return;
++	}
++	if (err != OK) {
++		return;
++	}
++
+ 	emit_signal(SNAME("script_created"), scr);
+ 	hide();
+ }
+ 
++Error ScriptCreateDialog::create_script(const String &p_inherits, const String &p_path, const String &p_template, Ref<Script> &r_script, String &r_error, String *r_final_path) {
++	// The language follows the file extension, as the language menu would.
++	int language_index = -1;
++	for (int i = 0; i < ScriptServer::get_language_count(); i++) {
++		if (ScriptServer::get_language(i)->get_extension().nocasecmp_to(p_path.get_extension()) == 0) {
++			language_index = i;
++			break;
++		}
++	}
++	if (language_index < 0 || language_index >= language_menu->get_item_count()) {
++		r_error = TTR("Invalid extension.");
++		return ERR_INVALID_PARAMETER;
++	}
++	// Template use follows the editor setting, as it does when the dialog is shown.
++	is_using_templates = EDITOR_GET("_script_setup_use_script_templates");
++	use_templates->set_pressed(is_using_templates);
++	language_menu->select(language_index);
++	config(p_inherits, p_path, false, false);
++	// The validation panel refreshes the dialog on the next idle frame; do it now.
++	_update_dialog();
++
++	if (r_final_path) {
++		*r_final_path = ProjectSettings::get_singleton()->localize_path(file_path->get_text());
++	}
++	if (is_built_in) {
++		r_error = TTR("Built-in scripts are not supported here.");
++		return ERR_UNAVAILABLE;
++	}
++	if (!path_error.is_empty()) {
++		r_error = path_error;
++		return ERR_INVALID_PARAMETER;
++	}
++	if (!is_new_script_created) {
++		r_error = TTR("Script file already exists.");
++		return ERR_ALREADY_EXISTS;
++	}
++	if (!is_parent_name_valid) {
++		r_error = TTR("Invalid inherited parent name or path.");
++		return ERR_INVALID_PARAMETER;
++	}
++	if (!p_template.is_empty()) {
++		// Naming a template turns template use on for this creation, as the Use Template checkbox
++		// would; the menu lists the templates again only when that is on.
++		if (!is_using_templates) {
++			is_using_templates = true;
++			use_templates->set_pressed(true);
++			_update_dialog();
++		}
++		bool found = false;
++		PackedStringArray names;
++		for (const ScriptLanguage::ScriptTemplate &t : template_list) {
++			const String full_name = t.inherit + ": " + t.name;
++			names.push_back(full_name);
++			if (!found && (t.name == p_template || full_name == p_template)) {
++				template_menu->select(t.id);
++				_template_changed(t.id);
++				found = true;
++			}
++		}
++		if (!found) {
++			is_using_templates = EDITOR_GET("_script_setup_use_script_templates");
++			use_templates->set_pressed(is_using_templates);
++			r_error = vformat(TTR("Template not found: %s. Available: %s"), p_template, String(", ").join(names));
++			return ERR_DOES_NOT_EXIST;
++		}
++	}
++
++	const Error err = _create_new_script(r_script);
++	is_using_templates = EDITOR_GET("_script_setup_use_script_templates");
++	use_templates->set_pressed(is_using_templates);
++	if (err == ERR_CANT_CREATE) {
++		r_error = TTR("Error - Could not create script in filesystem.");
++	} else if (err != OK) {
++		r_error = TTR("Could not create the script.");
++	}
++	return err;
++}
++
+ void ScriptCreateDialog::_load_exist() {
+ 	String path = file_path->get_text();
+ 	Ref<Resource> p_script = ResourceLoader::load(path, "Script");
+diff --git a/editor/script/script_create_dialog.h b/editor/script/script_create_dialog.h
+--- a/editor/script/script_create_dialog.h
++++ b/editor/script/script_create_dialog.h
+@@ -115,6 +115,7 @@ class ScriptCreateDialog : public ConfirmationDialog {
+ 	void _browse_class_in_tree();
+ 	virtual void ok_pressed() override;
+ 	void _create_new();
++	Error _create_new_script(Ref<Script> &r_script);
+ 	void _load_exist();
+ 	void _update_template_menu();
+ 	void _update_dialog();
+@@ -131,5 +132,6 @@ protected:
+ public:
+ 	void config(const String &p_base_name, const String &p_base_path, bool p_built_in_enabled = true, bool p_load_enabled = true);
+ 	void set_inheritance_base_type(const String &p_base);
++	Error create_script(const String &p_inherits, const String &p_path, const String &p_template, Ref<Script> &r_script, String &r_error, String *r_final_path = nullptr);
+ 	ScriptCreateDialog();
+ };

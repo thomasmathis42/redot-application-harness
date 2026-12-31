@@ -1,0 +1,85 @@
+[gd_resource type="TileSet" load_steps=11 format=3 uid="uid://bskloo7jf8jmh"]
+
+[ext_resource type="Texture2D" uid="uid://e4tsvwb2l52" path="res://tiles.png" id="1_k2u2d"]
+[ext_resource type="Texture2D" uid="uid://c0nfwm0d3kogy" path="res://terrain.png" id="2_yhlmh"]
+[ext_resource type="Texture2D" uid="uid://lu20538h7hmp" path="res://extra.png" id="3_2gk47"]
+[ext_resource type="Texture2D" uid="uid://b8xcl0d8f0mux" path="res://margin.png" id="4_0fve7"]
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_j46b5"]
+tile_data = PackedInt32Array(0, 0, 0, 1, 65536, 0)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_fl62l"]
+tile_data = PackedInt32Array(0, 0, 0, 1, 65536, 0, 65536, 131072, 0, 65537, 196608, 1)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8k00g"]
+texture = ExtResource("1_k2u2d")
+0:0/0 = 0
+1:0/next_alternative_id = 2
+1:0/0 = 0
+1:0/1 = 1
+2:0/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_b8qs2"]
+texture = ExtResource("2_yhlmh")
+0:0/0 = 0
+0:0/0/terrain_set = 0
+0:0/0/terrain = 0
+1:0/0 = 0
+1:0/0/terrain_set = 0
+1:0/0/terrain = 0
+1:0/0/terrains_peering_bit/right_side = 0
+2:0/0 = 0
+2:0/0/terrain_set = 0
+2:0/0/terrain = 0
+2:0/0/terrains_peering_bit/right_side = 0
+2:0/0/terrains_peering_bit/left_side = 0
+3:0/0 = 0
+3:0/0/terrain_set = 0
+3:0/0/terrain = 0
+3:0/0/terrains_peering_bit/left_side = 0
+0:1/0 = 0
+0:1/0/terrain_set = 0
+0:1/0/terrain = 0
+0:1/0/terrains_peering_bit/right_side = 0
+0:1/0/terrains_peering_bit/bottom_side = 0
+0:1/0/terrains_peering_bit/left_side = 0
+0:1/0/terrains_peering_bit/top_side = 0
+1:1/0 = 0
+1:1/0/terrain_set = 0
+1:1/0/terrain = 0
+1:1/0/terrains_peering_bit/bottom_side = 0
+1:1/0/terrains_peering_bit/top_side = 0
+2:1/0 = 0
+2:1/0/terrain_set = 0
+2:1/0/terrain = 1
+3:1/0 = 0
+3:1/0/terrain_set = 0
+3:1/0/terrain = 1
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vce4k"]
+texture = ExtResource("3_2gk47")
+0:0/0 = 0
+1:0/0 = 0
+2:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q0jf5"]
+texture = ExtResource("4_0fve7")
+margins = Vector2i(2, 2)
+separation = Vector2i(2, 2)
+texture_region_size = Vector2i(14, 14)
+0:0/0 = 0
+1:0/0 = 0
+
+[resource]
+terrain_set_0/mode = 2
+terrain_set_0/terrain_0/name = "Grass"
+terrain_set_0/terrain_0/color = Color(0.2, 0.7, 0.25, 1)
+terrain_set_0/terrain_1/name = "Dirt"
+terrain_set_0/terrain_1/color = Color(0.55, 0.35, 0.15, 1)
+sources/0 = SubResource("TileSetAtlasSource_8k00g")
+sources/1 = SubResource("TileSetAtlasSource_b8qs2")
+sources/2 = SubResource("TileSetAtlasSource_vce4k")
+sources/3 = SubResource("TileSetAtlasSource_q0jf5")
+pattern_0 = SubResource("TileMapPattern_j46b5")
+pattern_1 = SubResource("TileMapPattern_fl62l")

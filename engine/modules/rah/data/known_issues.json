@@ -1,0 +1,570 @@
+{
+	"format": 1,
+	"issues": [
+		{
+			"id": "E1",
+			"title": "MeshInstance3D create_*_collision leaves the new collision nodes without an owner",
+			"area": "scene",
+			"status": "open",
+			"symptom": "On Redot 26.3 a mesh at the scene root has no owner to pass on. Trimesh, convex and multiple convex creation all produced a body and shapes that disappeared after saving and reopening the scene. An owned child mesh preserved them.",
+			"workaround": "Use mesh_create_collision on a local MeshInstance3D. It sets the generated body and every shape's owner to the edited scene root. When scripting the runtime methods directly, set these owners before packing and check that the shapes survive reload.",
+			"affects": [
+				"collision",
+				"scene writes"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E2",
+			"title": "MeshLibrary import can crash a headless editor",
+			"area": "import",
+			"status": "patched_in_rah",
+			"symptom": "On stock Redot 26.3, headless preview generation returned no entries for two meshes and leaked rendering instances. MeshLibrary import and export crashed while indexing the empty preview list.",
+			"workaround": "RAH patch 0036 keeps one preview slot per mesh and releases temporary instances. Headless imports have empty previews and updates retain existing thumbnails. Use a graphical editor to regenerate previews.",
+			"affects": [
+				"import",
+				"data mode"
+			],
+			"upstream": "Redot #1473"
+		},
+		{
+			"id": "E3",
+			"title": "Animation Clean-Up reads the wrong animation in the audio trim branch",
+			"area": "animation",
+			"status": "open",
+			"symptom": "The Clean-Up dialog's trim-end step for audio tracks reads the animation being edited instead of the animation it was asked to clean, so the result can be wrong when those differ. Found by reading the source; not yet reproduced on a running build.",
+			"workaround": "Do not rely on animation clean-up with audio tracks yet. Check the animation after any clean-up. There is no RAH animation clean-up tool yet.",
+			"affects": [
+				"animation clean-up (planned)"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E4",
+			"title": "Atlas merge undo calls a tile proxy function with too few arguments",
+			"area": "tilemap",
+			"status": "open",
+			"symptom": "Undoing an atlas merge in the TileSet editor may fail or do nothing, because the undo action calls set_coords_level_tile_proxy with 2 of its 4 arguments. Inferred from the function signature; not yet traced or reproduced.",
+			"workaround": "Do not depend on undo after an atlas merge. Check the TileSet resource with resource_read and revert through files if needed.",
+			"affects": [
+				"undo",
+				"tilemap"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E5",
+			"title": "Particle emission mask undo is recorded under the wrong property",
+			"area": "particles",
+			"status": "open",
+			"symptom": "In the 2D particles editor, undo for a CPUParticles2D emission mask is recorded under the wrong property, and the GPUParticles2D path sets emission_shape outside undo. Undo may restore the wrong value or nothing. Found by reading the source; not yet reproduced on a running build.",
+			"workaround": "Do not depend on undo after creating an emission mask. Check the node's properties with scene_read after the change.",
+			"affects": [
+				"undo",
+				"particles"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E6",
+			"title": "SceneTreeDock replace_node binding clears every undo history",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "The name replace_node in the scene tree dock is bound to a private 4-argument function. Called with remove_old set to true, it clears every undo history.",
+			"workaround": "Use node_change_type for supported type changes. Avoid calling the private replace_node binding.",
+			"affects": [
+				"node replacement",
+				"undo"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E7",
+			"title": "Null dereference in SceneTreeDock _track_inherit (confirmed by reading the source)",
+			"area": "scene",
+			"status": "patched_in_rah",
+			"symptom": "The inherited-scene tracking loop continues with a null instance after a base fails to instantiate, then dereferences it on its next iteration. Confirmed in the pinned source; not reproduced on a running build.",
+			"workaround": "RAH patch 0011 stops inherited-base tracking on a failed instance. node_instance refuses scene load or instantiation diagnostics before mutation; the sandbox survives. In stock, avoid instancing scenes with broken inherited bases.",
+			"affects": [
+				"inherited scenes",
+				"scene writes"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E8",
+			"title": "Occluder bake dereferences a node owner without a null check",
+			"area": "scene",
+			"status": "patched_in_rah",
+			"symptom": "On stock Redot 26.3, Bake Occluders can crash when an occluder has no owner, scene path or saved occluder resource. This includes an unsaved occluder scene root.",
+			"workaround": "RAH patch 0037 shows the existing save-path warning. Save the scene first and ensure child occluders and source meshes are owned by the scene root before baking.",
+			"affects": [
+				"occluder bake (planned)"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E9",
+			"title": "Removing a visual shader varying may cut unrelated links",
+			"area": "shader",
+			"status": "avoided",
+			"symptom": "In the visual shader editor, removing a varying may also remove links on expanded ports of nodes that use other varyings. Inferred from reading the source; not yet reproduced.",
+			"workaround": "RAH edits the VisualShader resource directly and does not use this editor code. If you edit a visual shader through any other route, check its links afterwards.",
+			"affects": [
+				"visual shader"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E10",
+			"title": "Theme editor reads type variation defaults under the wrong name",
+			"area": "theme",
+			"status": "avoided",
+			"symptom": "The theme editor's 'add default type items' step may read a type variation's values under the variation's name instead of the base type's name, so the defaults it adds can be wrong. Inferred from reading the source; not yet reproduced.",
+			"workaround": "RAH changes themes through the Theme resource API, not this editor code. Check theme items with resource_read after any theme change.",
+			"affects": [
+				"theme"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E11",
+			"title": "Several editor actions record no undo step",
+			"area": "undo",
+			"status": "open",
+			"symptom": "These editor actions change data without a proper undo step: 2D Clear Pose, MultiMesh Populate, GridMap rotate-with-selection, Load as Placeholder, Clear Inheritance, the signal-flag strip in Make Local, and the inspector's Make Sub-Resources Unique (which also clears the object's undo history). Found by reading the source.",
+			"workaround": "Save before these operations. Check editor_history for an undo step and transaction_list for file changes before choosing how to revert.",
+			"affects": [
+				"undo",
+				"editor operations"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E12",
+			"title": "Lightmap bake may save a Texture2DArray with no matching saver (non-editor branch)",
+			"area": "lightmap",
+			"status": "avoided",
+			"symptom": "The non-editor branch of the LightmapGI bake saves a Texture2DArray to an .exr file with ResourceSaver, and no saver for that type was found. Unverified. The sandbox is an editor build and does not take this branch.",
+			"workaround": "None needed in the sandbox. If a lightmap bake fails with a save error, report it with the log.",
+			"affects": [
+				"lightmap bake"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E13",
+			"title": "Node.get_configuration_warnings is not exposed to scripts",
+			"area": "scene",
+			"status": "worked_around",
+			"symptom": "Scripts can implement _get_configuration_warnings but cannot ask a node for its full list of warnings.",
+			"workaround": "Use the config_warnings tool, which calls the engine method directly.",
+			"affects": [
+				"config_warnings"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E14",
+			"title": "Failed scene packing leaves animation RESET values in the editor",
+			"area": "editor",
+			"status": "patched_in_rah",
+			"symptom": "A scene pack failure returns after resetting animation mixers, without restoring their backups or sending POST_SAVE. Live values can be lost on the next save.",
+			"workaround": "Patch 0004 restores animation backups and sends POST_SAVE on pack failure for both UI and non-interactive saves.",
+			"affects": [
+				"scene_save"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E15",
+			"title": "UI rename sanitizes invalid names after showing an error",
+			"area": "scene",
+			"status": "worked_around",
+			"symptom": "The editor reports invalid characters but proceeds with a sanitized node name.",
+			"workaround": "node_rename and node_add validate supplied names before changing nodes and return bad_argument.",
+			"affects": [
+				"node_rename",
+				"node_add"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E16",
+			"title": "Keyword-suffixed custom type text may fail UI instantiation",
+			"area": "scene",
+			"status": "worked_around",
+			"symptom": "CreateDialog can append keyword-match help to an item label and use the full label for custom-type lookup. Reachability for add-on custom types is unconfirmed.",
+			"workaround": "node_add resolves the registered custom type name directly and does not use the search item label.",
+			"affects": [
+				"node_add",
+				"add-on custom types"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E17",
+			"title": "Programmatic reparent retains a drag-hover flag",
+			"area": "scene",
+			"status": "open",
+			"symptom": "The dock sets hovered_but_reparenting during reparent, but only drag-end clears it. Dialog and programmatic reparent may skip one inspector reselection. This is cosmetic and does not change saved scenes.",
+			"workaround": "Use returned node paths or scene_read to inspect the result; a later drag-end clears the flag.",
+			"affects": [
+				"node_reparent",
+				"editor selection"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E18",
+			"title": "Deleting the scene root leaves an unsaveable empty scene",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "The UI allows deleting a scene root, including inherited roots, leaving no root for the save path.",
+			"workaround": "node_delete refuses every root with not_editable and reason root.",
+			"affects": [
+				"node_delete"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E21",
+			"title": "Stock 26.3 intermittently crashes at editor exit",
+			"area": "editor",
+			"status": "patched_in_rah",
+			"symptom": "Stock Redot 26.3 intermittently exits with an access violation after a normal editor quit. Reproduced without the bridge enabled.",
+			"workaround": "Use the RAH build, which carries shutdown patches 0001-0003. Keep version control or a backup of your project; a stock editor exit crash does not establish a successful handoff test.",
+			"affects": ["editor shutdown", "stock handoff testing"],
+			"upstream": null
+		},
+		{
+			"id": "E23",
+			"title": "Movie Maker crashes in the dummy renderer of a headless export template",
+			"area": "run",
+			"status": "avoided",
+			"symptom": "The official 26.3 export template run with --headless, --audio-driver Dummy and --write-movie starts the game, then fails with the error 'Parameter t is null' (exit status 3221225477) and writes no frames.",
+			"workaround": "game_run_template refuses a movie request with movie_unsupported_headless. Take frames from game_run screenshots in GPU mode instead.",
+			"affects": ["game_run_template", "Movie Maker"],
+			"upstream": null
+		},
+		{
+			"id": "E24",
+			"title": "Change Type keeps a script the new type cannot extend",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "The editor's Change Type copies each stored property that differs from a default instance of the old type onto the new node, which includes a script the new type cannot extend. The assignment fails with an error, but the scene is saved with the script still named on the node, and loading it logs the same error. A custom type's own, unchanged script is not copied and causes no problem.",
+			"workaround": "node_change_type refuses a change that would copy such a script, with bad_argument and reason script_incompatible. Detach the script first, or choose a type the script extends.",
+			"affects": ["node_change_type"],
+			"upstream": null
+		},
+		{
+			"id": "E25",
+			"title": "Save Branch as Scene can write a scene that contains itself",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "The file dialog confirms overwriting an existing scene, and the handler does not check whether the branch instances that scene, directly or through other scenes. Overwriting a scene the branch depends on writes a cyclic scene. Found by reading the 26.3 source; not reproduced in a running stock editor.",
+			"workaround": "node_save_branch refuses a branch that contains the target scene with conflict and reason cyclic, and refuses existing files unless overwrite is true.",
+			"affects": ["node_save_branch"],
+			"upstream": null
+		},
+		{
+			"id": "E26",
+			"title": "Moving or renaming a file rewrites scenes and resources that use it, but not script code or other text",
+			"area": "files",
+			"status": "open",
+			"symptom": "The FileSystem dock's move and rename fix dependents by rewriting them as resources (scenes, .tres files, project settings, autoloads). A path written as a string in GDScript (preload, load, constants), in a shader, a .cfg or .json file is left as it was and no longer finds the file.",
+			"workaround": "file_move and file_rename list such strings as unrewritten_references in the result: a bounded literal search for the complete res:// path and for quoted relative paths in scripts and text, resolved against the referencing file. unrewritten_references_scan says what it could not cover (incomplete, skipped_files over 1 MiB, the limits). Edit the files it lists and any it skipped, then run script_validate. Prefer exported resource properties over path strings.",
+			"affects": [
+				"file_move",
+				"file_rename"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E27",
+			"title": "A move that fails still saves the open dependent scenes and project.godot",
+			"area": "files",
+			"status": "open",
+			"symptom": "When the dock's move cannot be done (a folder into itself, a folder over a folder, a rename the operating system refuses), the dock has already saved every open scene that depends on the items and rewrites project.godot; the editor shows only the move error.",
+			"workaround": "RAH refuses those moves before calling the dock (conflict, reasons into_itself and exists). If the dock still fails midway, the call returns file_operation_failed and the transaction restores every touched file.",
+			"affects": [
+				"file_move",
+				"file_rename"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E30",
+			"title": "Move Keys lets a key land before time 0, and Insert Key replaces a key without asking",
+			"area": "animation",
+			"status": "avoided",
+			"symptom": "Dragging keys in the Animation panel is not clamped: a key can end up before time 0, where playback never reaches it. Keying a property at a time that already has a key replaces its value without a prompt (the key keeps its transition), and so does moving a key onto another key.",
+			"workaround": "animation_key_move refuses a move before time 0 (time_out_of_range). animation_key_insert and animation_key_move refuse to replace a key (conflict, key_exists, the keys in details) unless overwrite is true; undo restores a replaced key.",
+			"affects": ["animation_key_insert", "animation_key_move"],
+			"upstream": null
+		},
+		{
+			"id": "E31",
+			"title": "Keying a property also creates a RESET animation and RESET tracks by default",
+			"area": "animation",
+			"status": "open",
+			"symptom": "With the editor setting default_create_reset_tracks on (the default), every key insert adds a RESET track holding the same value at time 0 for each new path, and creates the RESET animation in the player's default library when there is none. This happens also when only an existing track is keyed. The scene then carries a RESET animation, and saving it applies and restores that animation.",
+			"workaround": "Pass reset: false to animation_key_insert when no RESET track is wanted. The result's reset field says whether the RESET animation or tracks were added. Undo removes them with the key.",
+			"affects": ["animation_key_insert"],
+			"upstream": null
+		},
+		{
+			"id": "E32",
+			"title": "Saving a scene with a RESET animation leaves a helper AnimationPlayer in the tree until the end of the frame",
+			"area": "animation",
+			"status": "avoided",
+			"symptom": "The editor applies the RESET animation before it saves a scene (AnimationMixer::reset) through an unnamed AnimationPlayer it adds to the scene and frees with queue_free. The helper is still in the tree when the save returns, without an owner, so an ownership check made in the same call sees an unowned node. The saved file is correct.",
+			"workaround": "RAH's live ownership check ignores nodes that are queued for deletion. Code of your own that inspects the tree right after a save should do the same.",
+			"affects": ["scene_save", "animation_key_insert"],
+			"upstream": null
+		},
+		{
+			"id": "E33",
+			"title": "Undo of an insert or move onto an approximately equal key restores the replaced key at the wrong time",
+			"area": "animation",
+			"status": "avoided",
+			"symptom": "Animation keys are matched by an approximate time comparison (about 0.00001 s). When Insert Key or Move Keys lands within that tolerance of a key that is not at exactly that time, the editor replaces the key, and its undo restores the replaced key's value and transition at the requested time instead of the key's own time. A key at 0.500001 that a move onto 0.5 displaced comes back at 0.5, so undo does not return the animation to what it was. Reproduced in the sandbox editor: before undo the track held keys at 0, 0.500001 and 1; after the overwrite and its undo, 0, 0.5 and 1.",
+			"workaround": "animation_key_insert and animation_key_move refuse a landing that is only approximately on an unselected key (conflict, inexact_overlap, the key's own time and the requested time in details), with or without overwrite, including when a selected key lies within tolerance of the same destination. Use the key's own time, or move the key first. A landing exactly on a key stays governed by overwrite and undoes value, transition and Bezier handle coordinates at the key's own time (on Bezier tracks, non-free handle modes reset to FREE on undo as in stock Redot; see E34).",
+			"affects": ["animation_key_insert", "animation_key_move"],
+			"upstream": null
+		},
+		{
+			"id": "E34",
+			"title": "Undo of Insert Key or Move Keys on a Bezier track does not restore non-free handle modes",
+			"area": "animation",
+			"status": "open",
+			"symptom": "Stock AnimationTrackEditor records Insert Key and Move Keys undo via Animation::track_insert_key(track, time, value, transition), which restores the Bezier value and handle coordinates but omits bezier_track_set_key_handle_mode. Undoing a move or an exact-overlap overwrite of a Bezier key whose handle mode was LINEAR, BALANCED or MIRRORED recreates it with HANDLE_MODE_FREE (0).",
+			"workaround": "RAH delegates to the stock editor so editor_undo matches stock Redot. Use transaction_revert to restore exact file bytes including Bezier handle modes.",
+			"affects": ["animation_key_insert", "animation_key_move"],
+			"upstream": null
+		},
+		{
+			"id": "E35",
+			"title": "Create CollisionPolygon2D and LightOccluder2D Sibling record one undo step per polygon",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "The Sprite2D editor's Create CollisionPolygon2D Sibling and Create LightOccluder2D Sibling commands open and commit one undo action inside their loop over the traced polygons. A sprite with two separate opaque islands gets two nodes and two history entries of the same name, so one undo removes only the last island. Reproduced in the reference editor: the scene history held two actions of that name after one command.",
+			"workaround": "sprite_art_create_sibling wraps the editor's per-polygon actions in one outer action, so a call is one undo step and one undo removes every node it created. stock_actions in the result says how many steps the editor would have recorded. In the editor itself, undo once per island.",
+			"affects": ["sprite_art_create_sibling"],
+			"upstream": null
+		},
+		{
+			"id": "E36",
+			"title": "Convert to MeshInstance2D and Convert to Polygon2D skip Change Type's checks",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "Change Type refuses nodes the scene inherits from, nodes of another scene and instanced scenes. The Sprite2D editor's Convert commands check only that the sprite belongs to the edited scene (or is its root), so they replace an inherited sprite and the root of an instanced scene, and the saved scene then loses what the base scene or the instanced scene provided. Reproduced in the reference editor: the stock command ran on an inherited node and on an instance root, where Change Type refuses both.",
+			"workaround": "sprite_art_convert applies Change Type's refusals first (not_editable, reason foreign, inherited or instance). Convert such a sprite in the scene that owns it.",
+			"affects": ["sprite_art_convert"],
+			"upstream": null
+		},
+		{
+			"id": "E37",
+			"title": "Auto Slice dereferences a null image",
+			"area": "scene",
+			"status": "avoided",
+			"symptom": "In the SpriteFrames editor's Select Frames dialog, Auto Slice estimates the grid with the sheet texture's image and uses it without a null check. A texture that hands out no image (a PlaceholderTexture2D saved as a .tres, which the sheet file dialog lists among Texture2D files) ends the editor process. Found by reading the source; the premise (such a texture's get_image() is null) is checked by a unit test, and the crash itself is not run.",
+			"workaround": "sprite_frames_info lists estimated as null with estimated_reason image_unavailable for such a sheet, and never calls the editor's estimate. Do not use Auto Slice on a texture without an image in the editor.",
+			"affects": ["sprite_frames_info"],
+			"upstream": null
+		},
+		{
+			"id": "E38",
+			"title": "Undo of Create Tile Alternative does not restore the tile's next alternative id",
+			"area": "tiles",
+			"status": "open",
+			"symptom": "The atlas source editor's alternative tile button records an action that creates the alternative and, on undo, removes it, but nothing sets the tile's next alternative id back (a stock FIXME in the editor). After an undo the saved TileSet file carries a next_alternative_id line the original lacked, and the next alternative created gets a higher id than before. Reproduced in the reference editor: the undo golden of a call that created an alternative differs from the fixture by that one line.",
+			"workaround": "RAH delegates to the stock editor, so editor_undo matches stock Redot (the tileset_alternative_create result gives the new id). transaction_revert restores the exact bytes.",
+			"affects": [
+				"tileset_alternative_create"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E39",
+			"title": "An atlas inspector field's undo acts on whichever source the editor shows then",
+			"area": "tiles",
+			"status": "avoided",
+			"symptom": "The atlas source inspector edits a proxy object, and the edit's undo and redo set the property on the proxy, which shows one source at a time. After a second source is picked (or edited), undoing a field of the first source sets the value on the second one and leaves the first changed. Reproduced through the editor's own inspector call: a separation set on source 0, a name set on source 1, then two undos left source 0's separation set. The proxy is a plain Object, so the editor also records the edit in the global history even for a TileSet built into a scene: the scene's own history does not hold it, so the scene is not marked unsaved by it and can be closed without discarding it.",
+			"workaround": "tileset_atlas_set_property records the same action (\"Set <field>\") with the atlas source itself as the undo target, so undo and redo change the source the call named and the editor picks the history from the source, as it does for every other atlas command: the global history for a .tres file, the scene's for a built-in TileSet. The editor's own inspector still has the stock behavior.",
+			"affects": [
+				"tileset_atlas_set_property"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E40",
+			"title": "Undo of Remove Tile puts the tile last in the source's tile order",
+			"area": "tiles",
+			"status": "open",
+			"symptom": "Delete on the Select tool removes tiles with an action whose undo creates them again, with their properties restored. The restored tile is appended to the source's tile list, so the saved TileSet file lists it after tiles that came after it, and a file saved after the undo is not byte-identical to one saved before the removal (every tile and property is back). Reproduced in the reference editor: the undo golden of a tile removal lists the same lines in another order.",
+			"workaround": "RAH delegates to the stock editor. transaction_revert restores the exact bytes.",
+			"affects": [
+				"tileset_tiles_remove"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E41",
+			"title": "The Tiles editor's pattern preview thread holds up the editor's exit and warns into a closed log",
+			"area": "tiles",
+			"status": "avoided",
+			"symptom": "Opening a TileSet with patterns queues thumbnail jobs, which stock Redot runs on a worker thread. At exit the destructor waits up to three seconds for that thread while it holds the scene tree's lock, and a thread that was waiting for a frame frees its viewport with Node::queue_free, which needs the same lock, so the wait times out and prints \"TilesEditorUtils: Timed out waiting for pattern preview thread to exit\" into the editor log that has been freed. Reproduced in the RAH build: the sandbox's log of a call that edited a TileSet with patterns ended with that warning.",
+			"workaround": "Patch 0033: there is no preview thread. The main thread makes the pattern previews one at a time (it builds the viewport, adds it to the editor, waits for its frame through signals and reads the image back from deferred calls), and the plugin drops the queued and the running previews when it leaves the tree, before the editor is torn down, so the exit waits for nothing and holds no lock for it. See E42 for the crash that shared the cause.",
+			"affects": [
+				"tileset_atlas_add",
+				"tileset_atlas_set_property",
+				"tileset_tiles_auto",
+				"tileset_tiles_create",
+				"tileset_tiles_remove",
+				"tileset_alternative_create",
+				"tilemap_paint",
+				"tilemap_paint_terrain"
+			],
+			"upstream": null
+		},
+		{
+			"id": "E42",
+			"title": "The editor process crashes while it exits after the Tiles editor listed a TileSet's patterns",
+			"area": "tiles",
+			"status": "avoided",
+			"symptom": "With a TileSet that has a pattern shown in the editor (a TileSet edited with the TileSet editor, or a layer using it selected), quitting ends the process with Windows exit code 0xC0000005 (the crash handler prints nothing, because the exception is raised while the process is leaving), in the stock-derived reference build and in the RAH build before patch 0033, every time; a TileSet without patterns exits cleanly. Located with a link map and a debugger: the Tiles editor's pattern preview thread is still building a preview (it creates its viewport and TileMapLayer, and reads the editor's settings) while the editor's own teardown frees what it reads, because the thread was stopped only after the editor was gone.",
+			"workaround": "Patch 0033 makes the previews on the main thread and has the plugin drop them when it leaves the tree, while the editor's settings, controls and servers still exist, so no thread reads what the teardown frees; the RAH build then exits with code 0 after every tile call, also with previews queued and one waiting for its frame (the differential gate's tile guard suite checks the editor's own exit code, which the launcher logs). The reference build carries no such fix, so its driver ends its own process after it has written its results, only in a run in which the editor asked for a pattern preview.",
+			"affects": [
+				"tileset_atlas_add",
+				"tileset_atlas_set_property",
+				"tileset_tiles_auto",
+				"tileset_tiles_create",
+				"tileset_tiles_remove",
+				"tileset_alternative_create",
+				"tilemap_paint",
+				"tilemap_paint_terrain"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H1",
+			"title": "A game run from a headless editor opens a window and plays sound",
+			"area": "run",
+			"status": "open",
+			"symptom": "A game started from a headless editor does not inherit the --headless flag. It opens a window and plays audio.",
+			"workaround": "Use game_run in data mode for bounded headless playtests with dummy audio. Use GPU mode for screenshots.",
+			"affects": [
+				"playtesting"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H2",
+			"title": "Some editor calls open a dialog and wait for an answer",
+			"area": "editor",
+			"status": "open",
+			"symptom": "A few editor calls open a dialog or prompt and wait: running with no main scene set, running with an unsaved scene, and Save All with unsaved paths. In a headless sandbox nobody can answer, so the call would hang.",
+			"workaround": "Set the main scene or give game_run a scene path. Save unsaved scenes to a known path with scene_save before running.",
+			"affects": [
+				"run",
+				"save"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H3",
+			"title": "close_scene and reload_scene_from_path discard unsaved edits without asking",
+			"area": "scene",
+			"status": "open",
+			"symptom": "Closing a scene or reloading it from its path throws away unsaved edits with no prompt.",
+			"workaround": "Check scene_list_open and save edits with scene_save before closing or reloading a scene.",
+			"affects": [
+				"scene writes"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H4",
+			"title": "Save All stops the running game",
+			"area": "run",
+			"status": "open",
+			"symptom": "Saving all scenes stops a game that is running from the editor.",
+			"workaround": "Save the scene before starting a playtest. Wait for the result or call game_stop before saving again.",
+			"affects": [
+				"save",
+				"playtesting"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H7",
+			"title": "Plugin save callbacks can open dialogs in unattended calls",
+			"area": "editor",
+			"status": "open",
+			"symptom": "A plugin or @tool save notification can open its own dialog. The non-interactive scene save path cannot suppress arbitrary plugin dialogs, so a callback may block the call.",
+			"workaround": "Verified button-route adapter calls (M6d) are bounded three ways: an editor dialog that the recording does not answer is closed, never confirmed, and the call fails with unknown_dialog; on Windows a watchdog (ModalWatchdog) closes OS message boxes that block the main thread; and each call sends the launcher its own shorter deadline (rah_call_deadline). The dialog watcher, ModalWatchdog and rah_call_deadline guard the button route only: a method-route tool invokes the bound generated method directly. Adapter recording and verification run in the launcher's replay sandbox, so a hang there costs only that scratch editor, never the session's editor. Ordinary saves and other calls have no dialog watcher. For those, and for a blocking native dialog the watchdog cannot close (OS.alert on other platforms, a native file dialog), the fallback is unchanged: the launcher's call deadline restarts the sandbox, pending-call recovery records remaining file changes as an interrupted transaction, and an adapter tool whose call was cut off is disabled as hung for the session. Inspect the history before retrying.",
+			"affects": [
+				"scene_save",
+				"plugin save callbacks",
+				"verified adapter tools (<id>_<op>)",
+				"addons_adapter_record",
+				"addons_adapter_verify"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H8",
+			"title": "Large scene reads can reach the encoding limit",
+			"area": "scene",
+			"status": "open",
+			"symptom": "A large map reached the encoding limit even with properties disabled. A list of plausible node paths alone does not establish a complete read.",
+			"workaround": "Use scene_read with max_depth to identify branches. Read each branch with node set to its relative path and split any truncated branches again.",
+			"affects": [
+				"scene_read"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H9",
+			"title": "Setting a property back can leave a different saved file",
+			"area": "scene",
+			"status": "open",
+			"symptom": "Two large maps retained changed embedded image identifiers and small transform differences after a visibility toggle and a second save. Repeated saves can also fail the stable serialization check.",
+			"workaround": "Keep the transaction ID before making further edits. Use transaction_revert for exact file recovery and compare hashes. Review later overlapping changes before reverting.",
+			"affects": [
+				"node_set_property",
+				"check_invariants",
+				"transaction_revert"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H10",
+			"title": "Invariant checks could resolve a viewport against an unrelated tab",
+			"area": "scene",
+			"status": "patched_in_rah",
+			"symptom": "A valid saved scene with a local viewport texture could report an invalid node path when an unrelated scene was current.",
+			"workaround": "Use a build with the invariant scene context fix. On earlier builds open the target scene as the current tab before checking it.",
+			"affects": [
+				"check_invariants",
+				"config_warnings"
+			],
+			"upstream": null
+		},
+		{
+			"id": "H11",
+			"title": "Updating a newly renamed script can time out",
+			"area": "files",
+			"status": "open",
+			"symptom": "One correction run timed out while updating a README that had just been renamed to a script. The cause and frequency are unknown.",
+			"workaround": "After a timeout inspect transaction_list and the saved files before retrying. In the successful run a fresh session allowed the rename to settle and script_validate checked the renamed script before script_write replaced it.",
+			"affects": [
+				"file_rename",
+				"script_validate",
+				"script_write"
+			],
+			"upstream": null
+		}
+	]
+}

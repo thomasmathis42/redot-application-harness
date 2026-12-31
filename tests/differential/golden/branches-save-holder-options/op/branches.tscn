@@ -1,0 +1,26 @@
+[gd_scene load_steps=2 format=3 uid="uid://hcbvibkvppue"]
+
+[ext_resource type="PackedScene" uid="uid://bod3hk1l1bqd3" path="res://holder_options.tscn" id="1_quxa6"]
+
+[node name="Branches" type="Node2D"]
+
+[node name="Holder" parent="." instance=ExtResource("1_quxa6")]
+rotation = 0.5
+scale = Vector2(2, 2)
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = 100.0
+offset_bottom = 50.0
+
+[node name="Label" type="Label" parent="Panel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Branch"
+
+[node name="Sibling" type="Node2D" parent="."]
+position = Vector2(3, 4)

@@ -1,0 +1,119 @@
+{
+  "case": "art-sibling-collision-parameters",
+  "driver": {
+    "ok": true,
+    "refused": false,
+    "scene": "res://art.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_open",
+        "status": "done"
+      },
+      {
+        "op": "sprite_art_confirm",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create CollisionPolygon2D Sibling"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "op",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create CollisionPolygon2D Sibling"
+        ],
+        "op": "undo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create CollisionPolygon2D Sibling"
+          ],
+          "position": -1,
+          "unsaved": false
+        },
+        "label": "undo",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      },
+      {
+        "actions": [
+          "Create CollisionPolygon2D Sibling"
+        ],
+        "op": "redo",
+        "status": "done"
+      },
+      {
+        "history": {
+          "actions": [
+            "Create CollisionPolygon2D Sibling"
+          ],
+          "position": 0,
+          "unsaved": false
+        },
+        "label": "redo",
+        "op": "save",
+        "selection": [
+          "Centered"
+        ],
+        "status": "done"
+      }
+    ],
+    "steps_run": 10,
+    "steps_total": 10
+  },
+  "exit_code": 0,
+  "expected": "ok",
+  "labels": {
+    "op": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "redo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    },
+    "undo": {
+      "files": [
+        "res://art.tscn"
+      ]
+    }
+  },
+  "log": [],
+  "operation": "sprite_art_create_sibling",
+  "problems": [],
+  "scene": "res://art.tscn",
+  "schema_version": 1,
+  "status": "ok",
+  "step_plan_sha256": "a313c9dbe97b32c2293066c31f142ab9a20e48ff8fd2ed38ca25ad047eb76e78"
+}

@@ -1,0 +1,40 @@
+{
+  "case": "files-duplicate-into-itself-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "message": "Cannot move a folder into itself.\nres://entities/",
+        "messages": "Cannot move a folder into itself.\nres://entities/",
+        "op": "file_duplicate",
+        "side_effects": false,
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 3,
+    "steps_total": 3
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_duplicate",
+  "problems": [],
+  "scene": "",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "dae090ecec0e38cf98c51efbf068b9e766b03e40492b81b437bed6e7cb054840"
+}

@@ -1,0 +1,225 @@
+RAH patch: Extract scene save with explicit error results
+
+Source: official redot-26.3-stable editor save path; extraction.
+Scope: editor-only; the UI delegates to the same body with dialogs enabled.
+Includes an explicit-index wrapper for the existing scene removal path.
+Non-interactive saves distinguish close/saver errors from logged save warnings.
+E14: restore animation backups and send POST_SAVE if scene packing fails.
+Expected differences: E14 preserves live animation values on a failed pack.
+
+diff --git a/editor/editor_node.cpp b/editor/editor_node.cpp
+index a7810a5405..fab2326495 100644
+--- a/editor/editor_node.cpp
++++ b/editor/editor_node.cpp
+@@ -2032,6 +2032,11 @@ bool EditorNode::_validate_scene_recursive(const String &p_filename, Node *p_nod
+ }
+ 
+ int EditorNode::_save_external_resources(bool p_also_save_external_data) {
++	Error error = OK;
++	return _save_external_resources(p_also_save_external_data, error);
++}
++
++int EditorNode::_save_external_resources(bool p_also_save_external_data, Error &r_error) {
+ 	int flg = 0;
+ 	if (EDITOR_GET("filesystem/on_save/compress_binary_resources")) {
+ 		flg |= ResourceSaver::FLAG_COMPRESS;
+@@ -2076,7 +2081,10 @@ int EditorNode::_save_external_resources(bool p_also_save_external_data) {
+ 			Ref<Script> scr = res;
+ 			script_was_saved = scr.is_valid();
+ 		}
+-		ResourceSaver::save(res, res->get_path(), flg);
++		Error error = ResourceSaver::save(res, res->get_path(), flg);
++		if (error != OK && r_error == OK) {
++			r_error = error;
++		}
+ 		saved++;
+ 	}
+ 
+@@ -2133,17 +2141,72 @@ static void _reset_animation_mixers(Node *p_node, List<Pair<AnimationMixer *, Re
+ 
+ void EditorNode::_save_scene(String p_file, int idx) {
+ 	ERR_FAIL_COND_MSG(!saving_scene.is_empty() && saving_scene == p_file, "Scene saved while already being saved!");
++	String message;
++	save_scene_with_error(p_file, idx < 0 ? editor_data.get_edited_scene() : idx, message, true);
++}
++
++Error EditorNode::save_scene_with_error(const String &p_file, int idx, String &r_message, bool p_show_dialogs, Array *r_warnings) {
++	// Close failures have their own notification. Unrelated tool/plugin errors
++	// must not turn an otherwise successful save into a file-save failure.
++	String close_error;
++	struct SaveScope {
++		String *&slot;
++		String *previous;
++		SaveScope(String *&p_slot, String *p_error) : slot(p_slot), previous(p_slot) { slot = p_error; }
++		~SaveScope() { slot = previous; }
++	} save_scope(noninteractive_save_close_error, p_show_dialogs ? nullptr : &close_error);
++	struct SaveWarnings {
++		ErrorHandlerList handler;
++		Array *warnings;
++		SaveWarnings(Array *p_warnings) : warnings(p_warnings) {
++			if (warnings) {
++				handler.userdata = this;
++				handler.errfunc = [](void *p_self, const char *, const char *, int, const char *p_error, const char *p_message, bool, ErrorHandlerType) {
++					if (Thread::is_main_thread()) {
++						static_cast<SaveWarnings *>(p_self)->warnings->push_back(String::utf8(p_message && *p_message ? p_message : p_error));
++					}
++				};
++				add_error_handler(&handler);
++			}
++		}
++		~SaveWarnings() {
++			if (warnings) {
++				remove_error_handler(&handler);
++			}
++		}
++	} save_warnings(p_show_dialogs ? nullptr : r_warnings);
++	r_message = String();
++	if (!saving_scene.is_empty() && saving_scene == p_file) {
++		r_message = "Scene saved while already being saved!";
++		if (p_show_dialogs) {
++			ERR_FAIL_COND_V_MSG(!saving_scene.is_empty() && saving_scene == p_file, ERR_BUSY, "Scene saved while already being saved!");
++		}
++		return ERR_BUSY;
++	}
++	if (idx < 0 || idx >= editor_data.get_edited_scene_count()) {
++		r_message = TTR("This operation can't be done without a tree root.");
++		if (p_show_dialogs) {
++			show_accept(r_message, TTR("OK"));
++		}
++		return ERR_INVALID_PARAMETER;
++	}
+ 
+ 	Node *scene = editor_data.get_edited_scene_root(idx);
+ 
+ 	if (!scene) {
+-		show_accept(TTR("This operation can't be done without a tree root."), TTR("OK"));
+-		return;
++		r_message = TTR("This operation can't be done without a tree root.");
++		if (p_show_dialogs) {
++			show_accept(r_message, TTR("OK"));
++		}
++		return ERR_UNCONFIGURED;
+ 	}
+ 
+ 	if (!scene->get_scene_file_path().is_empty() && _validate_scene_recursive(scene->get_scene_file_path(), scene)) {
+-		show_accept(TTR("This scene can't be saved because there is a cyclic instance inclusion.\nPlease resolve it and then attempt to save again."), TTR("OK"));
+-		return;
++		r_message = TTR("This scene can't be saved because there is a cyclic instance inclusion.\nPlease resolve it and then attempt to save again.");
++		if (p_show_dialogs) {
++			show_accept(r_message, TTR("OK"));
++		}
++		return ERR_CYCLIC_LINK;
+ 	}
+ 
+ 	scene->propagate_notification(NOTIFICATION_EDITOR_PRE_SAVE);
+@@ -2173,8 +2236,16 @@ void EditorNode::_save_scene(String p_file, int idx) {
+ 	Error err = sdata->pack(scene);
+ 
+ 	if (err != OK) {
+-		show_accept(TTR("Couldn't save scene. Likely dependencies (instances or inheritance) couldn't be satisfied."), TTR("OK"));
+-		return;
++		// E14: reset values are temporary even when packing fails.
++		for (Pair<AnimationMixer *, Ref<AnimatedValuesBackup>> &E : anim_backups) {
++			E.first->restore(E.second);
++		}
++		scene->propagate_notification(NOTIFICATION_EDITOR_POST_SAVE);
++		r_message = TTR("Couldn't save scene. Likely dependencies (instances or inheritance) couldn't be satisfied.");
++		if (p_show_dialogs) {
++			show_accept(r_message, TTR("OK"));
++		}
++		return err;
+ 	}
+ 
+ 	int flg = 0;
+@@ -2189,7 +2260,8 @@ void EditorNode::_save_scene(String p_file, int idx) {
+ 	emit_signal(SNAME("scene_saved"), p_file);
+ 	editor_data.notify_scene_saved(p_file);
+ 
+-	_save_external_resources();
++	Error external_error = OK;
++	_save_external_resources(false, external_error);
+ 	saving_scene = p_file; // Some editors may save scenes of built-in resources as external data, so avoid saving this scene again.
+ 	editor_data.save_editor_external_data();
+ 	saving_scene = "";
+@@ -2198,6 +2270,11 @@ void EditorNode::_save_scene(String p_file, int idx) {
+ 		E.first->restore(E.second);
+ 	}
+ 
++	if (err == OK && !close_error.is_empty()) {
++		err = ERR_FILE_CANT_WRITE;
++		r_message = close_error;
++	}
++
+ 	if (err == OK) {
+ 		scene->set_scene_file_path(ProjectSettings::get_singleton()->localize_path(p_file));
+ 		editor_data.set_scene_as_saved(idx);
+@@ -2208,11 +2285,21 @@ void EditorNode::_save_scene(String p_file, int idx) {
+ 		_update_title();
+ 		scene_tabs->update_scene_tabs();
+ 	} else {
+-		_dialog_display_save_error(p_file, err);
++		if (r_message.is_empty()) {
++			r_message = "Could not save scene: " + p_file + " (" + String(error_names[err]) + ").";
++		}
++		if (p_show_dialogs) {
++			_dialog_display_save_error(p_file, err);
++		}
+ 	}
+ 
+ 	scene->propagate_notification(NOTIFICATION_EDITOR_POST_SAVE);
+ 	_update_unsaved_cache();
++	if (!p_show_dialogs && err == OK && external_error != OK) {
++		err = external_error;
++		r_message = "Could not save modified external resources (" + String(error_names[err]) + ").";
++	}
++	return err;
+ }
+ 
+ void EditorNode::save_all_scenes() {
+@@ -6488,6 +6575,10 @@ void EditorNode::_add_dropped_files_recursive(const Vector<String> &p_files, Str
+ }
+ 
+ void EditorNode::_file_access_close_error_notify(const String &p_str) {
++	if (Thread::is_main_thread() && singleton && singleton->noninteractive_save_close_error) {
++		*singleton->noninteractive_save_close_error = "Unable to write saved file: " + ProjectSettings::get_singleton()->localize_path(p_str);
++		return;
++	}
+ 	callable_mp_static(&EditorNode::_file_access_close_error_notify_impl).call_deferred(p_str);
+ }
+ 
+diff --git a/editor/editor_node.h b/editor/editor_node.h
+index 1bc8597ce5..d6291d75d4 100644
+--- a/editor/editor_node.h
++++ b/editor/editor_node.h
+@@ -540,6 +540,7 @@ private:
+ 	static void _editor_file_dialog_register(EditorFileDialog *p_dialog);
+ 	static void _editor_file_dialog_unregister(EditorFileDialog *p_dialog);
+ 
++	String *noninteractive_save_close_error = nullptr;
+ 	static void _file_access_close_error_notify(const String &p_str);
+ 	static void _file_access_close_error_notify_impl(const String &p_str);
+ 
+@@ -611,6 +612,7 @@ private:
+ 
+ 	/// Save external resources and its subresources if any was modified.
+ 	int _save_external_resources(bool p_also_save_external_data = false);
++	int _save_external_resources(bool p_also_save_external_data, Error &r_error);
+ 	/// Save scene without displaying progress dialog. Used to work around
+ 	/// errors about parent node being busy setting up children
+ 	/// when Save on Focus Loss kicks in.
+@@ -987,6 +989,7 @@ public:
+ 	}
+ 
+ 	bool close_scene();
++	void close_scene_at(int p_scene_index) { _remove_scene(p_scene_index); }
+ 
+ 	bool is_scene_in_use(const String &p_path);
+ 
+@@ -1015,6 +1018,7 @@ public:
+ 	PopupMenu *get_export_as_menu();
+ 
+ 	void save_all_scenes();
++	Error save_scene_with_error(const String &p_file, int p_scene_index, String &r_message, bool p_show_dialogs, Array *r_warnings = nullptr);
+ 	void save_scene_if_open(const String &p_scene_path);
+ 	void save_scene_list(const HashSet<String> &p_scene_paths);
+ 	void save_before_run();

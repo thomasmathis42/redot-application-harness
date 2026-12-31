@@ -1,0 +1,43 @@
+{
+  "case": "files-delete-open-scene-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://main.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "guard": "open_scene",
+        "message": "RAH guard: open_scene",
+        "op": "file_delete",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to copy",
+        "op": "snapshot",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 4,
+    "steps_total": 4
+  },
+  "exit_code": 0,
+  "expected": "conflict",
+  "labels": {},
+  "log": [],
+  "operation": "file_delete",
+  "problems": [],
+  "scene": "res://main.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "662ffb74ec57a6f93149d2cc16fbdf38337ba59658285a65d8146fa0e362d14e"
+}

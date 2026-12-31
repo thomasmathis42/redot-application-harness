@@ -1,0 +1,79 @@
+RAH gate quit acknowledged
+CrashHandlerException: Program crashed
+Dumping the backtrace.
+[0] EditorLog::_process_message
+[1] EditorLog::add_message
+[2] EditorNode::_print_handler
+[3] print_error
+[4] CrashHandlerException
+[5] main$filt$0
+[6] __C_specific_handler
+[7] <couldn't map PC to fn name>
+[8] <couldn't map PC to fn name>
+[9] <couldn't map PC to fn name>
+[10] Node::queue_free
+[11] ChannelPackerDialog::`scalar deleting destructor'
+[12] Node::_notification
+[13] WorldScape3DMenu::_notification_backwardv
+[14] predelete_handler
+[15] Node::_notification
+[16] HBoxContainer::_notification_backwardv
+[17] predelete_handler
+[18] Node::_notification
+[19] PanelContainer::_notification_backwardv
+[20] predelete_handler
+[21] Node::_notification
+[22] HFlowContainer::_notification_backwardv
+[23] predelete_handler
+[24] Node::_notification
+[25] MarginContainer::_notification_backwardv
+[26] predelete_handler
+[27] Node::_notification
+[28] Node3DEditor::_notification_backwardv
+[29] predelete_handler
+[30] Node::_notification
+[31] VBoxContainer::_notification_backwardv
+[32] predelete_handler
+[33] Node::_notification
+[34] EditorMainScreen::_notification_backwardv
+[35] predelete_handler
+[36] Node::_notification
+[37] VBoxContainer::_notification_backwardv
+[38] predelete_handler
+[39] Node::_notification
+[40] VSplitContainer::_notification_backwardv
+[41] predelete_handler
+[42] Node::_notification
+[43] DockSplitContainer::_notification_backwardv
+[44] predelete_handler
+[45] Node::_notification
+[46] VBoxContainer::_notification_backwardv
+[47] predelete_handler
+[48] Node::_notification
+[49] DockSplitContainer::_notification_backwardv
+[50] predelete_handler
+[51] Node::_notification
+[52] DockSplitContainer::_notification_backwardv
+[53] predelete_handler
+[54] Node::_notification
+[55] DockSplitContainer::_notification_backwardv
+[56] predelete_handler
+[57] Node::_notification
+[58] VBoxContainer::_notification_backwardv
+[59] predelete_handler
+[60] Node::_notification
+[61] Panel::_notification_backwardv
+[62] predelete_handler
+[63] Node::_notification
+[64] EditorNode::_notification_backwardv
+[65] predelete_handler
+[66] Node::_notification
+[67] Window::_notification_backwardv
+[68] predelete_handler
+[69] SceneTree::finalize
+[70] widechar_main
+[71] _main
+[72] main
+[73] __scrt_common_main_seh
+[74] <couldn't map PC to fn name>
+-- END OF C++ BACKTRACE --

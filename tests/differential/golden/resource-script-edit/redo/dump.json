@@ -1,0 +1,31 @@
+{
+ "files": {
+  "res://data.tres": {
+   "ext_resources": [
+    {
+     "id": "1_data",
+     "path": "res://addons/rah_ct/data.gd",
+     "resource_uid": "uid://byo2ksj2avnq0",
+     "uid": "uid://byo2ksj2avnq0"
+    }
+   ],
+   "properties": {
+    "child": "null",
+    "dynamic_score": "9",
+    "enabled": "true",
+    "hidden_score": "9",
+    "resource_local_to_scene": "false",
+    "resource_name": "\"\"",
+    "script": {
+     "ext": "res://addons/rah_ct/data.gd"
+    },
+    "title": "\"edited\"",
+    "tune_count": "3",
+    "tune_fine_gain": "1.5"
+   },
+   "sub": "Resource",
+   "uid": "uid://bp5pvks1n6nev"
+  }
+ },
+ "schema_version": 1
+}

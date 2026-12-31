@@ -1,0 +1,95 @@
+Subject: Reference-only access to the Remove dialog, the Directory dialog and the Tree line editor, and a permanent delete for the reference build
+Defect: none (test-only). Expected differences: none in the resulting files.
+
+The Remove dialog's OK handler sends files to the system trash. The reference build is run by a person
+on their own machine, where that would fill their recycle bin and may show a shell progress window, so
+it deletes permanently instead. The files left in the project are the same either way.
+
+The Tree friend line lets the driver submit the text of an item the way pressing Enter in the tree's
+line editor does (the FileSystem dock renames a file that way).
+
+diff --git a/editor/file_system/dependency_editor.cpp b/editor/file_system/dependency_editor.cpp
+--- a/editor/file_system/dependency_editor.cpp
++++ b/editor/file_system/dependency_editor.cpp
+@@ -39,6 +39,7 @@
+ #include "dependency_editor.h"
+ 
+ #include "core/config/project_settings.h"
++#include "core/io/dir_access.h"
+ #include "core/io/file_access.h"
+ #include "core/io/resource_loader.h"
+ #include "editor/editor_node.h"
+@@ -49,6 +50,22 @@
+ #include "scene/gui/margin_container.h"
+ #include "scene/gui/popup_menu.h"
+ 
++// Reference build only: delete permanently instead of using the system trash. The recycle bin
++// belongs to the person running the reference build, and the shell may show a progress window.
++static Error rah_reference_remove(const String &p_path) {
++	if (DirAccess::dir_exists_absolute(p_path)) {
++		Ref<DirAccess> directory = DirAccess::open(p_path);
++		if (directory.is_null()) {
++			return ERR_CANT_OPEN;
++		}
++		const Error err = directory->erase_contents_recursive();
++		if (err != OK) {
++			return err;
++		}
++	}
++	return DirAccess::remove_absolute(p_path);
++}
++
+ void DependencyEditor::_searched(const String &p_path) {
+ 	HashMap<String, String> dep_rename;
+ 	dep_rename[replacing] = p_path;
+@@ -612,7 +629,7 @@ void DependencyRemoveDialog::ok_pressed() {
+ 	for (const String &file : files_to_delete) {
+ 		const String path = OS::get_singleton()->get_resource_dir() + file.replace_first("res://", "/");
+ 		print_verbose("Moving to trash: " + path);
+-		Error err = OS::get_singleton()->move_to_trash(path);
++		Error err = rah_reference_remove(path);
+ 		if (err != OK) {
+ 			EditorNode::get_singleton()->add_io_error(TTR("Cannot remove:") + "\n" + file + "\n");
+ 		} else {
+@@ -632,7 +649,7 @@ void DependencyRemoveDialog::ok_pressed() {
+ 		for (int i = 0; i < dirs_to_delete.size(); ++i) {
+ 			String path = OS::get_singleton()->get_resource_dir() + dirs_to_delete[i].replace_first("res://", "/");
+ 			print_verbose("Moving to trash: " + path);
+-			Error err = OS::get_singleton()->move_to_trash(path);
++			Error err = rah_reference_remove(path);
+ 			if (err != OK) {
+ 				EditorNode::get_singleton()->add_io_error(TTR("Cannot remove:") + "\n" + dirs_to_delete[i] + "\n");
+ 			} else {
+diff --git a/editor/file_system/dependency_editor.h b/editor/file_system/dependency_editor.h
+--- a/editor/file_system/dependency_editor.h
++++ b/editor/file_system/dependency_editor.h
+@@ -98,6 +98,7 @@ public:
+ 
+ class DependencyRemoveDialog : public ConfirmationDialog {
+ 	GDCLASS(DependencyRemoveDialog, ConfirmationDialog);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ 	Label *text = nullptr;
+ 	Tree *owners = nullptr;
+diff --git a/editor/gui/directory_create_dialog.h b/editor/gui/directory_create_dialog.h
+--- a/editor/gui/directory_create_dialog.h
++++ b/editor/gui/directory_create_dialog.h
+@@ -46,6 +46,7 @@ class LineEdit;
+ 
+ class DirectoryCreateDialog : public ConfirmationDialog {
+ 	GDCLASS(DirectoryCreateDialog, ConfirmationDialog);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	enum Mode {
+diff --git a/scene/gui/tree.h b/scene/gui/tree.h
+--- a/scene/gui/tree.h
++++ b/scene/gui/tree.h
+@@ -464,6 +464,7 @@ VARIANT_ENUM_CAST(TreeItem::TreeCellMode);
+ 
+ class Tree : public Control {
+ 	GDCLASS(Tree, Control);
++	friend struct RAHReferenceAccess; // Reference build only.
+ 
+ public:
+ 	enum SelectMode {

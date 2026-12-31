@@ -1,0 +1,47 @@
+{
+  "case": "plain-attach-new-incompatible-refused",
+  "driver": {
+    "ok": true,
+    "refused": true,
+    "scene": "res://plain.tscn",
+    "schema_version": 1,
+    "steps": [
+      {
+        "count": 4,
+        "op": "settings",
+        "status": "done"
+      },
+      {
+        "op": "open",
+        "status": "done"
+      },
+      {
+        "op": "select",
+        "status": "done"
+      },
+      {
+        "guard": "incompatible_base",
+        "message": "RAH guard: the base does not fit this node type",
+        "op": "attach_script",
+        "status": "refused"
+      },
+      {
+        "message": "the operation was refused; nothing to save",
+        "op": "save",
+        "status": "skipped"
+      }
+    ],
+    "steps_run": 5,
+    "steps_total": 5
+  },
+  "exit_code": 0,
+  "expected": "bad_argument",
+  "labels": {},
+  "log": [],
+  "operation": "attach_script",
+  "problems": [],
+  "scene": "res://plain.tscn",
+  "schema_version": 1,
+  "status": "refused",
+  "step_plan_sha256": "5aa29bf32a801fa09dc8582ebd5058f3c9f7e60751b065d1bd4b17bc0d94c7e6"
+}

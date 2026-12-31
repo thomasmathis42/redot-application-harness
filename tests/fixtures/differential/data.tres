@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RAHFixtureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/rah_ct/data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+title = "fixture"
+dynamic_score = 9
+hidden_score = 9
