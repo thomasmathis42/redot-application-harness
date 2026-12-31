@@ -32,15 +32,14 @@ Times are medians from ticket opening on faulty builds.
 | Method | First supported diagnosis | All eight causes | Finished report | Causes logged by 30 s |
 | --- | ---: | ---: | ---: | ---: |
 | Stock Redot 26.3 | 35.08 s | 42.94 s | 63.18 s | 9/48 |
-| RAH Quick | 31.38 s | 37.79 s | 59.17 s | 18/48 |
-| RAH Deep | 23.88 s | 23.88 s | 48.99 s | 48/48 |
+| RAH | 23.88 s | 23.88 s | 48.99 s | 48/48 |
 
-Deep logged all eight causes in one batch per trial. Neither RAH mode met
-the targets of 50% less time to first diagnosis and 75% less to full diagnosis
-and report completion.
+RAH logged all eight causes in one batch per trial. It missed the targets of
+50% less time to first diagnosis and 75% less to full diagnosis and report
+completion.
 
-All 24 headless trials used one development game and a known-good reference.
-Stock used custom GDScript drivers. Quick and Deep showed the same comparison
-at different lengths. Quick was experimental and is absent from this release.
+These 16 headless trials used one development game and a known-good reference.
+Stock used custom GDScript drivers. RAH used the checker's default report.
+Eight more trials tested an experimental shorter report that isn't in this release.
 The scorer knew the method, and concurrent runs may have affected timing.
 The test measured neither repairs nor compute costs.
