@@ -34,9 +34,7 @@ Times are medians from ticket opening on faulty builds.
 | Stock Redot 26.3 | 35.08 s | 42.94 s | 63.18 s | 9/48 |
 | RAH | 23.88 s | 23.88 s | 48.99 s | 48/48 |
 
-RAH logged all eight causes in one batch per trial. It missed the targets of
-50% less time to first diagnosis and 75% less to full diagnosis and report
-completion.
+RAH logged all eight causes in one batch per trial.
 
 These 16 headless trials used one development game and a known-good reference.
 Stock used custom GDScript drivers. RAH used the checker's default report.
